@@ -1,9 +1,15 @@
 import { useEffect, useState } from "preact/hooks";
+import type { PuzzleId } from "../core/daily";
 import { getDailySource } from "../core/daily";
-import type { KeyValue, SaveV1, Settings } from "../core/persist";
-import { emptySave, loadSave, writeSave } from "../core/persist";
+import type { AnyProgress, KeyValue, PuzzleResult, SaveV1, Settings } from "../core/persist";
+import { emptySave, loadSave, progressKey, writeSave } from "../core/persist";
+import { candlesPar } from "../mechanics/candles";
+import { lanternsPar } from "../mechanics/lanterns";
+import { panesPar } from "../mechanics/panes";
+import { hintAllowance, sealsFor } from "../core/seals";
 import { puzzleDateFrom } from "../core/time";
 import { applyTheme, themeAccess, type ThemeId } from "../core/themes";
+import { freshProgress, moonRow } from "./progress";
 import { closureNote, streakView, yesterdayOf, type StreakView } from "./view";
 
 export type RouteName =
@@ -17,17 +23,23 @@ export type RouteName =
   | { name: "paywall"; reason: "members" | "pack" | "archive" | "hints" }
   | { name: "districts" };
 
+export type SheetKind = null | "hint" | "confirm-live" | "more";
+
 export interface Snap {
   save: SaveV1;
   route: RouteName;
   toast: string | null;
+  sheet: SheetKind;
   view: StreakView;
 }
 
 let storage: KeyValue = memoryStorage();
 let save: SaveV1 = emptySave();
 let route: RouteName = { name: "home" };
+let sheet: SheetKind = null;
+let helpReturn: RouteName | null = null;
 let toast: string | null = null;
+let timerPaused = false;
 let toastTimer = 0;
 let clock: () => Date = () => new Date();
 let booted = false;
@@ -68,7 +80,7 @@ export function getSave(): SaveV1 {
 }
 
 export function snapshot(): Snap {
-  return { save, route, toast, view: streakView(save, now()) };
+  return { save, route, toast, sheet, view: streakView(save, now()) };
 }
 
 export function useSnap(): Snap {
@@ -154,7 +166,32 @@ export function boot(nextStorage?: KeyValue): void {
 
 export function go(next: RouteName): void {
   route = next;
+  sheet = null;
   emit();
+}
+
+export function openHelp(): void {
+  helpReturn = route;
+  route = { name: "howto" };
+  sheet = null;
+  emit();
+}
+
+export function closeHelp(): void {
+  const back = helpReturn;
+  helpReturn = null;
+  route = back && back.name !== "howto" ? back : { name: "home" };
+  emit();
+}
+
+export function setSheet(next: SheetKind): void {
+  sheet = next;
+  timerPaused = next != null;
+  emit();
+}
+
+export function timerHold(): boolean {
+  return timerPaused || sheet != null;
 }
 
 export function showToast(text: string): void {
@@ -197,8 +234,7 @@ export function chooseTheme(id: ThemeId): void {
 export function markHowToSeen(): void {
   save.howToSeen = true;
   persist();
-  route = { name: "home" };
-  emit();
+  closeHelp();
 }
 
 export async function ensureDaily(date: string): Promise<void> {
@@ -215,7 +251,133 @@ export function resetForTests(next: KeyValue): void {
   storage = next;
   save = emptySave();
   route = { name: "home" };
+  sheet = null;
+  helpReturn = null;
   toast = null;
   clock = () => new Date();
+}
+
+function todayKey(id: PuzzleId): string {
+  return progressKey(puzzleDateFrom(now()), id);
+}
+
+export function openPuzzle(id: PuzzleId): void {
+  route = { name: "play", puzzle: id };
+  sheet = null;
+  emit();
+  const today = puzzleDateFrom(now());
+  void ensureDaily(today)
+    .then(() => {
+      const key = progressKey(today, id);
+      const daily = save.dailies[today];
+      if (daily && !save.progress[key]) {
+        save.progress[key] = freshProgress(id, daily, save.settings.panesLiveCheck);
+        persist();
+        if (id === "panes" && save.settings.panesLiveCheck) showToast("Live check is on. This board can't earn Clean.");
+        else emit();
+      }
+    })
+    .catch(() => showToast("The lamp didn't catch."));
+}
+
+export function commitProgress(id: PuzzleId, prog: AnyProgress, message?: string): void {
+  const today = puzzleDateFrom(now());
+  const key = progressKey(today, id);
+  save.progress[key] = prog;
+  if (prog.status === "solved" || prog.status === "revealed") {
+    const daily = save.dailies[today];
+    if (daily) {
+      const par = id === "panes" ? panesPar(daily.tier) : id === "lanterns" ? lanternsPar(daily.tier) : candlesPar(daily.tier);
+      const result: PuzzleResult = {
+        status: prog.status,
+        activeMs: prog.activeMs,
+        mistakes: prog.mistakes.length,
+        hints: prog.hints,
+        reveals: prog.reveals,
+        checks: prog.checks,
+        liveCheck: "liveCheckUsed" in prog ? prog.liveCheckUsed : false,
+        moons: moonRow(id, daily, prog),
+        seals: sealsFor({
+          solved: prog.status === "solved",
+          revealed: prog.status === "revealed",
+          hints: prog.hints,
+          mistakes: prog.mistakes.length,
+          reveals: prog.reveals,
+          liveCheckUsed: "liveCheckUsed" in prog ? prog.liveCheckUsed : false,
+          activeMs: prog.activeMs,
+          parMs: par,
+          kind: id,
+        }),
+      };
+      save.results[today] = { ...save.results[today], [id]: result };
+    }
+    route = { name: "result", puzzle: id };
+    sheet = null;
+  }
+  persist();
+  if (message) showToast(message);
+  else emit();
+}
+
+export function addActive(id: PuzzleId, ms: number): void {
+  const prog = save.progress[todayKey(id)];
+  if (!prog || prog.status !== "in_progress" || timerHold()) return;
+  prog.activeMs += ms;
+}
+
+export function flushActive(): void {
+  persist();
+}
+
+export function requestLiveCheck(on: boolean): void {
+  if (!on) {
+    patchSettings({ panesLiveCheck: false });
+    return;
+  }
+  const prog = save.progress[todayKey("panes")];
+  if (prog && prog.status === "in_progress" && "liveCheckUsed" in prog && !prog.liveCheckUsed) {
+    setSheet("confirm-live");
+    return;
+  }
+  patchSettings({ panesLiveCheck: true });
+  if (prog && "liveCheckUsed" in prog && prog.status === "in_progress") {
+    prog.liveCheckUsed = true;
+    persist();
+    showToast("Live check is on. This board can't earn Clean.");
+  }
+}
+
+export function confirmLive(on: boolean): void {
+  sheet = null;
+  timerPaused = false;
+  if (!on) {
+    emit();
+    return;
+  }
+  save.settings = { ...save.settings, panesLiveCheck: true };
+  const prog = save.progress[todayKey("panes")];
+  if (prog && "liveCheckUsed" in prog) prog.liveCheckUsed = true;
+  persist();
+  applyCurrentTheme();
+  showToast("Live check is on. This board can't earn Clean.");
+}
+
+export function allowance(): number {
+  return hintAllowance({ member: false, adsWatchedOnBoard: 0 });
+}
+
+export function wake(): void {
+  const today = puzzleDateFrom(now());
+  archiveStale(save, today);
+  if (route.name === "play" || route.name === "result") {
+    const key = progressKey(today, route.puzzle);
+    if (!save.dailies[today] && !save.progress[key]) {
+      route = { name: "home" };
+      showToast("That lamp has gone out.");
+      return;
+    }
+  }
+  persist();
+  emit();
 }
 

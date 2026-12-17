@@ -1,6 +1,6 @@
 import { render } from "preact";
 import { App } from "./app";
-import { boot } from "./game/store";
+import { boot, wake } from "./game/store";
 import { registerPwa } from "./pwa";
 import "@fontsource-variable/fraunces/full.css";
 import "@fontsource-variable/figtree/wght.css";
@@ -20,5 +20,9 @@ import "./styles.css";
 
 boot();
 registerPwa();
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) wake();
+});
+window.setInterval(() => wake(), 60_000);
 const root = document.querySelector("#app");
 if (root) render(<App />, root);

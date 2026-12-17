@@ -80,6 +80,7 @@ export interface BaseProgress {
   revealed: boolean;
   status: PuzzleResult["status"];
   hintText: string | null;
+  highlight: string | null;
   past: string[];
   future: string[];
 }
@@ -98,7 +99,7 @@ export interface LanternsProgress extends BaseProgress {
   cells: ("w" | "x" | null)[][];
   locked: ("w" | "empty" | null)[][];
   cracks: string[];
-  overlay: string[];
+  mode: "place" | "mark";
 }
 
 export interface CandlesProgress extends BaseProgress {

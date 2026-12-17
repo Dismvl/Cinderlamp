@@ -3,7 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { HINT_CAPS } from "../core/seals";
 import { formatLongDate, formatRemain, greetingFor, nextRollover, weekdayOf } from "../core/time";
 import { THEMES, type ThemeId } from "../core/themes";
-import { chooseTheme, dismissToast, go, markHowToSeen, patchSettings, useSnap } from "../game/store";
+import { chooseTheme, closeHelp, dismissToast, go, markHowToSeen, openPuzzle, patchSettings, requestLiveCheck, useSnap } from "../game/store";
 import { BLURB, PRODUCT, PUZZLE_NAME } from "./names";
 
 function Lockup(): JSX.Element {
@@ -41,7 +41,8 @@ export function Home(): JSX.Element {
   }, []);
   const cards = (["panes", "lanterns", "candles"] as const).map((id) => {
     const result = save.results[view.today]?.[id];
-    const label = result?.status === "solved" ? "Solved" : result?.status === "in_progress" || save.progress[`${view.today}:${id}`]?.status === "in_progress" ? "Continue" : "Play";
+    const playing = save.progress[`${view.today}:${id}`]?.status === "in_progress";
+    const label = result?.status === "solved" ? "Solved" : result?.status === "revealed" ? "Closed" : playing ? "Continue" : "Play";
     return { id, label };
   });
   return (
@@ -83,7 +84,17 @@ export function Home(): JSX.Element {
               <h2>{PUZZLE_NAME[card.id]}</h2>
               <p>{BLURB[card.id]}</p>
             </div>
-            <button class="play-btn" data-hit type="button" aria-label={`${card.label} ${PUZZLE_NAME[card.id]}`} onClick={() => go({ name: "play", puzzle: card.id })}>
+            <button
+              class="play-btn"
+              data-hit
+              type="button"
+              aria-label={`${card.label} ${PUZZLE_NAME[card.id]}`}
+              onClick={() => {
+                const status = save.results[view.today]?.[card.id]?.status;
+                if (status === "solved" || status === "revealed") go({ name: "result", puzzle: card.id });
+                else openPuzzle(card.id);
+              }}
+            >
               {card.label}
             </button>
           </article>
@@ -147,7 +158,7 @@ export function Settings(): JSX.Element {
         title="Live check"
         body="Show joint feedback as you play. Turning this on means today's board can't earn Clean."
         on={s.panesLiveCheck}
-        onToggle={() => patchSettings({ panesLiveCheck: !s.panesLiveCheck })}
+        onToggle={() => requestLiveCheck(!s.panesLiveCheck)}
       />
       <Toggle
         title="Show timer"
@@ -229,7 +240,7 @@ export function HowTo(): JSX.Element {
   const { save } = useSnap();
   return (
     <main class="screen" data-screen="howto">
-      <TopBar title="How to play" onBack={() => (save.howToSeen ? go({ name: "home" }) : markHowToSeen())} />
+      <TopBar title="How to play" onBack={() => (save.howToSeen ? closeHelp() : markHowToSeen())} />
       <article class="prose">
         <p>Three puzzles share the day. Finish them in any order. The streak is the three of them, together.</p>
         <h2>{PUZZLE_NAME.panes}</h2>

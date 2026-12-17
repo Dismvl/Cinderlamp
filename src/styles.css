@@ -224,6 +224,14 @@ h1, h2, .greeting, .streak-num, .top-title {
 .lighting { min-height: 160px; display: grid; place-items: center; text-align: center; }
 
 .instruction { margin: 8px 0 12px; line-height: 1.4; }
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.trail { display: flex; align-items: center; gap: 4px; }
+.moon-dot { width: 14px; height: 14px; border-radius: 999px; display: inline-block; border: 1.5px solid var(--c-primary); vertical-align: -2px; margin-right: 4px; }
+.moon-dot.full { background: var(--c-primary); }
+.moon-dot.half { background: linear-gradient(90deg, var(--c-primary) 50%, transparent 50%); }
+.moon-dot.thin { background: radial-gradient(circle at 65% 50%, transparent 4px, var(--c-primary) 5px); }
+.share-actions { display: flex; gap: 8px; margin-top: 12px; }
+.mini { display: block; }
 
 .board-shell { width: min(560px, 100%); margin: 0 auto; }
 .stage { position: relative; touch-action: none; margin: 0 auto; }
@@ -252,10 +260,11 @@ h1, h2, .greeting, .streak-num, .top-title {
 .bead {
   pointer-events: auto;
   border-radius: 999px;
-  background: var(--c-surface);
+  background: #e7eef0;
+  color: #17111f;
   border: 1.5px solid var(--c-text);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1px;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .bead .mini { width: 9px; height: 9px; }
 .bead.pinned { outline: 2px solid var(--c-hint); outline-offset: 2px; }
@@ -339,8 +348,16 @@ h1, h2, .greeting, .streak-num, .top-title {
 @media (min-width: 1024px) {
   .lockup { height: 44px; }
   .screen { padding-top: 28px; }
-  .play-layout { display: grid; grid-template-columns: minmax(0, 560px) 300px; gap: 28px; align-items: start; width: min(920px, 100%); }
-  .play-layout .screen { width: auto; }
+  .screen.play-layout {
+    width: min(920px, 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 560px) 300px;
+    gap: 8px 28px;
+    align-items: start;
+  }
+  .screen.play-layout .topbar,
+  .screen.play-layout .instruction { grid-column: 1 / -1; }
+  .screen.play-layout .control-col { position: sticky; top: 16px; }
 }
 
 @media (max-width: 389px) {
