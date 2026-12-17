@@ -12,7 +12,8 @@ export function PanesBoard(props: { board: PanesBoard; prog: PanesProgress; live
   const { board, prog, live, width } = props;
   const m = panesMetrics(width, board.n);
   const [pinned, setPinned] = useState<string | null>(null);
-  const [focus, setFocus] = useState({ r: 0, c: 0 });
+  const [cursor, setCursor] = useState<{ r: number; c: number } | null>(null);
+  const pos = useRef({ r: 0, c: 0 });
   const suppress = useRef(false);
   const hold = useRef<number | null>(null);
   const size = m.pad * 2 + board.n * m.cell + (board.n - 1) * m.gap;
@@ -22,22 +23,23 @@ export function PanesBoard(props: { board: PanesBoard; prog: PanesProgress; live
       if (prog.status !== "in_progress" || document.querySelector(".sheet")) return;
       const target = event.target as HTMLElement | null;
       if (target && target.closest("input, textarea")) return;
-      let { r, c } = focus;
+      let { r, c } = pos.current;
       if (event.key === "ArrowUp") r = Math.max(0, r - 1);
       else if (event.key === "ArrowDown") r = Math.min(board.n - 1, r + 1);
       else if (event.key === "ArrowLeft") c = Math.max(0, c - 1);
       else if (event.key === "ArrowRight") c = Math.min(board.n - 1, c + 1);
-      else if (event.key === "Backspace") runClearPanes(focus.r, focus.c);
+      else if (event.key === "Backspace") runClearPanes(pos.current.r, pos.current.c);
       else if (/^[1-4]$/.test(event.key)) {
         const color = Number(event.key) - 1;
-        if (color < board.k) runPaintPanes(focus.r, focus.c, color);
+        if (color < board.k) runPaintPanes(pos.current.r, pos.current.c, color);
       } else return;
-      if (event.key.startsWith("Arrow")) setFocus({ r, c });
+      if (event.key.startsWith("Arrow")) pos.current = { r, c };
+      setCursor({ ...pos.current });
       event.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [board.k, board.n, focus, prog.status]);
+  }, [board.k, board.n, prog.status]);
 
   return (
     <div>
@@ -52,7 +54,7 @@ export function PanesBoard(props: { board: PanesBoard; prog: PanesProgress; live
             const id = `${r},${c}`;
             const cracked = prog.cracks.includes(id);
             const locked = prog.locked[r]?.[c];
-            const focused = focus.r === r && focus.c === c;
+            const focused = cursor?.r === r && cursor?.c === c;
             const hit = Math.max(m.cell, 44);
             return (
               <button
@@ -89,7 +91,8 @@ export function PanesBoard(props: { board: PanesBoard; prog: PanesProgress; live
                   }
                 }}
                 onClick={() => {
-                  setFocus({ r, c });
+                  pos.current = { r, c };
+                  setCursor(null);
                   if (suppress.current) {
                     suppress.current = false;
                     return;

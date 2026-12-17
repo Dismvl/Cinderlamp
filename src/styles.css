@@ -237,6 +237,9 @@ h1, h2, .greeting, .streak-num, .top-title {
 .stage { position: relative; touch-action: none; margin: 0 auto; }
 .tile, .lantern-cell, .slot {
   border: 1.5px solid var(--panes-rim);
+  /* Chromium floors a fractional border to 1px. The extra half pixel
+     is an inset shadow, so the painted rim stays 1.5px. */
+  box-shadow: inset 0 0 0 0.5px var(--panes-rim);
   border-radius: var(--r-tile);
   padding: 0;
   position: absolute;
@@ -268,7 +271,7 @@ h1, h2, .greeting, .streak-num, .top-title {
 }
 .bead .mini { width: 9px; height: 9px; }
 .bead.pinned { outline: 2px solid var(--c-hint); outline-offset: 2px; }
-.halo { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-hint) 70%, transparent); }
+.halo { box-shadow: inset 0 0 0 0.5px var(--panes-rim), 0 0 0 3px color-mix(in srgb, var(--c-hint) 70%, transparent); }
 .crack { box-shadow: inset 0 0 0 2px var(--c-error); }
 :root[data-motion="full"] .crack {
   background-image: linear-gradient(115deg, transparent 46%, var(--c-error) 46% 50%, transparent 50%), linear-gradient(65deg, transparent 60%, var(--c-error) 60% 63%, transparent 63%);
