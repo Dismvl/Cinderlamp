@@ -154,17 +154,6 @@ export function Soon(props: { avenue: "starpeaks" | "almanac" }): JSX.Element {
   );
 }
 
-export function GameSoon(props: { title: string; body: string }): JSX.Element {
-  return (
-    <main class="screen" data-screen="game-soon">
-      <TopBar title={props.title} onBack={() => go({ name: "home" })} />
-      <article class="prose">
-        <p>{props.body}</p>
-      </article>
-    </main>
-  );
-}
-
 function Gear(): JSX.Element {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">

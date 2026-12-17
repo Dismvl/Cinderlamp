@@ -3,11 +3,11 @@ import { useSnap } from "./game/store";
 import { Achievements } from "./ui/achievements";
 import { Customize } from "./ui/customize";
 import { EmberScreen } from "./ui/ember";
-import { GameSoon, Home, Soon } from "./ui/hub";
+import { Home, Soon } from "./ui/hub";
+import { MirrorwickScreen } from "./ui/mirrorwick";
 import { Paywall } from "./ui/paywall";
 import { LiveConfirm } from "./ui/play";
 import { DistrictsStub, HowTo, Settings, Stats, Toast } from "./ui/shell";
-import { AVENUE_NAME } from "./ui/names";
 
 export function App(): JSX.Element {
   const { route, sheet } = useSnap();
@@ -24,7 +24,7 @@ export function App(): JSX.Element {
       {route.name === "soon" && <Soon avenue={route.avenue} />}
       {route.name === "ember" && <EmberScreen mode={route.mode} />}
       {route.name === "ember-result" && <EmberScreen mode={route.mode} result />}
-      {route.name === "mirrorwick" && <GameSoon title={AVENUE_NAME.mirrorwick} body="The two boards are next. One pour will move the room and the reflection." />}
+      {route.name === "mirrorwick" && <MirrorwickScreen />}
       {sheet === "confirm-live" && <LiveConfirm />}
       <Toast />
     </div>

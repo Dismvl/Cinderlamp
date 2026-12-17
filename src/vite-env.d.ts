@@ -7,3 +7,8 @@ declare module "virtual:pwa-register" {
 interface Window {
   Capacitor?: unknown;
 }
+
+declare module "*.txt?raw" {
+  const source: string;
+  export default source;
+}
