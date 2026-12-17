@@ -1,0 +1,11 @@
+{
+  "product": "Cinderlamp",
+  "productStatus": "approved by Alley (2026-12-05)",
+  "panes": "Pondstones",
+  "lanterns": "Wispfind",
+  "candles": "Lily Lights",
+  "districts": "Wingplots",
+  "puzzleNamesStatus": "proposed by Prism, pending Alley/ALPHA sign-off",
+  "puzzleNameBackups": { "panes": "Fenstones", "lanterns": "Wispwatch", "candles": "Hourflames", "districts": "Fogbanks" },
+  "note": "Display names only. Code, CSS and analytics use the codenames product, panes, lanterns, candles, districts. Renaming touches only this file."
+}
