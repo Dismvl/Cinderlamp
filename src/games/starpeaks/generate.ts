@@ -1,9 +1,10 @@
 import { sha256Words } from "../../core/sha256";
+import { HUB_V1_EPOCH } from "../../core/time";
 import { nextU32, uniform, xoshiro, type XoshiroState } from "../../core/xoshiro";
 import layoutsFile from "./layouts.json";
 
 export const SALT = "starpeaks-v1";
-export const EPOCH = "2026-12-17";
+export const EPOCH = HUB_V1_EPOCH;
 export const DAILY_STOCK = 18;
 const RUN_LEN_BAG = [1, 2, 2, 3, 3, 3, 4, 4, 5, 6, 7];
 
@@ -244,6 +245,56 @@ export function solve(layout: Layout, deal: Pick<Deal, "tableau" | "stock">, nod
   };
   dfs(0, 1, stock[0]!);
   return { best: best >= 0 ? best : null, nodes, complete: nodes <= nodeCap };
+}
+
+export type HintMove = { kind: "play"; id: number } | { kind: "draw" };
+
+/** First action of any winning line from the position, or null when the search finds none. */
+export function winningMove(
+  layout: Layout,
+  tableau: readonly Card[],
+  stock: readonly Card[],
+  removed: readonly number[],
+  drawn: number,
+  top: number,
+  nodeCap = 400_000,
+): HintMove | null {
+  const count = layout.cards.length;
+  const tab = tableau.map((card) => card[0]);
+  const pile = stock.map((card) => card[0]);
+  const blockMask = layout.cards.map((card) => card.blockers.reduce((mask, blocker) => mask | (1 << blocker), 0));
+  const full = (1 << count) - 1;
+  let start = 0;
+  for (const id of removed) start |= 1 << id;
+  const losing = new Set<number>();
+  let nodes = 0;
+  let capped = false;
+  const wins = (mask: number, at: number, rank: number): boolean => {
+    if (capped) return false;
+    nodes += 1;
+    if (nodes > nodeCap) {
+      capped = true;
+      return false;
+    }
+    if (mask === full) return true;
+    const key = (mask * 64 + at) * 16 + rank;
+    if (losing.has(key)) return false;
+    for (let i = 0; i < count; i++) {
+      const bit = 1 << i;
+      if ((mask & bit) === 0 && (blockMask[i]! & mask) === blockMask[i] && adjacent(tab[i]!, rank) && wins(mask | bit, at, tab[i]!)) return true;
+    }
+    if (at < pile.length && wins(mask, at + 1, pile[at]!)) return true;
+    if (!capped) losing.add(key);
+    return false;
+  };
+  for (let i = 0; i < count; i++) {
+    const bit = 1 << i;
+    if ((start & bit) === 0 && (blockMask[i]! & start) === blockMask[i] && adjacent(tab[i]!, top) && wins(start | bit, drawn, tab[i]!)) {
+      return { kind: "play", id: i };
+    }
+  }
+  if (drawn < pile.length && wins(start, drawn + 1, pile[drawn]!)) return { kind: "draw" };
+  return null;
 }
 
 export function casualWinRate(layout: Layout, deal: Pick<Deal, "tableau" | "stock">, trials: number, key: string): number {

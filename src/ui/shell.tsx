@@ -133,11 +133,11 @@ export function HowTo(): JSX.Element {
         <h2>{AVENUE_NAME.mirrorwick}</h2>
         <p>One pour moves both the room and the reflection. A pour that only one side can take still counts.</p>
         <h2>{AVENUE_NAME.starpeaks}</h2>
-        <p>Coming soon. Clear the peaks, one rank at a time.</p>
+        <p>Tap a card one higher or one lower than the glowing card. Clear the constellation before the stars run out.</p>
         <h2>{AVENUE_NAME.ember}</h2>
         <p>Slide the lanterns. Matching numbers merge into the next. The daily asks for a target tile. Endless keeps a high score.</p>
         <h2>{AVENUE_NAME.almanac}</h2>
-        <p>Coming soon. One word from today's garden.</p>
+        <p>Read the clue, tap letter stones into the blanks, and press Light. Five clues share one theme.</p>
         <p>The day rolls at 3:00 in the morning. A daily you started still counts if you finish before then. Skipping one game never breaks another game's streak.</p>
       </article>
       {!save.howToSeen && (

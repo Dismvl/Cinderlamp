@@ -1,15 +1,17 @@
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
-import { puzzleNumber } from "../core/time";
+import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { layoutByKey, type LayoutCard } from "../games/starpeaks/generate";
 import {
   armStarpeaks,
   beginStarpeaks,
+  continueEndless,
   currentRun,
   hintStarpeaks,
   legalPlays,
   playStarpeaks,
+  rescueStarpeaks,
   resumeOrBegin,
   retryStarpeaks,
   uncovered,
@@ -39,6 +41,8 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
   const run = currentRun(save.hub, props.mode);
   const [classic, setClassic] = useState(false);
   const [shake, setShake] = useState<number | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
   const back = BACK[activeEntry(save.account, "starpeaks", "card-back")?.id ?? ""] ?? "back-starlit";
 
   useEffect(() => {
@@ -48,6 +52,18 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
       draft.hub = next.hub;
     });
   }, [props.mode, today]);
+
+  const layout = run ? layoutByKey(run.layout) : null;
+  useEffect(() => {
+    const node = frameRef.current;
+    if (!node || !layout) return;
+    const width = layout.board_w_px;
+    const measure = () => setFit(Math.max(0.5, (node.clientWidth - 12) / width));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [layout]);
 
   useEffect(() => {
     if (!run || run.won || run.over) return;
@@ -132,6 +148,25 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
     });
   };
 
+  const carry = () => {
+    updateSave((draft) => {
+      const next = continueEndless({ account: draft.account, hub: draft.hub });
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  };
+
+  const rescue = () => {
+    const outcome = { status: "none" as "paid" | "broke" | "none" };
+    updateSave((draft) => {
+      const next = rescueStarpeaks({ account: draft.account, hub: draft.hub }, props.mode, new Date().toISOString());
+      outcome.status = next.status;
+      draft.account = next.books.account;
+      draft.hub = next.books.hub;
+    });
+    if (outcome.status === "broke") showToast("Not enough Coins for three more stars.");
+  };
+
   const restart = () => {
     updateSave((draft) => {
       const next = props.mode === "endless"
@@ -142,7 +177,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
     });
   };
 
-  if (!run) {
+  if (!run || !layout) {
     return (
       <main class="screen" data-screen="starpeaks">
         <TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />
@@ -151,8 +186,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
     );
   }
 
-  const layout = layoutByKey(run.layout);
-  const open = new Set(uncovered(run, layout));
+  const open = new Set(uncovered(run, layout!));
   const legal = new Set(legalPlays(run, layout));
   const gone = new Set(run.removed);
   const stars = run.stock.length - run.drawn;
@@ -167,14 +201,18 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         <button type="button" role="radio" data-hit aria-checked={props.mode === "journey"} class={props.mode === "journey" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "journey" })}>Journey</button>
         <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "endless" })}>Endless</button>
       </div>
-      <p class="sp-name">Tonight: {layout.name}{props.mode === "journey" && run.level ? ` · Level ${run.level}` : ""}</p>
+      <div class="sp-title-row">
+        <p class="sp-name">Tonight: {layout!.name}{props.mode === "journey" && run.level ? ` · Level ${run.level}` : ""}</p>
+        <button class="pip-chip" type="button" onClick={() => setClassic((value) => !value)}>{classic ? "Celestial" : "Classic pips"}</button>
+      </div>
       <div class="ember-stats">
         <div><span>Stars left</span><strong>{stars}</strong></div>
         <div><span>Par</span><strong>✦{run.par}</strong></div>
         <div><span>Streak</span><strong>{run.streak >= 2 || run.wild ? run.streak : "–"}</strong></div>
       </div>
-      <div class="sp-board-wrap">
-        <div class="sp-board" style={{ width: layout.board_w_px, height: layout.board_h_px }}>
+      <div class="sp-board-wrap" ref={frameRef}>
+        <div class="sp-scale" style={{ width: layout!.board_w_px * fit, height: layout!.board_h_px * fit }}>
+        <div class="sp-board" data-fit={fit.toFixed(3)} style={{ width: layout!.board_w_px, height: layout!.board_h_px, transform: `scale(${fit})`, transformOrigin: "top left" }}>
           <svg class="sp-lines" width={layout.board_w_px} height={layout.board_h_px} aria-hidden="true">
             {layout.starlight_lines.map(([parent, child]) => {
               const a = layout.cards[parent]!;
@@ -211,9 +249,10 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
             />
           ))}
         </div>
+        </div>
       </div>
       <div class="sp-tray">
-        <button class="sp-pile" type="button" data-hit aria-label="Draw" disabled={run.drawn >= run.stock.length || run.won} onClick={() => act({ kind: "draw" })}>
+        <button class={`sp-pile ${run.pulse === "stock" ? "pulse" : ""}`} type="button" data-hit aria-label="Draw" disabled={run.drawn >= run.stock.length || run.won} onClick={() => act({ kind: "draw" })}>
           <span class={`sp-mini ${back}`} />
           <span class="sp-count">{stars}</span>
         </button>
@@ -225,8 +264,8 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         </button>
         <button class="play-btn" type="button" data-hit disabled={!run.undo || run.over} onClick={undo}>{run.undosUsed < freeUndo ? "Undo" : "Undo · 50"}</button>
         <button class="play-btn ghost" type="button" data-hit onClick={hint}>Hint</button>
+        {props.mode !== "daily" && <button class="play-btn ghost" type="button" data-hit disabled={run.won} onClick={rescue}>+3 stars · 75</button>}
       </div>
-      <button class="quiet" type="button" onClick={() => setClassic((value) => !value)}>{classic ? "Celestial suits" : "Classic pips"}</button>
       {(run.won || run.over) && (
         <div class="scrim" role="presentation">
           <div class="sheet" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
@@ -237,15 +276,17 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
                 {run.seals > 0 && <p class="help">{"🌕".repeat(run.seals)}</p>}
                 <pre class="share-card">{share}</pre>
                 <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
+                {props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}
               </>
             ) : (
               <p class="help">{layout.n - run.removed.length} cards to go.</p>
             )}
             {run.undo && !run.won && <button class="play-btn wide" type="button" data-hit onClick={undo}>Undo</button>}
+            {!run.won && props.mode !== "daily" && <button class="play-btn wide" type="button" data-hit onClick={rescue}>+3 stars · 75</button>}
             <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>{props.mode === "endless" ? "New run" : "Try again"}</button>
             <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
           </div>
-        </div>
+          </div>
       )}
     </main>
   );
@@ -305,7 +346,7 @@ function MiniCard(props: { rank: number; suit: number; classic: boolean }): JSX.
 }
 
 function shareText(run: SpRun, name: string): string {
-  const number = run.date ? puzzleNumber(run.date, "2026-12-17") : run.level ?? 1;
+  const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : run.level ?? 1;
   if (!run.won) return `Starpeaks #${number} · the sky went quiet · ${layoutByKey(run.layout).n - run.removed.length} cards to go`;
   const left = run.starsLeft ?? 0;
   const cells = Math.round((10 * left) / Math.max(1, run.stock.length));

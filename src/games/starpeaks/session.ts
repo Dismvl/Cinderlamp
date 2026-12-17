@@ -2,7 +2,8 @@ import { spendFor, type AccountState } from "../../hub/account";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
 import { packedDaily, packedJourney, type PackedBoard } from "./content";
-import { adjacent, endlessBoard, layoutByKey, type Card, type Layout } from "./generate";
+import { uniform } from "../../core/xoshiro";
+import { adjacent, endlessBoard, layoutByKey, rngFor, winningMove, type Card, type Layout } from "./generate";
 
 export interface SpBooks {
   account: AccountState;
@@ -60,6 +61,7 @@ export interface SpRun {
   runSeed: string | null;
   boardK: number;
   pulse: number | "stock" | null;
+  rescues: number;
 }
 
 export function asRun(value: unknown): SpRun | null {
@@ -68,6 +70,7 @@ export function asRun(value: unknown): SpRun | null {
   if (!Array.isArray(row.tableau) || !Array.isArray(row.stock) || !Array.isArray(row.removed)) return null;
   if (row.mode !== "daily" && row.mode !== "journey" && row.mode !== "endless") return null;
   if (typeof row.layout !== "string" || typeof row.drawn !== "number") return null;
+  if (typeof row.rescues !== "number") row.rescues = 0;
   return row as SpRun;
 }
 
@@ -133,8 +136,56 @@ export function hintStarpeaks(books: SpBooks, mode: SpRun["mode"], at: string): 
     status = "paid";
   }
   const layout = layoutByKey(run.layout);
-  const pulse = hintTarget(run, layout);
+  const move = winningMove(layout, run.tableau, run.stock, run.removed, run.drawn, run.topRank);
+  const pulse = move?.kind === "play" ? move.id : move ? "stock" : hintTarget(run, layout);
   return { books: store({ ...books, account }, { ...run, hintsUsed: run.hintsUsed + 1, pulse, armed: false }), status };
+}
+
+export function continueEndless(books: SpBooks): SpBooks {
+  const run = currentRun(books.hub, "endless");
+  if (!run?.won || !run.runSeed) return books;
+  const left = run.stock.length - run.drawn;
+  const dealt = endlessBoard(run.runSeed, run.boardK + 1, Math.min(52, left + 10));
+  const next = fromGenerated(
+    dealt.key,
+    dealt.deal.tableau,
+    dealt.deal.stock,
+    dealt.deal.par_left ?? 0,
+    "endless",
+    null,
+    null,
+    run.runSeed,
+    run.boardK + 1,
+  );
+  return store(books, {
+    ...next,
+    streak: run.streak,
+    maxStreak: run.maxStreak,
+    wild: run.wild,
+    gauge: run.wild ? 0 : run.gauge,
+    score: run.score,
+    wildsUsed: run.wildsUsed,
+  });
+}
+
+export function rescueStarpeaks(books: SpBooks, mode: SpRun["mode"], at: string): { books: SpBooks; status: "paid" | "broke" | "none" } {
+  if (mode === "daily") return { books, status: "none" };
+  const run = currentRun(books.hub, mode);
+  if (!run || run.won) return { books, status: "none" };
+  const extra = rescueCards(run);
+  if (extra.length === 0) return { books, status: "none" };
+  const spent = spendFor(books.account, "life", "starpeaks", at);
+  if (!spent.ok) return { books, status: "broke" };
+  return {
+    books: store({ ...books, account: spent.account }, {
+      ...run,
+      stock: run.stock.concat(extra),
+      rescues: run.rescues + 1,
+      over: false,
+      pulse: null,
+    }),
+    status: "paid",
+  };
 }
 
 export function undoStarpeaks(books: SpBooks, mode: SpRun["mode"], at: string): { books: SpBooks; status: "free" | "paid" | "broke" | "none" } {
@@ -342,7 +393,30 @@ function fromGenerated(
     runSeed,
     boardK,
     pulse: null,
+    rescues: 0,
   };
+}
+
+function rescueCards(run: SpRun): Card[] {
+  const used = new Set<number>();
+  for (const card of [...run.tableau, ...run.stock]) used.add(card[0] * 4 + card[1]);
+  const free: Card[] = [];
+  for (let rank = 1; rank <= 13; rank++) {
+    for (let suit = 0; suit < 4; suit++) {
+      if (!used.has(rank * 4 + suit)) free.push([rank, suit]);
+    }
+  }
+  const cap = 52 - layoutByKey(run.layout).n;
+  const room = Math.max(0, cap - run.stock.length);
+  if (room === 0 || free.length === 0) return [];
+  const seed = run.runSeed ?? run.date ?? `journey-${run.level ?? 0}`;
+  const rng = rngFor(`${seed}|rescue|${run.rescues}`);
+  const pool = free.slice();
+  const picked: Card[] = [];
+  while (picked.length < Math.min(3, room) && pool.length > 0) {
+    picked.push(pool.splice(uniform(rng, pool.length), 1)[0]!);
+  }
+  return picked;
 }
 
 function store(books: SpBooks, run: SpRun): SpBooks {

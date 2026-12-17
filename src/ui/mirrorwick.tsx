@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { addVialMw, beginMw, currentMw, isStuck, pourMw, restartMw, rewindMw, roomSorted, type MwRun } from "../games/mirrorwick/session";
 import { TUTORIALS } from "../games/mirrorwick/daily";
 import type { SaveV2 } from "../core/persist";
+import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { go, openPaywall, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, costFor } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
@@ -131,13 +132,26 @@ export function MirrorwickScreen(): JSX.Element {
         </button>
       </div>
       {run.won && (
-        <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "home" })}>
-          Home
-        </button>
+        <>
+          <pre class="share-card" aria-label={mirrorwickFallback(run)}>{mirrorwickShare(run)}</pre>
+          <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>
+          <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Home</button>
+        </>
       )}
       {showSheet && <Stuck run={run} onClose={() => { setSelected(null); setHiddenFor(boardKey); }} />}
     </main>
   );
+}
+
+function mirrorwickShare(run: MwRun): string {
+  const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : run.tutorial + 1;
+  const par = run.par != null ? ` · par ${run.par}` : "";
+  return [`Mirrorwick #${number} · Both sides sorted${par}`, `${run.moves} pours`, "cinderlamp.app/m"].join("\n");
+}
+
+function mirrorwickFallback(run: MwRun): string {
+  const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : run.tutorial + 1;
+  return `Cinderlamp Mirrorwick #${number}: both sides sorted in ${run.moves} pours`;
 }
 
 function Board(props: {

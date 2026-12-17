@@ -26,7 +26,9 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Mirrorwick" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Ember 2048/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Starpeaks/ })).toContainText("Play");
-  await expect(page.getByRole("button", { name: /Almanac/ })).toContainText("Coming soon");
+  await expect(page.getByRole("button", { name: /Almanac/ })).toContainText("Play");
+  await expect(page.locator(".date-line")).not.toContainText("#");
+  await expect(page.locator(".hero img").first()).toBeVisible();
   await expect(page.getByText("Hub Light")).toBeVisible();
   await expect(page.getByText("Full Lantern")).toBeVisible();
   await shot(page, "hub-390");

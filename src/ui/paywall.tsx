@@ -38,7 +38,7 @@ export function Paywall(props: { reason: PaywallReason }): JSX.Element {
         <p>{usd(PRICING.allAccessMonthly)} a month, or {usd(PRICING.allAccessYearly)} a year.</p>
         {yearly && <p>Includes a {PRICING.trialDays}-day trial. Annual is selected to start.</p>}
         <p>Founding first year {usd(PRICING.foundingYear)}, while the launch offer is up.</p>
-        <p>All-Access unlocks every theme and skin in the catalog, including ones added later, except where a price says otherwise. Cathedral Glass is included with annual.</p>
+        <p>All-Access unlocks every theme and skin in the catalog, including ones added later. Cathedral Glass is included with All-Access.</p>
       </section>
       <section class="panel">
         <h2>No Ads, per game</h2>
@@ -51,7 +51,7 @@ export function Paywall(props: { reason: PaywallReason }): JSX.Element {
       </section>
       <section class={`panel ${props.reason === "theme" || props.reason === "pack" || props.reason === "skin" ? "focus-plan" : ""}`}>
         <h2>Themes and skins</h2>
-        <p>Themes are {usd(PRICING.themeMin)} to {usd(PRICING.themeMax)}. Cathedral Glass is {usd(PRICING.cathedral)} and included with annual.</p>
+        <p>Themes are {usd(PRICING.themeMin)} to {usd(PRICING.themeMax)}. Cathedral Glass is {usd(PRICING.cathedral)}, and All-Access includes it too.</p>
       </section>
       <section class={`panel ${props.reason === "mirrorwick-iap" ? "focus-plan" : ""}`}>
         <h2>{AVENUE_NAME.mirrorwick}</h2>

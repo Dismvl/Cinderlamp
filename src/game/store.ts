@@ -28,10 +28,10 @@ export type RouteName =
   | { name: "districts" }
   | { name: "achievements" }
   | { name: "customize" }
-  | { name: "soon"; avenue: "almanac" }
   | { name: "ember"; mode: "daily" | "endless" }
   | { name: "ember-result"; mode: "daily" | "endless" }
   | { name: "starpeaks"; mode: "daily" | "journey" | "endless" }
+  | { name: "almanac" }
   | { name: "mirrorwick"; mode: "daily" | "practice" };
 
 export type SheetKind = null | "hint" | "confirm-live" | "more";

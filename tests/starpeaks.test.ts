@@ -13,7 +13,8 @@ import {
 } from "../src/games/starpeaks/generate";
 import { emptyAccount } from "../src/hub/account";
 import { emptyHub } from "../src/hub/state";
-import { beginStarpeaks, currentRun, playStarpeaks, undoStarpeaks } from "../src/games/starpeaks/session";
+import { winningMove } from "../src/games/starpeaks/generate";
+import { beginStarpeaks, continueEndless, currentRun, hintStarpeaks, playStarpeaks, rescueStarpeaks, undoStarpeaks } from "../src/games/starpeaks/session";
 import vectors from "./fixtures/starpeaks/starpeaks_test_vectors.json";
 
 describe("starpeaks reference vectors", () => {
@@ -91,4 +92,40 @@ describe("starpeaks undo and daily clear", () => {
     const again = playStarpeaks(undone.books, "daily", { kind: "play", id: play![1] }, "t", new Set()).books;
     expect(undoStarpeaks(again, "daily", "t").status).toBe("none");
   });
+
+  it("hints a winning line, carries an endless clear, and sells three stars", () => {
+    const board = packedDaily("2026-12-17")!;
+    const layout = LAYOUTS[board.layout]!;
+    const hinted = winningMove(layout, board.tableau, board.stock, [], 1, board.stock[0]![0]);
+    expect(hinted).not.toBeNull();
+    let books = beginStarpeaks({ account: emptyAccount(), hub: emptyHub() }, "daily", "2026-12-17");
+    const pulse = hintStarpeaks(books, "daily", "t");
+    expect(pulse.status).toBe("free");
+    const run = currentRun(pulse.books.hub, "daily");
+    expect(run?.pulse).toBe(hinted!.kind === "play" ? hinted!.id : "stock");
+
+    books = beginStarpeaks({ account: { ...emptyAccount(), coins: 75 }, hub: emptyHub() }, "endless", "2026-12-17", "benchseed");
+    const dealt = endlessBoard("benchseed", 0, 18);
+    for (const [kind, id] of dealt.deal.solution.slice(1)) {
+      books = playStarpeaks(books, "endless", kind === "draw" ? { kind: "draw" } : { kind: "play", id }, "t", new Set()).books;
+    }
+    const won = currentRun(books.hub, "endless");
+    expect(won?.won).toBe(true);
+    const left = (won?.stock.length ?? 0) - (won?.drawn ?? 0);
+    const carried = continueEndless(books);
+    const next = currentRun(carried.hub, "endless");
+    expect(next?.boardK).toBe(1);
+    expect(next?.won).toBe(false);
+    expect(next?.score).toBe(won?.score);
+    expect(next?.streak).toBe(won?.streak);
+    expect(next?.wild).toBe(won?.wild);
+    expect(next!.stock.length).toBeLessThanOrEqual(Math.min(52 - LAYOUTS[next!.layout]!.n, left + 10));
+
+    const rescued = rescueStarpeaks(carried, "endless", "t");
+    expect(rescued.status).toBe("paid");
+    expect(rescued.books.account.coins).toBe(0);
+    expect(currentRun(rescued.books.hub, "endless")!.stock.length).toBe(next!.stock.length + 3);
+    const daily = beginStarpeaks({ account: { ...emptyAccount(), coins: 75 }, hub: emptyHub() }, "daily", "2026-12-17");
+    expect(rescueStarpeaks(daily, "daily", "t").status).toBe("none");
+  }, 60_000);
 });

@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { puzzleNumber } from "../core/time";
+import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { EMBER } from "../games/ember/config";
 import { maxTile, valuesOf, type Dir } from "../games/ember/engine";
 import { beginRun, currentRun, keepGlowing, playDir, playUndo, resumeOrBegin, type EmberRun } from "../games/ember/session";
@@ -249,7 +249,7 @@ function shareText(run: EmberRun, moves: number): string {
   if (run.mode === "endless") {
     return `Ember 2048 · Endless · ${run.score.toLocaleString("en-GB")} · best tile ${maxTile(run.board)} · ${run.pure ? "✦ Pure" : `↶ ${run.undosUsed} Undo`}`;
   }
-  const number = run.date ? puzzleNumber(run.date) : 1;
+  const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : 1;
   const pure = run.pure ? "✦ Pure" : `↶ ${run.clearUndos || 1} Undo`;
   const lines = [0, 1, 2, 3].map((row) => valuesOf(run.board).slice(row * 4, row * 4 + 4).map(glyph).join(""));
   return [`Ember 2048 #${number} · 🔥${run.target}`, `${moves} moves (par ${run.par}) · ${pure}`, "🕯".repeat(run.seals), ...lines, "cinderlamp.app/e"].join("\n");

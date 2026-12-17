@@ -12,6 +12,27 @@ function packedDaily(date: string) {
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
 
+async function expectCardsFit(page: Page): Promise<void> {
+  const fit = await page.evaluate(() => {
+    const wrap = document.querySelector(".sp-board-wrap");
+    const cards = [...document.querySelectorAll(".sp-card")];
+    if (!wrap || cards.length === 0) return { ok: false, height: 0, inside: false };
+    const box = wrap.getBoundingClientRect();
+    let height = Infinity;
+    let inside = true;
+    for (const card of cards) {
+      const rect = card.getBoundingClientRect();
+      height = Math.min(height, rect.height);
+      const slack = 1;
+      if (rect.left < box.left - slack || rect.right > box.right + slack || rect.top < box.top - slack || rect.bottom > box.bottom + slack) inside = false;
+    }
+    return { ok: true, height, inside };
+  });
+  expect(fit.ok).toBe(true);
+  expect(fit.inside).toBe(true);
+  expect(fit.height).toBeGreaterThanOrEqual(44);
+}
+
 async function shot(page: Page, name: string): Promise<void> {
   await page.evaluate(() => {
     const active = document.activeElement;
@@ -56,7 +77,11 @@ test("the daily solution clears the constellation", async ({ page }) => {
     if (kind === "draw") await page.getByRole("button", { name: "Draw", exact: true }).click();
     else await page.locator(`[data-card='${id}']`).click();
     if (i === 5) {
+      await expectCardsFit(page);
       await shot(page, "starpeaks-mid-390");
+      await page.setViewportSize({ width: 360, height: 740 });
+      await expectCardsFit(page);
+      await shot(page, "starpeaks-mid-360");
       await page.setViewportSize({ width: 1440, height: 900 });
       await shot(page, "starpeaks-mid-1440");
       await page.setViewportSize({ width: 390, height: 844 });

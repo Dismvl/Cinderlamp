@@ -1,0 +1,257 @@
+import type { JSX } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import type { SaveV2 } from "../core/persist";
+import { dayForDate } from "../games/almanac/content";
+import { filled, shareCard, spelled, type Pip } from "../games/almanac/rules";
+import {
+  backspaceAlmanac,
+  continueAlmanac,
+  currentAlmanac,
+  hintAlmanac,
+  liftAlmanac,
+  lightAlmanac,
+  placeAlmanac,
+  resumeOrBegin,
+  teachAlmanac,
+  typeAlmanac,
+  type AlmanacRun,
+} from "../games/almanac/session";
+import { go, showToast, updateSave, useSnap } from "../game/store";
+import { activeEntry } from "../hub/account";
+import { coverageDates, earliestCleared } from "../hub/light";
+import { AVENUE_NAME } from "./names";
+import { TopBar } from "./shell";
+
+const PIP: Record<Pip, string> = { clean: "🕯️", hinted: "✨", revealed: "🌑" };
+
+export function AlmanacScreen(): JSX.Element {
+  const { save, view } = useSnap();
+  const today = view.today;
+  const run = currentAlmanac(save.hub);
+  const [flash, setFlash] = useState(false);
+  const [nextReady, setNextReady] = useState(false);
+  const skin = activeEntry(save.account, "almanac", "book-skin")?.id ?? "";
+
+  useEffect(() => {
+    updateSave((draft) => {
+      const next = resumeOrBegin({ account: draft.account, hub: draft.hub }, today);
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  }, [today]);
+
+  useEffect(() => {
+    if (!run) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        light();
+        return;
+      }
+      if (event.key === "Backspace") {
+        event.preventDefault();
+        updateSave((draft) => {
+          const next = backspaceAlmanac({ account: draft.account, hub: draft.hub });
+          draft.account = next.account;
+          draft.hub = next.hub;
+        });
+        return;
+      }
+      if (/^[a-zA-Z]$/.test(event.key)) {
+        event.preventDefault();
+        let placed = false;
+        updateSave((draft) => {
+          const next = typeAlmanac({ account: draft.account, hub: draft.hub }, event.key);
+          placed = next.placed;
+          draft.account = next.books.account;
+          draft.hub = next.books.hub;
+        });
+        if (!placed) {
+          setFlash(true);
+          window.setTimeout(() => setFlash(false), 220);
+        }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  useEffect(() => {
+    const clue = run?.clues[run.clueIndex];
+    if (clue?.phase !== "fact") {
+      setNextReady(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setNextReady(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [run?.clueIndex, run?.clues[run?.clueIndex ?? 0]?.phase]);
+
+  const light = () => {
+    updateSave((draft) => {
+      let next = lightAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), cover(save, today));
+      const played = currentAlmanac(next.hub);
+      const pip = played?.clues[played.clueIndex]?.pip;
+      if (pip === "clean" || pip === "hinted") next = teachAlmanac(next);
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  };
+
+  const hint = () => {
+    const outcome = { status: "none" as "free" | "paid" | "broke" | "none" | "plans" };
+    updateSave((draft) => {
+      const next = hintAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString());
+      outcome.status = next.status;
+      draft.account = next.books.account;
+      draft.hub = next.books.hub;
+    });
+    if (outcome.status === "broke") showToast("Not enough Coins for a Spark Hint.");
+    if (outcome.status === "plans") go({ name: "paywall", reason: "hints" });
+  };
+
+  const advance = () => {
+    updateSave((draft) => {
+      const next = continueAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), cover(save, today));
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  };
+
+  if (!run) {
+    return (
+      <main class="screen" data-screen="almanac">
+        <TopBar title={AVENUE_NAME.almanac} onBack={() => go({ name: "home" })} />
+      </main>
+    );
+  }
+
+  if (run.finished) return <AlmanacResult run={run} />;
+
+  const day = dayForDate(run.date);
+  const source = day.clues[run.clueIndex]!;
+  const clue = run.clues[run.clueIndex]!;
+  const bank = source.letter_bank;
+  const columns = bank.length <= 10 ? 5 : 6;
+  const unlimited = save.account.isAllAccessMember || save.account.perks.includes("no-ads:almanac");
+  const hintLabel = unlimited || run.hintsFreeLeft > 0 ? "Spark Hint" : run.hintsPaid < 2 ? "Spark Hint · 40" : "Spark Hint";
+  return (
+    <main class="screen almanac-play" data-screen="almanac" data-clue={run.clueIndex + 1} data-theme={run.theme} data-n={run.n} data-skin={skin}>
+      <TopBar title={`${AVENUE_NAME.almanac} #${run.n}`} onBack={() => go({ name: "home" })} />
+      <p class="almanac-theme">{run.theme}</p>
+      <div class="almanac-pips" aria-label={`${run.clueIndex + 1} of 5`}>
+        {run.clues.map((item, index) => (
+          <span key={index} class={index === run.clueIndex ? "pip now" : item.pip ? "pip done" : "pip"}>{item.pip ? PIP[item.pip] : ""}</span>
+        ))}
+        <span>{run.clueIndex + 1} of 5</span>
+      </div>
+      <article class="almanac-page" data-book={skin}>
+        <p>{source.clue}</p>
+      </article>
+      <div class={`almanac-blanks ${clue.phase === "play" && clue.misses > 0 && !filled(clue) ? "amber" : ""} ${clue.phase === "reveal" ? "moonlit" : ""}`}>
+        {clue.phase === "reveal"
+          ? source.answer.split("").map((letter, index) => (
+            <span key={index} class="blank locked" aria-label={`Blank ${index + 1} of ${source.answer.length}, ${letter}, revealed`}>{letter}</span>
+          ))
+          : clue.placed.map((socket, index) => (
+            <button
+              key={index}
+              type="button"
+              class={`blank ${clue.locked[index] ? "locked" : ""}`}
+              data-blank={index}
+              aria-label={socket == null ? `Blank ${index + 1} of ${clue.placed.length}, empty` : `Blank ${index + 1} of ${clue.placed.length}, ${bank[socket]}, ${clue.locked[index] ? "hint locked" : "placed"}`}
+              onClick={() => updateSave((draft) => {
+                const next = liftAlmanac({ account: draft.account, hub: draft.hub }, index);
+                draft.account = next.account;
+                draft.hub = next.hub;
+              })}
+            >
+              {socket == null ? "" : bank[socket]}
+              {clue.locked[index] && <i aria-hidden="true" />}
+            </button>
+          ))}
+      </div>
+      {!save.hub.almanac.taught && <p class="help">Tap stones to spell the answer.</p>}
+      {clue.phase === "play" && clue.misses > 0 && (
+        <p class="help">{clue.repeated ? "You tried that word. " : ""}{3 - clue.misses} tries left</p>
+      )}
+      {clue.phase === "reveal" && <p class="help">The answer was <strong>{source.answer}</strong>. {source.fact_note}</p>}
+      <div class={`stone-bank ${flash ? "flash" : ""}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(48px, 1fr))` }} data-bank={bank.join("")}>
+        {bank.map((letter, index) => {
+          const used = clue.placed.includes(index);
+          return (
+            <button
+              key={index}
+              type="button"
+              class={`stone ${used ? "used" : ""}`}
+              data-stone={index}
+              disabled={used || clue.phase !== "play"}
+              aria-label={`Letter stone ${letter}`}
+              onClick={() => updateSave((draft) => {
+                const next = placeAlmanac({ account: draft.account, hub: draft.hub }, index);
+                draft.account = next.account;
+                draft.hub = next.hub;
+              })}
+            >
+              {used ? "" : letter}
+            </button>
+          );
+        })}
+      </div>
+      <div class="almanac-actions">
+        <button class="play-btn ghost" type="button" data-hit aria-label="Backspace" disabled={clue.phase !== "play"} onClick={() => updateSave((draft) => {
+          const next = backspaceAlmanac({ account: draft.account, hub: draft.hub });
+          draft.account = next.account;
+          draft.hub = next.hub;
+        })}>⌫</button>
+        <button class="play-btn ghost" type="button" data-hit disabled={clue.phase !== "play"} onClick={hint}>{hintLabel}</button>
+        <button class="play-btn" type="button" data-hit disabled={clue.phase !== "play" || !filled(clue)} onClick={light}>Light</button>
+      </div>
+      {clue.phase === "fact" && (
+        <div class="scrim" role="presentation">
+          <div class="sheet" role="dialog" aria-labelledby="almanac-fact">
+            <h2 id="almanac-fact">{PIP[clue.pip ?? "clean"]} {spelled(clue, bank)}</h2>
+            <p>{source.fact_note}</p>
+            <button class="play-btn wide" type="button" data-hit disabled={!nextReady} onClick={advance}>{run.clueIndex === 4 ? "See the page" : "Next"}</button>
+          </div>
+        </div>
+      )}
+      {clue.phase === "reveal" && (
+        <button class="play-btn wide" type="button" data-hit onClick={advance}>Reveal & continue</button>
+      )}
+    </main>
+  );
+}
+
+function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
+  const day = dayForDate(props.run.date);
+  const pips = props.run.clues.map((clue) => clue.pip ?? "revealed");
+  const card = shareCard(props.run.n, props.run.theme, pips);
+  return (
+    <main class="screen almanac-result" data-screen="almanac-result" data-solved={props.run.solved} data-seals={props.run.seals}>
+      <TopBar title={`${AVENUE_NAME.almanac} #${props.run.n}`} onBack={() => go({ name: "home" })} />
+      <h1 class="greeting">{props.run.solved > 0 ? `${props.run.solved} of 5 solved` : "Tomorrow's Almanac is waiting."}</h1>
+      <p class="almanac-pips done-row" aria-label={card.fallback}>{pips.map((pip) => PIP[pip]).join("")}</p>
+      {props.run.seals > 0 && <p class="help">{"⭐".repeat(props.run.seals)}</p>}
+      <ul class="learn">
+        {day.clues.map((clue, index) => (
+          <li key={clue.order}><strong>{clue.answer}</strong> {clue.fact_note} <span class="meta">{pips[index] === "clean" ? "Clean" : pips[index] === "hinted" ? "Hinted" : "Revealed"}</span></li>
+        ))}
+      </ul>
+      <pre class="share-card" aria-label={card.fallback}>{card.text}</pre>
+      <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(card.text); }}>Share</button>
+      <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+    </main>
+  );
+}
+
+function cover(save: SaveV2, today: string): Set<string> {
+  const from = earliestCleared(save.hub.cleared) ?? today;
+  const trioResults = Object.entries(save.results).map(([date, day]) => ({
+    date,
+    panes: day.panes?.status === "solved" ? "solved" : "miss",
+    lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
+    candles: day.candles?.status === "solved" ? "solved" : "miss",
+  }));
+  return coverageDates({ today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
+}

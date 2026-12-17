@@ -59,7 +59,7 @@ export const AVENUES: readonly AvenueDef[] = [
   {
     id: "almanac",
     hook: "One word from today's garden.",
-    ready: false,
+    ready: true,
     image: "/art/v1/cards/card-almanac@1x.webp",
     art: {
       file: "card-almanac",

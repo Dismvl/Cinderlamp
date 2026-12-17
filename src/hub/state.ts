@@ -21,6 +21,11 @@ export interface StarpeaksSlot {
   endless: unknown | null;
 }
 
+export interface AlmanacSlot {
+  taught: boolean;
+  daily: unknown | null;
+}
+
 export interface HubState {
   cleared: Record<string, AvenueId[]>;
   credited: string[];
@@ -30,6 +35,7 @@ export interface HubState {
   ember: EmberSlot;
   mirrorwick: MirrorwickSlot;
   starpeaks: StarpeaksSlot;
+  almanac: AlmanacSlot;
 }
 
 export function emptyHub(): HubState {
@@ -41,6 +47,7 @@ export function emptyHub(): HubState {
     ember: { best: 0, pureClears: 0, daily: null, endless: null },
     mirrorwick: { solved: 0, run: null },
     starpeaks: { best: 0, journeyLevel: 1, daily: null, journey: null, endless: null },
+    almanac: { taught: false, daily: null },
   };
 }
 
@@ -61,6 +68,7 @@ export function mergeHub(raw: unknown): HubState {
   const ember = row.ember && typeof row.ember === "object" ? row.ember : null;
   const mirrorwick = row.mirrorwick && typeof row.mirrorwick === "object" ? row.mirrorwick : null;
   const starpeaks = row.starpeaks && typeof row.starpeaks === "object" ? row.starpeaks : null;
+  const almanac = row.almanac && typeof row.almanac === "object" ? row.almanac : null;
   return {
     cleared,
     credited: Array.isArray(row.credited) ? row.credited.filter((id) => typeof id === "string") : [],
@@ -82,6 +90,10 @@ export function mergeHub(raw: unknown): HubState {
       daily: starpeaks?.daily ?? null,
       journey: starpeaks?.journey ?? null,
       endless: starpeaks?.endless ?? null,
+    },
+    almanac: {
+      taught: almanac?.taught === true,
+      daily: almanac?.daily ?? null,
     },
   };
 }

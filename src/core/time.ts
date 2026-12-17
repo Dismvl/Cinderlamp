@@ -1,5 +1,8 @@
-/** Launch Sunday. Puzzle #1 is this local calendar date. Configurable. */
+/** Launch Sunday for the parked trio. Puzzle #1 is this local calendar date. */
 export const LAUNCH_EPOCH = "2026-12-06";
+
+/** Hub v1 day one. A game uses this when its own spec does not name an epoch. */
+export const HUB_V1_EPOCH = "2026-12-17";
 
 export const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
 export type Weekday = (typeof WEEKDAYS)[number];

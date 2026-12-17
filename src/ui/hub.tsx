@@ -1,7 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
-import { formatLongDate, greetingFor, puzzleNumber } from "../core/time";
+import { formatLongDate, greetingFor } from "../core/time";
 import { go, updateSave, useSnap } from "../game/store";
 import { AVENUES, type AvenueId } from "../hub/avenues";
 import { coverageDates, earliestCleared, hubSnapshot, type HubSnapshot } from "../hub/light";
@@ -22,7 +22,7 @@ function homeModel(save: SaveV2, today: string): HubSnapshot {
 
 function openAvenue(id: AvenueId): void {
   if (id === "almanac") {
-    go({ name: "soon", avenue: id });
+    go({ name: "almanac" });
     return;
   }
   if (id === "starpeaks") {
@@ -59,10 +59,7 @@ export function Home(): JSX.Element {
           </span>
         }
       />
-      <p class="date-line">
-        #{puzzleNumber(view.today)} · {formatLongDate(view.today)}
-      </p>
-      <h1 class="greeting">{greetingFor(hour)}</h1>
+      <Hero date={formatLongDate(view.today)} greeting={greetingFor(hour)} />
       <section class="hub-pills" aria-label="Hub progress">
         <span class="pill">Hub Light · {model.light.litToday ? "Lit today" : "Not yet"}</span>
         {model.streaks[model.primary].best > 0 && (
@@ -156,17 +153,25 @@ export function SlotArt(props: { art: { file: string; alt: string; focal: { x: n
   );
 }
 
-export function Soon(props: { avenue: "almanac" }): JSX.Element {
-  const avenue = AVENUES.find((item) => item.id === props.avenue)!;
+function Hero(props: { date: string; greeting: string }): JSX.Element {
   return (
-    <main class="screen" data-screen="soon">
-      <TopBar title={AVENUE_NAME[props.avenue]} onBack={() => go({ name: "home" })} />
-      <SlotArt art={avenue.art} glyph={avenue.glyph} fallback={avenue.fallback} />
-      <article class="prose">
-        <p>{avenue.hook}</p>
-        <p>Coming soon. The daily will count toward Hub Light once it opens. It won't be charged separately from the plans already on the table.</p>
-      </article>
-    </main>
+    <header class="hero">
+      <picture class="hero-shot hero-mobile">
+        <source type="image/avif" srcSet="/art/v1/hero/hero-mobile-1170x1100@1x.avif 1x, /art/v1/hero/hero-mobile-1170x1100@2x.avif 2x, /art/v1/hero/hero-mobile-1170x1100@3x.avif 3x" />
+        <source type="image/webp" srcSet="/art/v1/hero/hero-mobile-1170x1100@1x.webp 1x, /art/v1/hero/hero-mobile-1170x1100@2x.webp 2x, /art/v1/hero/hero-mobile-1170x1100@3x.webp 3x" />
+        <img src="/art/v1/hero/hero-mobile-1170x1100@2x.webp" alt="A glowing lantern on a lily pad in a misty moonlit garden pond, with the night sky and wisps above." style={{ objectPosition: "68% 62%" }} />
+      </picture>
+      <picture class="hero-shot hero-desktop">
+        <source type="image/avif" srcSet="/art/v1/hero/hero-desktop-2400x900@1x.avif 1x, /art/v1/hero/hero-desktop-2400x900@2x.avif 2x" />
+        <source type="image/webp" srcSet="/art/v1/hero/hero-desktop-2400x900@1x.webp 1x, /art/v1/hero/hero-desktop-2400x900@2x.webp 2x" />
+        <img src="/art/v1/hero/hero-desktop-2400x900@2x.webp" alt="A glowing lantern on a lily pad in a misty moonlit garden pond, with soft wisps of light drifting above the water." style={{ objectPosition: "72% 58%" }} />
+      </picture>
+      <div class="hero-scrim" />
+      <div class="hero-copy">
+        <p class="date-line">{props.date}</p>
+        <h1 class="greeting">{props.greeting}</h1>
+      </div>
+    </header>
   );
 }
 
