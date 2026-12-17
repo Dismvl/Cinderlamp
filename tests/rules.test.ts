@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildLocalDaily, withReseed } from "../src/core/daily";
 import { districtsOffer, largeBoardFits } from "../src/core/districts";
 import { boardWidthFor, candlesMetrics, lanternsMetrics, panesMetrics } from "../src/core/layout";
-import { emptySave, loadSave, writeSave, type SaveV1 } from "../src/core/persist";
+import { emptySave, loadSave, writeSave, type SaveV2 } from "../src/core/persist";
 import { hintAllowance, sealsFor } from "../src/core/seals";
 import {
   allowPartialTrioShare,
@@ -336,9 +336,10 @@ describe("themes, districts, layout, seals", () => {
     expect(loadSave(storage).settings.theme).toBe("dusk-almanac");
     expect(loadSave(storage).settings.timerVisible).toBe(false);
     storage.setItem("cinderlamp.v1", "{");
-    expect(loadSave(storage).version).toBe(1);
-    const typed = loadSave(memory()) satisfies SaveV1;
+    expect(loadSave(storage).version).toBe(2);
+    const typed = loadSave(memory()) satisfies SaveV2;
     expect(typed.howToSeen).toBe(false);
+    expect(typed.account.credits).toBe(0);
   });
 });
 

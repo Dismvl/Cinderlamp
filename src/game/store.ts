@@ -1,16 +1,20 @@
 import { useEffect, useState } from "preact/hooks";
 import type { PuzzleId } from "../core/daily";
 import { getDailySource } from "../core/daily";
-import type { AnyProgress, KeyValue, PuzzleResult, SaveV1, Settings } from "../core/persist";
+import type { AnyProgress, KeyValue, PuzzleResult, SaveBody, SaveV2, Settings } from "../core/persist";
 import { emptySave, loadSave, progressKey, writeSave } from "../core/persist";
+import { isUnlocked, itemById } from "../hub/catalog";
+import { selectCustomization } from "../hub/account";
 import { candlesPar } from "../mechanics/candles";
 import { lanternsPar } from "../mechanics/lanterns";
 import { panesPar } from "../mechanics/panes";
 import { hintAllowance, sealsFor } from "../core/seals";
 import { puzzleDateFrom } from "../core/time";
-import { applyTheme, themeAccess, type ThemeId } from "../core/themes";
+import { applyTheme, type ThemeId } from "../core/themes";
 import { freshProgress, moonRow } from "./progress";
 import { closureNote, streakView, yesterdayOf, type StreakView } from "./view";
+
+export type PaywallReason = "members" | "pack" | "archive" | "hints" | "all-access" | "no-ads" | "theme" | "skin" | "mirrorwick-iap";
 
 export type RouteName =
   | { name: "home" }
@@ -20,13 +24,19 @@ export type RouteName =
   | { name: "settings" }
   | { name: "howto" }
   | { name: "stats" }
-  | { name: "paywall"; reason: "members" | "pack" | "archive" | "hints" }
-  | { name: "districts" };
+  | { name: "paywall"; reason: PaywallReason }
+  | { name: "districts" }
+  | { name: "achievements" }
+  | { name: "customize" }
+  | { name: "soon"; avenue: "starpeaks" | "almanac" }
+  | { name: "ember"; mode: "daily" | "endless" }
+  | { name: "ember-result" }
+  | { name: "mirrorwick"; mode: "daily" | "practice" };
 
 export type SheetKind = null | "hint" | "confirm-live" | "more";
 
 export interface Snap {
-  save: SaveV1;
+  save: SaveV2;
   route: RouteName;
   toast: string | null;
   sheet: SheetKind;
@@ -34,8 +44,9 @@ export interface Snap {
 }
 
 let storage: KeyValue = memoryStorage();
-let save: SaveV1 = emptySave();
+let save: SaveV2 = emptySave();
 let route: RouteName = { name: "home" };
+let paywallReturn: RouteName = { name: "home" };
 let sheet: SheetKind = null;
 let helpReturn: RouteName | null = null;
 let toast: string | null = null;
@@ -75,8 +86,14 @@ export function setClock(fn: () => Date): void {
   clock = fn;
 }
 
-export function getSave(): SaveV1 {
+export function getSave(): SaveV2 {
   return save;
+}
+
+export function updateSave(mutator: (save: SaveV2) => void): void {
+  mutator(save);
+  persist();
+  emit();
 }
 
 export function snapshot(): Snap {
@@ -111,7 +128,7 @@ export function applyCurrentTheme(): void {
 }
 
 /** Drop in-progress boards whose puzzle date has rolled past 03:00 local. No win, no loss. */
-export function archiveStale(target: SaveV1, today: string): void {
+export function archiveStale(target: SaveBody, today: string): void {
   for (const [key, prog] of Object.entries(target.progress)) {
     const date = key.slice(0, 10);
     const type = key.slice(11) as "panes" | "lanterns" | "candles";
@@ -170,6 +187,21 @@ export function go(next: RouteName): void {
   emit();
 }
 
+export function openPaywall(reason: PaywallReason): void {
+  if (route.name !== "paywall") paywallReturn = route;
+  route = { name: "paywall", reason };
+  sheet = null;
+  emit();
+}
+
+export function closePaywall(): void {
+  const back = paywallReturn;
+  paywallReturn = { name: "home" };
+  route = back.name === "paywall" ? { name: "home" } : back;
+  sheet = null;
+  emit();
+}
+
 export function openHelp(): void {
   helpReturn = route;
   route = { name: "howto" };
@@ -218,17 +250,33 @@ export function patchSettings(partial: Partial<Settings>): void {
 }
 
 export function chooseTheme(id: ThemeId): void {
-  const access = themeAccess(id, {
-    member: false,
-    ownsPack: false,
-    previewLocked: import.meta.env.DEV && save.settings.previewLockedThemes,
-  });
-  if (access !== "open") {
-    route = { name: "paywall", reason: access === "pack" ? "pack" : "members" };
-    emit();
+  const preview = import.meta.env.DEV && save.settings.previewLockedThemes;
+  if (!isUnlocked(save.account, id, { previewLocked: preview })) {
+    const gate = itemById(id)?.gate;
+    openPaywall(gate === "pack" ? "pack" : "members");
     return;
   }
+  const selected = selectCustomization(save.account, id, { previewLocked: preview });
+  if (selected.ok) save.account = selected.account;
   patchSettings({ theme: id });
+}
+
+export function chooseCustomization(id: string): void {
+  const preview = import.meta.env.DEV && save.settings.previewLockedThemes;
+  const entry = itemById(id);
+  if (!entry) return;
+  if (!isUnlocked(save.account, id, { previewLocked: preview && entry.kind === "theme" })) {
+    openPaywall(entry.gate === "pack" ? "pack" : entry.kind === "theme" ? "members" : "skin");
+    return;
+  }
+  const selected = selectCustomization(save.account, id, { previewLocked: preview && entry.kind === "theme" });
+  if (!selected.ok) return;
+  save.account = selected.account;
+  if (entry.kind === "theme") patchSettings({ theme: id as ThemeId });
+  else {
+    persist();
+    emit();
+  }
 }
 
 export function markHowToSeen(): void {
@@ -251,6 +299,7 @@ export function resetForTests(next: KeyValue): void {
   storage = next;
   save = emptySave();
   route = { name: "home" };
+  paywallReturn = { name: "home" };
   sheet = null;
   helpReturn = null;
   toast = null;

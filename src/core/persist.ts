@@ -1,3 +1,5 @@
+import { mergeAccount, type AccountState } from "../hub/account";
+import { mergeHub, emptyHub, type HubState } from "../hub/state";
 import type { ThemeId } from "./themes";
 import type { Edit } from "./share";
 import type { CandlesBoard } from "../mechanics/candles";
@@ -111,8 +113,7 @@ export interface CandlesProgress extends BaseProgress {
 
 export type AnyProgress = PanesProgress | LanternsProgress | CandlesProgress;
 
-export interface SaveV1 {
-  version: 1;
+export interface SaveBody {
   settings: Settings;
   howToSeen: boolean;
   dailies: Record<string, DailyTrio>;
@@ -122,11 +123,25 @@ export interface SaveV1 {
   notedClose: string | null;
 }
 
-export const SAVE_KEY = "cinderlamp.v1";
+/** Schema before the hub. loadSave migrates this to SaveV2. */
+export interface SaveV1 extends SaveBody {
+  version: 1;
+}
 
-export function emptySave(): SaveV1 {
+export interface SaveV2 extends SaveBody {
+  version: 2;
+  account: AccountState;
+  hub: HubState;
+}
+
+export type Save = SaveV2;
+
+export const SAVE_KEY = "cinderlamp.v1";
+export const SAVE_VERSION = 2;
+
+export function emptySave(): SaveV2 {
   return {
-    version: 1,
+    version: 2,
     settings: { ...DEFAULT_SETTINGS },
     howToSeen: false,
     dailies: {},
@@ -134,6 +149,8 @@ export function emptySave(): SaveV1 {
     results: {},
     opens: [],
     notedClose: null,
+    account: mergeAccount(undefined),
+    hub: emptyHub(),
   };
 }
 
@@ -142,23 +159,38 @@ export interface KeyValue {
   setItem(key: string, value: string): void;
 }
 
-export function loadSave(storage: KeyValue): SaveV1 {
+export function loadSave(storage: KeyValue): SaveV2 {
   try {
     const raw = storage.getItem(SAVE_KEY);
     if (!raw) return emptySave();
-    const parsed = JSON.parse(raw) as SaveV1;
-    if (parsed.version !== 1) return emptySave();
+    const parsed = JSON.parse(raw) as {
+      version?: number;
+      settings?: Partial<Settings>;
+      account?: unknown;
+      hub?: unknown;
+      howToSeen?: boolean;
+      dailies?: SaveV2["dailies"];
+      progress?: SaveV2["progress"];
+      results?: SaveV2["results"];
+      opens?: SaveV2["opens"];
+      notedClose?: string | null;
+    };
+    if (parsed.version !== 1 && parsed.version !== 2) return emptySave();
+    const base = emptySave();
     return {
-      ...emptySave(),
+      ...base,
       ...parsed,
+      version: SAVE_VERSION,
       settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
+      account: mergeAccount(parsed.account, parsed.settings?.theme),
+      hub: mergeHub(parsed.hub),
     };
   } catch {
     return emptySave();
   }
 }
 
-export function writeSave(storage: KeyValue, save: SaveV1): void {
+export function writeSave(storage: KeyValue, save: SaveV2): void {
   storage.setItem(SAVE_KEY, JSON.stringify(save));
 }
 

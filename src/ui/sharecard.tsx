@@ -1,6 +1,6 @@
 import type { JSX } from "preact";
 import { useEffect, useRef } from "preact/hooks";
-import type { SaveV1 } from "../core/persist";
+import type { SaveBody } from "../core/persist";
 import { formatClock, shareAlt, shareText, type ShareInput, type ShareRow } from "../core/share";
 import { formatShareDate } from "../core/time";
 import type { StreakView } from "../game/view";
@@ -8,7 +8,7 @@ import { PRODUCT, PUZZLE_NAME } from "./names";
 
 const ICONS = { panes: "◇", lanterns: "🏮", candles: "🕯" } as const;
 
-export function trioShare(save: SaveV1, view: StreakView): ShareInput | null {
+export function trioShare(save: Pick<SaveBody, "dailies" | "results" | "settings">, view: StreakView): ShareInput | null {
   const daily = save.dailies[view.today];
   const day = save.results[view.today];
   if (!daily || !day?.panes || !day.lanterns || !day.candles) return null;
@@ -29,7 +29,7 @@ export function trioShare(save: SaveV1, view: StreakView): ShareInput | null {
   };
 }
 
-export function partialShare(save: SaveV1, view: StreakView, id: "panes" | "lanterns" | "candles"): ShareInput | null {
+export function partialShare(save: Pick<SaveBody, "dailies" | "results" | "settings">, view: StreakView, id: "panes" | "lanterns" | "candles"): ShareInput | null {
   const daily = save.dailies[view.today];
   const result = save.results[view.today]?.[id];
   if (!daily || !result) return null;

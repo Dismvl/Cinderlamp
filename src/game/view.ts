@@ -1,5 +1,5 @@
 import { districtsOffer } from "../core/districts";
-import type { DayResults, PuzzleResult, SaveV1 } from "../core/persist";
+import type { DayResults, PuzzleResult, SaveBody } from "../core/persist";
 import { detectTzSkips, evaluateStreaks, restCaption, type PuzzleStatus, type StreakReport } from "../core/streaks";
 import { addDays, puzzleDateFrom, weekDates } from "../core/time";
 
@@ -50,7 +50,7 @@ export function closureNote(calendar: StreakReport["calendar"], yesterday: strin
 }
 
 /** Closed days only. Today is added on top so an unfinished trio does not spend a rest. */
-export function streakView(save: SaveV1, now: Date, plan: "free" | "member" = "free"): StreakView {
+export function streakView(save: Pick<SaveBody, "results" | "opens">, now: Date, plan: "free" | "member" = "free"): StreakView {
   const today = puzzleDateFrom(now);
   const tz = detectTzSkips(save.opens);
   const known = new Set<string>();

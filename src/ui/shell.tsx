@@ -1,10 +1,11 @@
 import type { ComponentChildren, JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
-import { HINT_CAPS } from "../core/seals";
-import { formatLongDate, formatRemain, greetingFor, nextRollover, weekdayOf } from "../core/time";
-import { THEMES, type ThemeId } from "../core/themes";
-import { chooseTheme, closeHelp, dismissToast, go, markHowToSeen, openPuzzle, patchSettings, requestLiveCheck, useSnap } from "../game/store";
-import { BLURB, PRODUCT, PUZZLE_NAME } from "./names";
+import { weekdayOf } from "../core/time";
+import { THEMES } from "../core/themes";
+import { accessLabel, themes } from "../hub/catalog";
+import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { usd } from "../hub/pricing";
+import { chooseCustomization, closeHelp, dismissToast, go, markHowToSeen, openPaywall, patchSettings, useSnap } from "../game/store";
+import { AVENUE_NAME, customizationName, PRODUCT, PUZZLE_NAME } from "./names";
 
 function Lockup(): JSX.Element {
   const { save } = useSnap();
@@ -29,154 +30,36 @@ export function TopBar(props: { onBack?: () => void; title?: string; trailing?: 
   );
 }
 
-export function Home(): JSX.Element {
-  const { view, save } = useSnap();
-  const hour = new Date().getHours();
-  const [remain, setRemain] = useState(() => formatRemain(nextRollover(new Date()).getTime() - Date.now()));
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setRemain(formatRemain(nextRollover(new Date()).getTime() - Date.now()));
-    }, 30000);
-    return () => window.clearInterval(id);
-  }, []);
-  const cards = (["panes", "lanterns", "candles"] as const).map((id) => {
-    const result = save.results[view.today]?.[id];
-    const playing = save.progress[`${view.today}:${id}`]?.status === "in_progress";
-    const label = result?.status === "solved" ? "Solved" : result?.status === "revealed" ? "Closed" : playing ? "Continue" : "Play";
-    return { id, label };
-  });
-  return (
-    <main class="screen" data-screen="home">
-      <TopBar
-        trailing={
-          <button class="icon-btn" data-hit type="button" aria-label="Settings" onClick={() => go({ name: "settings" })}>
-            <SunIcon />
-          </button>
-        }
-      />
-      <p class="date-line">{formatLongDate(view.today)}</p>
-      <h1 class="greeting">{greetingFor(hour)}</h1>
-      <section class="streak-card" aria-label="Streak">
-        <div class="streak-main">
-          <span class="streak-orb" aria-hidden="true" />
-          <div>
-            <div class="streak-num">{view.current.trio}</div>
-            <div class="streak-unit">day streak</div>
-          </div>
-        </div>
-        <div class="dots" aria-hidden="true">
-          {view.week.map((day) => (
-            <span key={day.date} class={`dot ${day.mark}`} />
-          ))}
-        </div>
-        <div class="stat-row">
-          <Stat k="Streak" v={view.current.trio} />
-          <Stat k="Best" v={view.best.trio} />
-          <Stat k="Solved" v={view.solvedBoards} />
-        </div>
-      </section>
-      <p class="kicker">Today's set</p>
-      <div class="set">
-        {cards.map((card) => (
-          <article class="puzzle-card" key={card.id}>
-            <span class={`thumb thumb-${card.id}`} aria-hidden="true" />
-            <div class="puzzle-copy">
-              <h2>{PUZZLE_NAME[card.id]}</h2>
-              <p>{BLURB[card.id]}</p>
-            </div>
-            <button
-              class="play-btn"
-              data-hit
-              type="button"
-              aria-label={`${card.label} ${PUZZLE_NAME[card.id]}`}
-              onClick={() => {
-                const status = save.results[view.today]?.[card.id]?.status;
-                if (status === "solved" || status === "revealed") go({ name: "result", puzzle: card.id });
-                else openPuzzle(card.id);
-              }}
-            >
-              {card.label}
-            </button>
-          </article>
-        ))}
-        {view.offerDistricts.show && (
-          <article class="puzzle-card">
-            <span class="thumb thumb-districts" aria-hidden="true" />
-            <div class="puzzle-copy">
-              <h2>{PUZZLE_NAME.districts}</h2>
-              <p>{view.offerDistricts.label}</p>
-            </div>
-            <button class="play-btn soon" data-hit type="button" onClick={() => go({ name: "districts" })}>
-              Coming soon
-            </button>
-          </article>
-        )}
-      </div>
-      <p class="rest-line">{view.rest}</p>
-      <p class="countdown">Next lamp in {remain}</p>
-      <p class="quiet-links">
-        <button type="button" onClick={() => go({ name: "stats" })}>Stats</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" onClick={() => go({ name: "howto" })}>How to play</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" onClick={() => go({ name: "paywall", reason: "archive" })}>Archive</button>
-      </p>
-    </main>
-  );
-}
-
-function Stat(props: { k: string; v: number }): JSX.Element {
-  return (
-    <div class="stat">
-      <div class="stat-k">{props.k}</div>
-      <div class="stat-v">{props.v}</div>
-    </div>
-  );
-}
-
 export function Settings(): JSX.Element {
   const { save } = useSnap();
   const s = save.settings;
+  const preview = import.meta.env.DEV && s.previewLockedThemes;
   return (
     <main class="screen" data-screen="settings">
       <TopBar title="Settings" onBack={() => go({ name: "home" })} />
       <section class="panel">
         <h2 class="kicker">Theme</h2>
-        {(Object.keys(THEMES) as ThemeId[]).map((id) => {
-          const theme = THEMES[id];
-          const on = s.theme === id;
-          const chip = on ? "In use" : theme.entitlement === "pack" ? "Pack" : theme.entitlement === "members" ? "Members" : "In use";
+        {themes().map((item) => {
+          const on = s.theme === item.id;
+          const label = accessLabel(save.account, item.id, { previewLocked: preview });
+          const chip = label === "yours" ? "Yours" : label === "included" ? "Included" : label === "members" ? "Members" : label === "pack" ? "Pack" : item.priceUsd != null ? usd(item.priceUsd) : "Locked";
           return (
-            <button key={id} type="button" class={`theme-row ${on ? "on" : ""}`} data-hit onClick={() => chooseTheme(id)}>
-              <span>{theme.name}{on ? " · In use" : ""}</span>
+            <button key={item.id} type="button" class={`theme-row ${on ? "on" : ""}`} data-hit onClick={() => chooseCustomization(item.id)}>
+              <span>{customizationName(item.nameKey)}{on ? " · In use" : ""}</span>
               {!on && <span class="chip">{chip}</span>}
             </button>
           );
         })}
+        <button class="theme-row" type="button" data-hit onClick={() => go({ name: "customize" })}>
+          <span>All skins</span>
+          <span class="chip">Open</span>
+        </button>
       </section>
-      <Toggle
-        title="Live check"
-        body="Show joint feedback as you play. Turning this on means today's board can't earn Clean."
-        on={s.panesLiveCheck}
-        onToggle={() => requestLiveCheck(!s.panesLiveCheck)}
-      />
       <Toggle
         title="Show timer"
         body="Time is always recorded. This only shows it during play and on the share line."
         on={s.timerVisible}
         onToggle={() => patchSettings({ timerVisible: !s.timerVisible })}
-      />
-      <Toggle
-        title="Colour marks"
-        body="Glyph and texture on every pane, so colour is never the only signal."
-        on={s.colourMarks}
-        onToggle={() => patchSettings({ colourMarks: !s.colourMarks })}
-      />
-      <Toggle
-        title="Symbol mode"
-        body="Turn hue off. Panes become parchment and the marks carry the colour."
-        on={s.symbolMode}
-        onToggle={() => patchSettings({ symbolMode: !s.symbolMode })}
       />
       <Toggle
         title="High contrast"
@@ -186,7 +69,7 @@ export function Settings(): JSX.Element {
       />
       <section class="panel">
         <h2>Reduced motion</h2>
-        <p class="help">System follows your device. On keeps toasts and seals still.</p>
+        <p class="help">System follows your device. On keeps motion still.</p>
         <div class="segmented" role="radiogroup" aria-label="Reduced motion">
           {(["system", "on", "off"] as const).map((value) => (
             <button key={value} type="button" role="radio" aria-checked={s.reducedMotion === value} data-hit class={s.reducedMotion === value ? "on" : ""} onClick={() => patchSettings({ reducedMotion: value })}>
@@ -201,6 +84,16 @@ export function Settings(): JSX.Element {
         on={s.sound}
         onToggle={() => patchSettings({ sound: !s.sound })}
       />
+      <section class="panel">
+        <button class="theme-row" type="button" data-hit onClick={() => go({ name: "achievements" })}>
+          <span>Achievements</span>
+          <span class="chip">{save.account.credits}</span>
+        </button>
+        <button class="theme-row" type="button" data-hit onClick={() => openPaywall("all-access")}>
+          <span>Plans</span>
+          <span class="chip">Prices</span>
+        </button>
+      </section>
       {import.meta.env.DEV && (
         <section class="panel dev">
           <h2 class="kicker">Dev</h2>
@@ -209,12 +102,6 @@ export function Settings(): JSX.Element {
             body="Opens member and pack themes on this build only."
             on={s.previewLockedThemes}
             onToggle={() => patchSettings({ previewLockedThemes: !s.previewLockedThemes })}
-          />
-          <Toggle
-            title="Allow partial trio share"
-            body="Share before all three are solved. Production builds ignore this."
-            on={s.allowPartialTrioShare}
-            onToggle={() => patchSettings({ allowPartialTrioShare: !s.allowPartialTrioShare })}
           />
         </section>
       )}
@@ -242,16 +129,16 @@ export function HowTo(): JSX.Element {
     <main class="screen" data-screen="howto">
       <TopBar title="How to play" onBack={() => (save.howToSeen ? closeHelp() : markHowToSeen())} />
       <article class="prose">
-        <p>Three puzzles share the day. Finish them in any order. The streak is the three of them, together.</p>
-        <h2>{PUZZLE_NAME.panes}</h2>
-        <p>Colour every pane. Each bead lists the colours among the panes that touch it, once each, in any arrangement. Order doesn't matter.</p>
-        <h2>{PUZZLE_NAME.lanterns}</h2>
-        <p>Place every wisp. A lantern's number is how many steps around the other lanterns to the nearest wisp. Lanterns are solid: you walk around them.</p>
-        <h2>{PUZZLE_NAME.candles}</h2>
-        <p>Each candle burns for its length, in consecutive hours. The top row is how many flames each hour needs. The lines tell you the order.</p>
-        <h2>Seals</h2>
-        <p>Clean means no hints and no mistakes. On {PUZZLE_NAME.panes}, live check has to stay off the whole time as well. Swift means you finished inside the par, without Reveal. The timer is recorded either way, and stays hidden unless you ask for it.</p>
-        <p>The day rolls at 3:00 in the morning. A board you started still counts if you finish before then. One rest day covers a missed trio each month. It keeps the streak; it doesn't add to it.</p>
+        <p>Four games share the garden. Finish any one daily and the hub lights. Finish any two and the lantern is full. Each game keeps a streak of its own.</p>
+        <h2>{AVENUE_NAME.mirrorwick}</h2>
+        <p>One pour moves both the room and the reflection. A pour that only one side can take still counts.</p>
+        <h2>{AVENUE_NAME.starpeaks}</h2>
+        <p>Coming soon. Clear the peaks, one rank at a time.</p>
+        <h2>{AVENUE_NAME.ember}</h2>
+        <p>Slide the lanterns. Matching numbers merge into the next. The daily asks for a target tile. Endless keeps a high score.</p>
+        <h2>{AVENUE_NAME.almanac}</h2>
+        <p>Coming soon. One word from today's garden.</p>
+        <p>The day rolls at 3:00 in the morning. A daily you started still counts if you finish before then. Skipping one game never breaks another game's streak.</p>
       </article>
       {!save.howToSeen && (
         <button class="play-btn wide" data-hit type="button" onClick={markHowToSeen}>
@@ -263,59 +150,47 @@ export function HowTo(): JSX.Element {
 }
 
 export function Stats(): JSX.Element {
-  const { view } = useSnap();
-  const rows = [
-    ["Trio", view.current.trio, view.best.trio],
-    [PUZZLE_NAME.panes, view.current.panes, view.best.panes],
-    [PUZZLE_NAME.lanterns, view.current.lanterns, view.best.lanterns],
-    [PUZZLE_NAME.candles, view.current.candles, view.best.candles],
-    ["Weekend", view.current.districtsWeekend, view.best.districtsWeekend],
-  ] as const;
+  const { save, view } = useSnap();
+  const from = earliestCleared(save.hub.cleared) ?? view.today;
+  const trioResults = Object.entries(save.results).map(([date, day]) => ({
+    date,
+    panes: day.panes?.status === "solved" ? "solved" : "miss",
+    lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
+    candles: day.candles?.status === "solved" ? "solved" : "miss",
+  }));
+  const covered = coverageDates({ today: view.today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
+  const model = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered });
+  const full = model.light.fullDates.length;
   return (
     <main class="screen" data-screen="stats">
       <TopBar title="Stats" onBack={() => go({ name: "home" })} />
       <section class="panel">
         <div class="stat-row">
-          <Stat k="Solved" v={view.solvedBoards} />
-          <Stat k="Clean" v={view.clean} />
-          <Stat k="Swift" v={view.swift} />
+          <Stat k="Hub Light" v={model.light.current} />
+          <Stat k="Full days" v={full} />
+          <Stat k="Credits" v={save.account.credits} />
         </div>
       </section>
       <section class="panel">
-        {rows.map(([name, current, best]) => (
-          <div class="stat-line" key={name}>
-            <span>{name}</span>
-            <span>{current} now</span>
-            <span>{best} best</span>
+        {(["mirrorwick", "starpeaks", "ember", "almanac"] as const).map((id) => (
+          <div class="stat-line" key={id}>
+            <span>{AVENUE_NAME[id]}</span>
+            <span>{model.streaks[id].current} now</span>
+            <span>{model.streaks[id].best} best</span>
           </div>
         ))}
       </section>
-      <p class="help">{view.rest}</p>
+      <p class="help">Streaks on the hub are counted from each game's own dailies. Endless scores stay on that game.</p>
     </main>
   );
 }
 
-export function Paywall(props: { reason: "members" | "pack" | "archive" | "hints" }): JSX.Element {
-  const title = props.reason === "pack" ? "Cathedral Glass" : props.reason === "archive" ? "Archive" : props.reason === "hints" ? "Hints" : "Membership";
+function Stat(props: { k: string; v: number }): JSX.Element {
   return (
-    <main class="screen" data-screen="paywall">
-      <TopBar title={title} onBack={() => go({ name: "settings" })} />
-      <article class="prose">
-        {props.reason === "pack" && <p>Cathedral Glass is its own pack. It is never part of membership, and it is never the default. Pricing isn't set, and it can't be bought yet.</p>}
-        {props.reason === "archive" && <p>The archive isn't available yet. Today's three stay on this device.</p>}
-        {props.reason === "hints" && (
-          <p>
-            No ad is available right now. A membership would include unlimited hints. That isn't open yet ({HINT_CAPS.freePerBoard} free hint on each board, and ads would be capped at {HINT_CAPS.adsPerBoard} a board).
-          </p>
-        )}
-        {props.reason === "members" && (
-          <p>Lamplit Cabinet and Dusk Almanac come with membership, along with a weekly rest day and unlimited hints. Membership isn't available yet. When it is, the plan is $3.99 a month or $34.99 a year.</p>
-        )}
-      </article>
-      <button class="play-btn wide" data-hit type="button" onClick={() => go({ name: "home" })}>
-        Not now
-      </button>
-    </main>
+    <div>
+      <div class="stat-k">{props.k}</div>
+      <div class="stat-v">{props.v}</div>
+    </div>
   );
 }
 
@@ -326,8 +201,8 @@ export function DistrictsStub(): JSX.Element {
     <main class="screen" data-screen="districts">
       <TopBar title={PUZZLE_NAME.districts} onBack={() => go({ name: "home" })} />
       <article class="prose">
-        <p>Weekend bonus. The district puzzle is still being drawn, so there's nothing to play yet.</p>
-        <p>Saturday is the medium board and Sunday the hard one, free for everyone. On a weekday it will be members-only, and the card stays off the home screen for everyone else. Today is {day === "sat" || day === "sun" ? "a weekend" : "a weekday"}.</p>
+        <p>This weekend puzzle is parked. It isn't on the hub.</p>
+        <p>Today is {day === "sat" || day === "sun" ? "a weekend" : "a weekday"}.</p>
       </article>
     </main>
   );
@@ -340,15 +215,6 @@ export function Toast(): JSX.Element | null {
     <div class="toast" role="status" onClick={dismissToast}>
       {toast}
     </div>
-  );
-}
-
-function SunIcon(): JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
-      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5 5l1.6 1.6M17.4 17.4L19 19M19 5l-1.6 1.6M6.6 17.4L5 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
   );
 }
 
