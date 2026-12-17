@@ -748,11 +748,7 @@ button.quiet { margin-top: 8px; background: transparent; color: var(--c-text-2);
 .screen.ember-play, .screen.mw-play, .screen.almanac-play, .screen.sp-play {
   min-height: 100dvh; display: flex; flex-direction: column;
 }
-.screen.ember-play > .ember-stats,
-.screen.mw-play > .segmented,
-.screen.almanac-play > .almanac-theme,
-.screen.sp-play > .segmented { margin-top: auto; }
-.screen.ember-play > .ember-board,
+.screen.ember-play > .ember-actions,
 .screen.mw-play > .mw-tools,
 .screen.almanac-play > .almanac-actions,
 .screen.sp-play > .sp-tray { margin-bottom: auto; }
