@@ -3,8 +3,9 @@ import type { AvenueId } from "./avenues";
 export interface EmberSlot {
   best: number;
   pureClears: number;
-  /** Filled by the Ember module. The shell stores it opaquely. */
-  run: unknown | null;
+  /** Filled by the Ember module. The shell stores the runs opaquely. */
+  daily: unknown | null;
+  endless: unknown | null;
 }
 
 export interface MirrorwickSlot {
@@ -25,7 +26,7 @@ export function emptyHub(): HubState {
     cleared: {},
     credited: [],
     handoffDismissedOn: null,
-    ember: { best: 0, pureClears: 0, run: null },
+    ember: { best: 0, pureClears: 0, daily: null, endless: null },
     mirrorwick: { solved: 0, run: null },
   };
 }
@@ -53,7 +54,8 @@ export function mergeHub(raw: unknown): HubState {
     ember: {
       best: numberOr(ember?.best, 0),
       pureClears: numberOr(ember?.pureClears, 0),
-      run: ember?.run ?? null,
+      daily: ember?.daily ?? null,
+      endless: ember?.endless ?? null,
     },
     mirrorwick: {
       solved: numberOr(mirrorwick?.solved, 0),

@@ -30,7 +30,7 @@ export type RouteName =
   | { name: "customize" }
   | { name: "soon"; avenue: "starpeaks" | "almanac" }
   | { name: "ember"; mode: "daily" | "endless" }
-  | { name: "ember-result" }
+  | { name: "ember-result"; mode: "daily" | "endless" }
   | { name: "mirrorwick"; mode: "daily" | "practice" };
 
 export type SheetKind = null | "hint" | "confirm-live" | "more";

@@ -452,4 +452,43 @@ h1, h2, .greeting, .streak-num, .top-title {
 @media (min-width: 900px) {
   .screen.hub { width: min(1080px, 100%); }
   .avenue-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .screen.ember-play, .screen.ember-result { width: min(560px, 100%); }
 }
+
+.ember-play, .ember-result { overscroll-behavior: none; }
+.ember-score { font-variant-numeric: tabular-nums; font-weight: 750; min-width: 48px; text-align: right; }
+.ember-target { margin-top: 8px; }
+.ember-board {
+  position: relative;
+  width: min(420px, 100%);
+  margin: 12px auto;
+  touch-action: none;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--c-bg) 70%, #000);
+}
+.ember-tile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: transform 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+.ember-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-weight: 750;
+  font-size: 1.7rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 0 0 1.5px rgba(14, 26, 34, 0.45);
+}
+.ember-face[data-digits="3"] { font-size: 1.3rem; }
+.ember-face[data-digits="4"], .ember-face[data-digits="5"] { font-size: 1.05rem; }
+.ember-face.merge { animation: ember-pop 140ms ease; }
+.ember-face.spawn { animation: ember-in 140ms ease; }
+@keyframes ember-pop { 50% { transform: scale(1.06); } }
+@keyframes ember-in { from { opacity: 0; } to { opacity: 1; } }
+.ember-result-score { font-family: var(--font-display); font-size: 3.4rem; margin: 0; line-height: 1; }
+.pure-badge { color: var(--c-primary); font-weight: 750; margin: 8px 0 0; }
+.ember-actions { position: sticky; bottom: 0; background: var(--c-bg); padding: 8px 0 12px; }
