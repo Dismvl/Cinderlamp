@@ -2,7 +2,7 @@ import { applyEvents, spendFor, type AccountState } from "../../hub/account";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
 import { generateDaily, tutorial, type Level } from "./daily";
-import { alive, move, sortedCount, won, type Boards } from "./rules";
+import { alive, colourProgress, move, won, type Boards } from "./rules";
 
 export interface MwRun {
   mode: "daily" | "practice";
@@ -165,9 +165,6 @@ function clone(board: number[][]): number[][] {
 }
 
 export function roomSorted(run: MwRun): { room: number; mirror: number; total: number } {
-  return {
-    room: sortedCount(run.room, run.C),
-    mirror: sortedCount(run.mirror, run.C),
-    total: run.room.length,
-  };
+  const progress = colourProgress([run.room, run.mirror], run.C);
+  return { room: progress.sorted[0] ?? 0, mirror: progress.sorted[1] ?? 0, total: progress.total };
 }

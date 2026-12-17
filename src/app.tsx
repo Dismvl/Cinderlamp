@@ -1,10 +1,12 @@
 import type { JSX } from "preact";
-import { useSnap } from "./game/store";
+import { useEffect, useRef } from "preact/hooks";
+import { showToast, useSnap } from "./game/store";
+import { achievementById } from "./hub/account";
 import { Achievements } from "./ui/achievements";
 import { Customize } from "./ui/customize";
 import { EmberScreen } from "./ui/ember";
 import { AlmanacScreen } from "./ui/almanac";
-import { Home } from "./ui/hub";
+import { CoinsScreen, Home, StoryScreen } from "./ui/hub";
 import { StarpeaksScreen } from "./ui/starpeaks";
 import { MirrorwickScreen } from "./ui/mirrorwick";
 import { Paywall } from "./ui/paywall";
@@ -12,10 +14,29 @@ import { LiveConfirm } from "./ui/play";
 import { DistrictsStub, HowTo, Settings, Stats, Toast } from "./ui/shell";
 
 export function App(): JSX.Element {
-  const { route, sheet } = useSnap();
+  const { route, sheet, save } = useSnap();
+  const seen = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const claimed = new Set(
+      Object.entries(save.account.achievements).filter(([, progress]) => progress.status === "claimed").map(([id]) => id),
+    );
+    if (seen.current) {
+      const fresh = [...claimed].filter((id) => !seen.current?.has(id));
+      const pick = fresh.find((id) => id === "hub_first_light") ?? fresh[0];
+      if (pick) {
+        const def = achievementById(pick);
+        const title = def?.title ?? pick;
+        const reward = def?.reward ?? 0;
+        showToast(reward > 0 ? `Achievement: ${title}, +${reward} Coins` : `Achievement: ${title}`);
+      }
+    }
+    seen.current = claimed;
+  }, [save.account.achievements]);
   return (
     <div class="app">
       {route.name === "home" && <Home />}
+      {route.name === "coins" && <CoinsScreen />}
+      {route.name === "story" && <StoryScreen />}
       {route.name === "settings" && <Settings />}
       {route.name === "howto" && <HowTo />}
       {route.name === "stats" && <Stats />}

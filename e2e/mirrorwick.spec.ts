@@ -23,7 +23,7 @@ test("mirrorwick pours on both boards", async ({ page }) => {
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: /Mirrorwick/ }).click();
+  await page.locator("[data-avenue='mirrorwick']").click();
   await expect(page.locator("[data-screen='mirrorwick']")).toBeVisible();
   await expect(page.getByRole("heading", { name: "The room" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The reflection" })).toBeVisible();
@@ -89,7 +89,7 @@ test("stuck modal keeps its actions on the sheet", async ({ page }) => {
   }, run);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByRole("button", { name: /Mirrorwick/ }).click();
+  await page.locator("[data-avenue='mirrorwick']").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   const viewport = page.viewportSize();
@@ -104,5 +104,62 @@ test("stuck modal keeps its actions on the sheet", async ({ page }) => {
     expect(box!.y).toBeGreaterThanOrEqual(sheet!.y);
     expect(box!.y + box!.height).toBeLessThanOrEqual(sheet!.y + sheet!.height + 1);
   }
+  await expect(page.locator("[data-stuck-state]")).toHaveAttribute("data-stuck-state", "A");
+  await expect(page.locator("[data-primary]")).toHaveAttribute("data-primary", "rewind");
+  await expect(dialog.getByRole("button", { name: "Keep looking" })).toBeVisible();
   await shot(page, "mirrorwick-stuck-390");
 });
+
+const STUCK_CASES = [
+  { id: "A", coins: 0, freeRewinds: 2, added: false, primary: "rewind" },
+  { id: "B", coins: 300, freeRewinds: 2, added: false, primary: "vial" },
+  { id: "C1", coins: 50, freeRewinds: 0, added: false, primary: "rewind" },
+  { id: "C2", coins: 0, freeRewinds: 0, added: false, primary: "looking" },
+  { id: "D", coins: 300, freeRewinds: 0, added: false, primary: "vial" },
+  { id: "E", coins: 50, freeRewinds: 0, added: true, primary: "rewind" },
+  { id: "F", coins: 0, freeRewinds: 0, added: true, primary: "looking" },
+];
+
+for (const item of STUCK_CASES) {
+  test(`stuck sheet state ${item.id}`, async ({ page }) => {
+    const fatal = parseLevel(TUTORIALS[4]);
+    const dead = move({ room: fatal.room, mirror: fatal.mirror }, 0, 3, fatal.C);
+    if (!dead) throw new Error("fatal pour missing");
+    const run = {
+      mode: "daily",
+      date: puzzleDateFrom(new Date()),
+      tutorial: 0,
+      C: fatal.C,
+      par: null,
+      room: dead.room,
+      mirror: dead.mirror,
+      startRoom: fatal.room,
+      startMirror: fatal.mirror,
+      past: [{ room: fatal.room, mirror: fatal.mirror }],
+      moves: 1,
+      freeRewinds: item.freeRewinds,
+      added: item.added,
+      won: false,
+      credited: false,
+    };
+    await page.addInitScript((saved) => {
+      localStorage.setItem("cinderlamp.v1", saved);
+    }, JSON.stringify({
+      version: 2,
+      howToSeen: true,
+      settings: { theme: "mistlit-garden" },
+      account: { coins: item.coins },
+      hub: { mirrorwick: { solved: 0, run } },
+    }));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await page.locator("[data-avenue='mirrorwick']").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute("data-stuck-state", item.id);
+    await expect(dialog).toHaveAttribute("data-primary", item.primary);
+    await expect(dialog.getByRole("button", { name: "Keep looking" })).toBeVisible();
+    await expect(dialog).toContainText(`You have ${item.coins} Coins`);
+    await shot(page, `mirrorwick-stuck-${item.id}`);
+  });
+}

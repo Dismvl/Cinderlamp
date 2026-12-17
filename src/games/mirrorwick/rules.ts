@@ -65,6 +65,22 @@ export function sortedCount(board: number[][], capacity: number): number {
   return board.filter((vial) => vial.length === capacity && sortedVial(vial, capacity)).length;
 }
 
+/** Sorted colours over the colours in play. Empty vials are not a colour. */
+export function colourProgress(boards: number[][][], capacity: number): { sorted: number[]; total: number } {
+  const colours = new Set<number>();
+  for (const board of boards) {
+    for (const vial of board) for (const color of vial) if (color) colours.add(color);
+  }
+  const sorted = boards.map((board) => {
+    let count = 0;
+    for (const colour of colours) {
+      if (board.some((vial) => vial.length === capacity && vial.every((cell) => cell === colour))) count += 1;
+    }
+    return count;
+  });
+  return { sorted, total: colours.size };
+}
+
 function key(state: Boards): string {
   return `${encode(state.room)}|${encode(state.mirror)}`;
 }

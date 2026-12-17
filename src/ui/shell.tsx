@@ -1,7 +1,7 @@
 import type { ComponentChildren, JSX } from "preact";
 import { weekdayOf } from "../core/time";
 import { THEMES } from "../core/themes";
-import { accessLabel, themeIdOf, themes } from "../hub/catalog";
+import { accessLabel, themeIdOf, visibleItems } from "../hub/catalog";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { usd } from "../hub/pricing";
 import { chooseCustomization, closeHelp, dismissToast, go, markHowToSeen, openPaywall, patchSettings, useSnap } from "../game/store";
@@ -39,7 +39,7 @@ export function Settings(): JSX.Element {
       <TopBar title="Settings" onBack={() => go({ name: "home" })} />
       <section class="panel">
         <h2 class="kicker">Theme</h2>
-        {themes().map((item) => {
+        {visibleItems("theme", "hub", s.debugWardrobe).map((item) => {
           const on = themeIdOf(item.id) === s.theme;
           const label = accessLabel(save.account, item.id, { previewLocked: preview });
           const chip = label === "yours" ? "Yours" : label === "included" ? "Included" : label === "members" ? "Members" : label === "pack" ? "Pack" : item.priceUsd != null ? usd(item.priceUsd) : "Locked";
@@ -102,6 +102,12 @@ export function Settings(): JSX.Element {
             body="Opens member and pack themes on this build only."
             on={s.previewLockedThemes}
             onToggle={() => patchSettings({ previewLockedThemes: !s.previewLockedThemes })}
+          />
+          <Toggle
+            title="Debug wardrobe"
+            body="Shows styles that have not passed the colourblind gate."
+            on={s.debugWardrobe}
+            onToggle={() => patchSettings({ debugWardrobe: !s.debugWardrobe })}
           />
         </section>
       )}

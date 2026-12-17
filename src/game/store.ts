@@ -32,7 +32,9 @@ export type RouteName =
   | { name: "ember-result"; mode: "daily" | "endless" }
   | { name: "starpeaks"; mode: "daily" | "journey" | "endless" }
   | { name: "almanac" }
-  | { name: "mirrorwick"; mode: "daily" | "practice" };
+  | { name: "mirrorwick"; mode: "daily" | "practice" }
+  | { name: "coins" }
+  | { name: "story" };
 
 export type SheetKind = null | "hint" | "confirm-live" | "more";
 

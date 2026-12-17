@@ -1,5 +1,8 @@
 export type ThemeId = "mistlit-garden" | "lamplit-cabinet" | "dusk-almanac" | "cathedral-glass";
 
+/** Game pieces sit on this well under every hub theme, including light ones. */
+export const BOARD_WELL = "#12202A";
+
 export interface ThemeDef {
   id: ThemeId;
   /** camelCase key in the token JSON. */

@@ -65,6 +65,7 @@ export interface Customization {
   unlock: UnlockKind;
   priceUsd: number | null;
   default: boolean;
+  cvdSafe: boolean;
   gate: CustomizationGate;
   /** Kept so older annual saves still type-check. The v1 catalog does not grant Cathedral Glass by annual alone. */
   annualIncluded: boolean;
@@ -92,6 +93,7 @@ function adapt(item: ItemDef): Customization {
     unlock: item.unlock,
     priceUsd: item.price_usd,
     default: item.is_default,
+    cvdSafe: item.cvd_safe_verified,
     gate: gateFor(item.unlock),
     annualIncluded: false,
     sort: item.sort_order,
@@ -131,6 +133,22 @@ export function itemsOf(kind: CustomizationKind, gameId?: string): Customization
 export function themes(): Customization[] {
   return itemsOf("theme", "hub");
 }
+
+/** Release builds show defaults and items Prism has signed off. */
+export function shipsInRelease(item: Customization): boolean {
+  return item.default || item.cvdSafe;
+}
+
+export function visibleItems(kind: CustomizationKind, gameId: string | undefined, debug: boolean): Customization[] {
+  return itemsOf(kind, gameId).filter((item) => debug || shipsInRelease(item));
+}
+
+/** A quiet line replaces unsigned extras. The default itself still shows. */
+export function slotNeedsQuietLine(kind: CustomizationKind, gameId: string | undefined): boolean {
+  return !itemsOf(kind, gameId).some((item) => !item.default && item.cvdSafe);
+}
+
+export const QUIET_SLOT = "More styles are on the way";
 
 export function defaultActive(): Record<string, string> {
   const active: Record<string, string> = {};

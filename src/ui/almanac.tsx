@@ -18,11 +18,9 @@ import {
 } from "../games/almanac/session";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry } from "../hub/account";
-import { coverageDates, earliestCleared } from "../hub/light";
+import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
-
-const PIP: Record<Pip, string> = { clean: "🕯️", hinted: "✨", revealed: "🌑" };
 
 export function AlmanacScreen(): JSX.Element {
   const { save, view } = useSnap();
@@ -141,13 +139,14 @@ export function AlmanacScreen(): JSX.Element {
       <p class="almanac-theme">{run.theme}</p>
       <div class="almanac-pips" aria-label={`${run.clueIndex + 1} of 5`}>
         {run.clues.map((item, index) => (
-          <span key={index} class={index === run.clueIndex ? "pip now" : item.pip ? "pip done" : "pip"}>{item.pip ? PIP[item.pip] : ""}</span>
+          <span key={index} class={index === run.clueIndex ? "pip now" : item.pip ? "pip done" : "pip"}>{item.pip ? <PipMark pip={item.pip} /> : index === run.clueIndex ? <i class="pip-dot" /> : ""}</span>
         ))}
         <span>{run.clueIndex + 1} of 5</span>
       </div>
       <article class="almanac-page" data-book={skin}>
         <p>{source.clue}</p>
       </article>
+      <div class="board-well almanac-well">
       <div class={`almanac-blanks ${clue.phase === "play" && clue.misses > 0 && !filled(clue) ? "amber" : ""} ${clue.phase === "reveal" ? "moonlit" : ""}`}>
         {clue.phase === "reveal"
           ? source.answer.split("").map((letter, index) => (
@@ -198,6 +197,7 @@ export function AlmanacScreen(): JSX.Element {
           );
         })}
       </div>
+      </div>
       <div class="almanac-actions">
         <button class="play-btn ghost" type="button" data-hit aria-label="Backspace" disabled={clue.phase !== "play"} onClick={() => updateSave((draft) => {
           const next = backspaceAlmanac({ account: draft.account, hub: draft.hub });
@@ -210,7 +210,7 @@ export function AlmanacScreen(): JSX.Element {
       {clue.phase === "fact" && (
         <div class="scrim" role="presentation">
           <div class="sheet" role="dialog" aria-labelledby="almanac-fact">
-            <h2 id="almanac-fact">{PIP[clue.pip ?? "clean"]} {spelled(clue, bank)}</h2>
+            <h2 id="almanac-fact"><PipMark pip={clue.pip ?? "clean"} /> {spelled(clue, bank)}</h2>
             <p>{source.fact_note}</p>
             <button class="play-btn wide" type="button" data-hit disabled={!nextReady} onClick={advance}>{run.clueIndex === 4 ? "See the page" : "Next"}</button>
           </div>
@@ -224,15 +224,18 @@ export function AlmanacScreen(): JSX.Element {
 }
 
 function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
+  const { save, view } = useSnap();
   const day = dayForDate(props.run.date);
   const pips = props.run.clues.map((clue) => clue.pip ?? "revealed");
   const card = shareCard(props.run.n, props.run.theme, pips);
+  const streak = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered: cover(save, view.today) }).streaks.almanac.current;
   return (
     <main class="screen almanac-result" data-screen="almanac-result" data-solved={props.run.solved} data-seals={props.run.seals}>
       <TopBar title={`${AVENUE_NAME.almanac} #${props.run.n}`} onBack={() => go({ name: "home" })} />
       <h1 class="greeting">{props.run.solved > 0 ? `${props.run.solved} of 5 solved` : "Tomorrow's Almanac is waiting."}</h1>
-      <p class="almanac-pips done-row" aria-label={card.fallback}>{pips.map((pip) => PIP[pip]).join("")}</p>
-      {props.run.seals > 0 && <p class="help">{"⭐".repeat(props.run.seals)}</p>}
+      <p class="almanac-pips done-row" aria-label={card.fallback}>{pips.map((pip, index) => <PipMark key={index} pip={pip} />)}</p>
+      <p class="result-meta">Streak {streak}</p>
+      {props.run.seals > 0 && <p class="seal-row" aria-label={`${props.run.seals} seals`}>{Array.from({ length: props.run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5 14.2 8.2 20.2 9 15.6 13.2 16.8 19.2 12 16.2 7.2 19.2 8.4 13.2 3.8 9 9.8 8.2Z" fill="#F3A97A" /></svg>)}</p>}
       <ul class="learn">
         {day.clues.map((clue, index) => (
           <li key={clue.order}><strong>{clue.answer}</strong> {clue.fact_note} <span class="meta">{pips[index] === "clean" ? "Clean" : pips[index] === "hinted" ? "Hinted" : "Revealed"}</span></li>
@@ -243,6 +246,16 @@ function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
       <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
     </main>
   );
+}
+
+function PipMark(props: { pip: Pip }): JSX.Element {
+  if (props.pip === "clean") {
+    return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 4c1.6 2.4 1.6 3.4 0 6 1.8-.8 3.4.2 3.4 2.6a3.4 3.4 0 0 1-6.8 0c0-2.4 1.6-3.4 3.4-2.6C10.4 7.4 10.4 6.4 12 4z" fill="#F3A97A" /></svg>;
+  }
+  if (props.pip === "hinted") {
+    return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.2 13.6 8.4 19 10 13.6 11.6 12 16.8 10.4 11.6 5 10 10.4 8.4Z" fill="#F3A97A" /></svg>;
+  }
+  return <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M14 4.2a7 7 0 1 0 5 11.2A6 6 0 0 1 14 4.2z" fill="#F3A97A" /></svg>;
 }
 
 function cover(save: SaveV2, today: string): Set<string> {

@@ -9,7 +9,7 @@ export interface TileTier {
 
 /** Spec §2. Light tiles use dark ink. The spec's paper ink on the 64 tile is 3.4:1, so that tile keeps dark ink. */
 export const GLOW: readonly TileTier[] = [
-  { exp: 1, value: 2, stage: "Spark", fill: "#F3EBDD", ink: "#2B2118" },
+  { exp: 1, value: 2, stage: "Spark", fill: "#F8F4EC", ink: "#2B2118" },
   { exp: 2, value: 4, stage: "Ember", fill: "#EED9B8", ink: "#2B2118" },
   { exp: 3, value: 8, stage: "Wick", fill: "#F0C38E", ink: "#2B2118" },
   { exp: 4, value: 16, stage: "Candle", fill: "#EFA66A", ink: "#2B2118" },
@@ -18,8 +18,8 @@ export const GLOW: readonly TileTier[] = [
   { exp: 7, value: 128, stage: "Brazier", fill: "#B9502F", ink: "#FFF8EE" },
   { exp: 8, value: 256, stage: "Beacon", fill: "#9A3D2C", ink: "#FFF8EE" },
   { exp: 9, value: 512, stage: "Hearth", fill: "#7A2F33", ink: "#FFF3DA" },
-  { exp: 10, value: 1024, stage: "Solarium", fill: "#5B2A45", ink: "#FFE9B8" },
-  { exp: 11, value: 2048, stage: "Sunburst", fill: "#3D2752", ink: "#FFE9B8", rim: "#F2C14E" },
+  { exp: 10, value: 1024, stage: "Solarium", fill: "#592843", ink: "#FFE9B8" },
+  { exp: 11, value: 2048, stage: "Sunburst", fill: "#33204A", ink: "#FFE9B8", rim: "#F2C14E" },
   { exp: 12, value: 4096, stage: "Eclipse", fill: "#1C1830", ink: "#FFE9B8", rim: "#F2C14E" },
 ];
 

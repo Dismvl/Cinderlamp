@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { puzzleDateFrom } from "../src/core/time";
-import { moveGame, newDaily, parMoves, targetValue, valuesOf, type Dir } from "../src/games/ember/engine";
+import { moveFloor, moveGame, newDaily, parMoves, targetValue, valuesOf, type Dir } from "../src/games/ember/engine";
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
 const KEY: Record<Dir, string> = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown" };
@@ -89,7 +89,7 @@ test("ember results show the moves, the par, and a pure clear", async ({ page })
     over: true,
     pure: true,
     credited: true,
-    clearMoves: 40,
+    clearMoves: moveFloor(date),
     clearUndos: 0,
     seals: 2,
     afterglow: false,
@@ -107,10 +107,70 @@ test("ember results show the moves, the par, and a pure clear", async ({ page })
   await page.goto("/");
   await page.getByRole("button", { name: /Ember 2048/ }).click();
   await expect(page.locator("[data-screen='ember-result']")).toBeVisible();
-  await expect(page.locator(".ember-result-score")).toHaveText("40");
+  await expect(page.locator(".ember-result-score")).toHaveText(String(moveFloor(date)));
+  await expect(page.locator(".share-card")).toContainText(`${moveFloor(date)} moves`);
   await expect(page.locator(".pure-badge")).toHaveText("✦ Pure");
   await expect(page.locator(".share-card")).toContainText("moves");
   await shot(page, "ember-results-390");
   await page.setViewportSize({ width: 1440, height: 900 });
   await shot(page, "ember-results-1440");
+});
+
+test("ember board shows the 32, 64 and 128 tiles", async ({ page }) => {
+  const date = puzzleDateFrom(new Date());
+  const game = newDaily(date);
+  const run = {
+    ...game,
+    board: [5, 6, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    mode: "daily",
+    date,
+    runSeed: null,
+    target: targetValue(date),
+    par: parMoves(date),
+    attempt: 1,
+    won: false,
+    over: false,
+    pure: true,
+    credited: false,
+    clearMoves: null,
+    clearUndos: 0,
+    seals: 0,
+    afterglow: false,
+    afterglowMax: 128,
+    moves: 20,
+  };
+  await page.addInitScript((saved) => {
+    localStorage.setItem("cinderlamp.v1", saved);
+  }, JSON.stringify({
+    version: 3,
+    howToSeen: true,
+    settings: { theme: "mistlit-garden" },
+    hub: { ember: { best: 0, pureClears: 0, daily: run, endless: null } },
+  }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Ember 2048/ }).click();
+  await expect(page.locator("[data-screen='ember']")).toBeVisible();
+  await expect(page.getByText("32", { exact: true })).toBeVisible();
+  await expect(page.getByText("64", { exact: true })).toBeVisible();
+  await expect(page.getByText("128", { exact: true })).toBeVisible();
+  await shot(page, "ember-tiles-32-64-128");
+  const well = await page.locator(".board-well").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(well).toBe("rgb(18, 32, 42)");
+});
+
+test("dusk almanac keeps the dark board well", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("cinderlamp.v1", JSON.stringify({ version: 1, howToSeen: true, settings: { theme: "dusk-almanac" } }));
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Ember 2048/ }).click();
+  await expect(page.locator(".board-well").first()).toBeVisible();
+  const well = await page.locator(".board-well").first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(well).toBe("rgb(18, 32, 42)");
+  await page.locator(".icon-btn[aria-label='Back']").click();
+  await page.locator("[data-avenue='starpeaks']").click();
+  const peaks = await page.locator(".sp-board-wrap").evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(peaks).toBe("rgb(18, 32, 42)");
 });

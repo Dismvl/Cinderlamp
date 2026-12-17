@@ -58,7 +58,11 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
     const node = frameRef.current;
     if (!node || !layout) return;
     const width = layout.board_w_px;
-    const measure = () => setFit(Math.max(0.5, (node.clientWidth - 12) / width));
+    const measure = () => {
+      const raw = Math.max(0.5, (node.clientWidth - 12) / width);
+      const cap = node.clientWidth >= 520 ? 64 / layout.card_w_px : raw;
+      setFit(Math.min(raw, cap));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
@@ -208,9 +212,9 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
       <div class="ember-stats">
         <div><span>Stars left</span><strong>{stars}</strong></div>
         <div><span>Par</span><strong>✦{run.par}</strong></div>
-        <div><span>Streak</span><strong>{run.streak >= 2 || run.wild ? run.streak : "–"}</strong></div>
+        <div><span>Streak</span><strong>{run.streak >= 2 ? run.streak : "–"}</strong></div>
       </div>
-      <div class="sp-board-wrap" ref={frameRef}>
+      <div class="sp-board-wrap board-well" ref={frameRef}>
         <div class="sp-scale" style={{ width: layout!.board_w_px * fit, height: layout!.board_h_px * fit }}>
         <div class="sp-board" data-fit={fit.toFixed(3)} style={{ width: layout!.board_w_px, height: layout!.board_h_px, transform: `scale(${fit})`, transformOrigin: "top left" }}>
           <svg class="sp-lines" width={layout.board_w_px} height={layout.board_h_px} aria-hidden="true">
@@ -259,10 +263,11 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         <div class="sp-discard" aria-label={`Discard ${RANKS[run.topRank]}`}>
           <MiniCard rank={run.topRank} suit={run.topSuit} classic={classic} />
         </div>
-        <button class={`sp-moon ${run.wild ? "ready" : ""} ${run.armed ? "armed" : ""}`} type="button" data-hit aria-label={run.wild ? "Moon Wild" : `Moon gauge ${run.gauge}`} disabled={!run.wild} onClick={moon}>
-          <span style={{ ["--phase" as string]: run.wild ? 5 : run.gauge }} />
+        <button class={`sp-moon ${run.wild ? "ready" : ""} ${run.armed ? "armed" : ""}`} type="button" data-hit aria-label={run.wild ? "Moon Wild" : `Moon gauge ${run.gauge}`} style={{ ["--gauge" as string]: `${(run.gauge / 5) * 100}%` }} disabled={!run.wild} onClick={moon}>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 3.2a8 8 0 1 0 5.6 12.4A7 7 0 0 1 15 3.2z" fill="#F3A97A" /></svg>
+          <span>Moon</span>
         </button>
-        <button class="play-btn" type="button" data-hit disabled={!run.undo || run.over} onClick={undo}>{run.undosUsed < freeUndo ? "Undo" : "Undo · 50"}</button>
+        <button class="play-btn ghost" type="button" data-hit disabled={!run.undo || run.over} onClick={undo}>{run.undosUsed < freeUndo ? "Undo" : "Undo · 50"}</button>
         <button class="play-btn ghost" type="button" data-hit onClick={hint}>Hint</button>
         {props.mode !== "daily" && <button class="play-btn ghost" type="button" data-hit disabled={run.won} onClick={rescue}>+3 stars · 75</button>}
       </div>
@@ -272,8 +277,8 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
             <h2 id="sp-end">{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
             {run.won ? (
               <>
-                <p class="help">Par ✦{run.par} · streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
-                {run.seals > 0 && <p class="help">{"🌕".repeat(run.seals)}</p>}
+                <p class="result-meta">Par ✦{run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
+                {run.seals > 0 && <p class="seal-row" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
                 <pre class="share-card">{share}</pre>
                 <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
                 {props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}

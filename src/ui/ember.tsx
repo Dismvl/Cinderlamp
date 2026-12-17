@@ -142,7 +142,11 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       </div>
       {props.mode === "daily" ? (
         <div class="ember-stats">
-          <div><span>Target</span><strong>{run.target}</strong></div>
+          <div>
+            <span>Target</span>
+            <strong>{run.target}</strong>
+            {run.target != null && <span class="ember-ghost" aria-hidden="true">{run.target}</span>}
+          </div>
           <div><span>Moves</span><strong>{run.moves}</strong></div>
           <div><span>Par</span><strong>{run.par}</strong></div>
         </div>
@@ -154,7 +158,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
         </div>
       )}
       <div
-        class="ember-board"
+        class="ember-board board-well"
         ref={boardRef}
         onPointerDown={(event) => startSwipe(event, act)}
       >
@@ -176,6 +180,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
                 data-digits={digits}
                 style={{ background: tier.fill, color: tier.ink, fontSize: font, boxShadow: tier.rim ? `inset 0 0 0 2px ${tier.rim}` : undefined }}
               >
+                <TileMotif value={tile.value} />
                 {tile.value}
               </span>
             </span>
@@ -234,12 +239,12 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
       )}
       {props.run.pure && props.run.won && <p class="pure-badge">✦ Pure</p>}
       {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
-      {props.run.seals > 0 && <p class="help">{"🕯".repeat(props.run.seals)}</p>}
+      {props.run.seals > 0 && <p class="seal-row" aria-label={`${props.run.seals} seals`}><SealMarks count={props.run.seals} /></p>}
       <pre class="share-card">{share}</pre>
-      <div class="ember-actions">
+      <div class="result-actions">
         <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
         <button class="play-btn wide ghost" type="button" data-hit onClick={props.onNew}>{daily ? "Try again" : "New run"}</button>
-        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Home</button>
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
       </div>
     </main>
   );
@@ -253,6 +258,37 @@ function shareText(run: EmberRun, moves: number): string {
   const pure = run.pure ? "✦ Pure" : `↶ ${run.clearUndos || 1} Undo`;
   const lines = [0, 1, 2, 3].map((row) => valuesOf(run.board).slice(row * 4, row * 4 + 4).map(glyph).join(""));
   return [`Ember 2048 #${number} · 🔥${run.target}`, `${moves} moves (par ${run.par}) · ${pure}`, "🕯".repeat(run.seals), ...lines, "cinderlamp.app/e"].join("\n");
+}
+
+function TileMotif(props: { value: number }): JSX.Element {
+  const ink = "currentColor";
+  return (
+    <svg class="tile-motif" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+      {props.value <= 2 && <circle cx="6" cy="6" r="1.4" fill={ink} />}
+      {props.value === 4 && <><circle cx="4" cy="6" r="1.2" fill={ink} /><circle cx="8" cy="6" r="1.2" fill={ink} /></>}
+      {props.value === 8 && <path d="M2 8h8" stroke={ink} strokeWidth="1.4" />}
+      {props.value === 16 && <path d="M6 2c2 3 2 4 0 8" fill="none" stroke={ink} strokeWidth="1.3" />}
+      {props.value === 32 && <><path d="M2 4h8" stroke={ink} strokeWidth="1.3" /><path d="M2 8h8" stroke={ink} strokeWidth="1.3" /></>}
+      {props.value === 64 && <path d="M3 2h6v3H5v2h4v3H3" fill="none" stroke={ink} strokeWidth="1.2" />}
+      {props.value === 128 && <path d="M6 2 10.5 10H1.5Z" fill="none" stroke={ink} strokeWidth="1.2" />}
+      {props.value === 256 && <path d="M6 1.2 7.2 4.6H10.8L7.9 6.7 9 10.2 6 8.1 3 10.2 4.1 6.7 1.2 4.6H4.8Z" fill={ink} />}
+      {props.value === 512 && <path d="M2 9c0-4 2-7 4-7s4 3 4 7" fill="none" stroke={ink} strokeWidth="1.2" />}
+      {props.value === 1024 && <circle cx="6" cy="6" r="3.2" fill="none" stroke={ink} strokeWidth="1.2" />}
+      {props.value >= 2048 && <path d="M6 1v10M1 6h10M2.4 2.4l7.2 7.2M9.6 2.4 2.4 9.6" stroke={ink} strokeWidth="1" />}
+    </svg>
+  );
+}
+
+function SealMarks(props: { count: number }): JSX.Element {
+  return (
+    <>
+      {Array.from({ length: props.count }, (_, index) => (
+        <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M12 3c2 3 2 4 0 7 2-1 4 0 4 3a4 4 0 0 1-8 0c0-3 2-4 4-3-2-3-2-4 0-7z" fill="#F3A97A" />
+        </svg>
+      ))}
+    </>
+  );
 }
 
 function glyph(value: number): string {

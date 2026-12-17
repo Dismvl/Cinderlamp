@@ -33,6 +33,7 @@ const future: Customization = {
   unlock: "purchase",
   priceUsd: 2.49,
   default: false,
+  cvdSafe: false,
   gate: "pack",
   annualIncluded: false,
   sort: 9,

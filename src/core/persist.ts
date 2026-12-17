@@ -20,6 +20,8 @@ export interface Settings {
   previewLockedThemes: boolean;
   /** Dev only. Ignored unless import.meta.env.DEV. */
   allowPartialTrioShare: boolean;
+  /** Shows catalog items that have not passed the colourblind gate. */
+  debugWardrobe: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sound: false,
   previewLockedThemes: false,
   allowPartialTrioShare: false,
+  debugWardrobe: false,
 };
 
 export interface Seals {

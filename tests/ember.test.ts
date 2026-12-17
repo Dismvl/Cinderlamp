@@ -116,4 +116,20 @@ describe("ember undo caps and contrast", () => {
     expect(EMBER.endlessFreeUndos).toBe(3);
     expect(EMBER.slideMs).toBe(110);
   });
+
+  it("locks the daily score on the move that first builds the target", () => {
+    const date = "2026-12-17";
+    const opened = beginRun(books(), "daily", date);
+    const run = asRun(opened.hub.ember.daily)!;
+    run.board = [7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    run.moves = moveFloor(date) - 1;
+    run.won = false;
+    run.clearMoves = null;
+    const next = playDir(opened, "daily", "left", "t", new Set());
+    const after = asRun(next.hub.ember.daily)!;
+    expect(after.clearMoves).toBe(moveFloor(date));
+    expect(after.clearMoves).toBe(after.moves);
+    expect(after.clearMoves).toBeGreaterThanOrEqual(117);
+    expect(after.clearMoves).not.toBe(40);
+  });
 });

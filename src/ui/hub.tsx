@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
 import { formatLongDate, greetingFor } from "../core/time";
 import { go, updateSave, useSnap } from "../game/store";
+import { costFor } from "../hub/account";
 import { AVENUES, type AvenueId } from "../hub/avenues";
 import { coverageDates, earliestCleared, hubSnapshot, type HubSnapshot } from "../hub/light";
 import { AVENUE_NAME, PRODUCT } from "./names";
@@ -48,13 +49,16 @@ export function Home(): JSX.Element {
     <main class="screen hub" data-screen="home">
       <TopBar
         trailing={
-          <span class="top-actions">
-            <button class="chip credit-chip" type="button" data-hit onClick={() => go({ name: "achievements" })}>
-              <img src="/art/v1/glyphs/glyph-coins.svg" alt="" width="16" height="16" />
+          <span class="header-cluster">
+            <button class="chip credit-chip" type="button" data-hit aria-label={`Coins, ${save.account.coins}`} onClick={() => go({ name: "coins" })}>
+              <img src="/art/v1/glyphs/glyph-coins.svg" alt="" width="18" height="18" />
               {save.account.coins}
             </button>
-            <button class="icon-btn" data-hit type="button" aria-label="Settings" onClick={() => go({ name: "settings" })}>
-              <Gear />
+            <button class={`icon-btn hub-light ${model.light.litToday ? "lit" : ""}`} data-hit type="button" aria-label={model.light.litToday ? "Hub Light, lit" : "Hub Light"} onClick={() => go({ name: "stats" })}>
+              <span class="light-ring" />
+            </button>
+            <button class="icon-btn" data-hit type="button" aria-label="Profile" onClick={() => go({ name: "achievements" })}>
+              <img src="/art/v1/glyphs/glyph-profile.svg" alt="" width="24" height="24" />
             </button>
           </span>
         }
@@ -115,15 +119,73 @@ export function Home(): JSX.Element {
           );
         })}
       </div>
-      <p class="soon-row">Glade Search · Coming soon</p>
+      <div class="hub-cards">
+        <article class="hub-card" data-card="glade">
+          <img src="/art/v1/glyphs/glyph-glade.svg" alt="" width="24" height="24" />
+          <span>
+            <strong>Glade Search</strong>
+            <span class="help">A search through the garden, later.</span>
+          </span>
+          <span class="status soon">Coming soon</span>
+        </article>
+        <button type="button" class="hub-card" data-card="wardrobe" onClick={() => go({ name: "customize" })}>
+          <img src="/art/v1/glyphs/glyph-wardrobe.svg" alt="" width="24" height="24" />
+          <span><strong>Wardrobe</strong><span class="help">Themes, backs and skins.</span></span>
+        </button>
+        <button type="button" class="hub-card" data-card="story" onClick={() => go({ name: "story" })}>
+          <img src="/art/v1/glyphs/glyph-mirrorwick.svg" alt="" width="24" height="24" />
+          <span><strong>Mirrorwick Story</strong><span class="help">How the mirror was lit.</span></span>
+        </button>
+      </div>
       <nav class="quiet-links">
-        <button type="button" onClick={() => go({ name: "stats" })}>Seal ledger</button>
-        <button type="button" onClick={() => go({ name: "achievements" })}>Achievements</button>
-        <button type="button" onClick={() => go({ name: "customize" })}>Wardrobe</button>
+        <button type="button" onClick={() => go({ name: "stats" })}>Ledger</button>
         <button type="button" onClick={() => go({ name: "paywall", reason: "all-access" })}>Plans</button>
       </nav>
+      <BottomNav />
       <p class="sr">{PRODUCT}</p>
     </main>
+  );
+}
+
+export function CoinsScreen(): JSX.Element {
+  const { save } = useSnap();
+  return (
+    <main class="screen" data-screen="coins">
+      <TopBar title="Coins" onBack={() => go({ name: "home" })} />
+      <p class="ember-result-score">{save.account.coins}</p>
+      <p class="help">Coins are the only currency. A daily clear pays 10, up to 30 a day. Nothing here is an ad.</p>
+      <ul class="price-list">
+        <li>Mirrorwick extra vial {costFor("mirrorwick", "life")}</li>
+        <li>Mirrorwick rewind {costFor("mirrorwick", "rewind")}</li>
+        <li>Mirrorwick hint {costFor("mirrorwick", "hint")}</li>
+        <li>Starpeaks extra stars {costFor("starpeaks", "life")}</li>
+        <li>Starpeaks undo {costFor("starpeaks", "rewind")}</li>
+        <li>Starpeaks hint {costFor("starpeaks", "hint")}</li>
+        <li>Ember extra undo {costFor("ember", "rewind")}</li>
+        <li>Almanac hint {costFor("almanac", "hint")}</li>
+      </ul>
+    </main>
+  );
+}
+
+export function StoryScreen(): JSX.Element {
+  return (
+    <main class="screen" data-screen="story">
+      <TopBar title="Mirrorwick Story" onBack={() => go({ name: "home" })} />
+      <p>The cabinet kept two rooms that had to agree. Pour a colour until a vial is one wax, and the mirror pours the same shape back.</p>
+      <p class="help">The daily is three colours. Practice is the longer cabinet. The story stays here; the pour is the game.</p>
+    </main>
+  );
+}
+
+export function BottomNav(): JSX.Element {
+  return (
+    <nav class="bottom-nav" aria-label="Hub">
+      <button type="button" data-hit onClick={() => go({ name: "home" })}>Hub</button>
+      <button type="button" data-hit onClick={() => go({ name: "customize" })}>Wardrobe</button>
+      <button type="button" data-hit onClick={() => go({ name: "stats" })}>Ledger</button>
+      <button type="button" data-hit onClick={() => go({ name: "settings" })}>Settings</button>
+    </nav>
   );
 }
 
@@ -175,11 +237,3 @@ function Hero(props: { date: string; greeting: string }): JSX.Element {
   );
 }
 
-function Gear(): JSX.Element {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
-      <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
-  );
-}

@@ -1,6 +1,7 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
-import { closePaywall, showToast, type PaywallReason } from "../game/store";
+import { addDays, formatLongDate } from "../core/time";
+import { closePaywall, showToast, useSnap, type PaywallReason } from "../game/store";
 import { PRICING, usd } from "../hub/pricing";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
@@ -14,32 +15,30 @@ const TITLES: Record<PaywallReason, string> = {
   "no-ads": "No Ads",
   theme: "Themes",
   skin: "Skins",
-  "mirrorwick-iap": "Mirrorwick",
+  "mirrorwick-iap": "All-Access",
 };
 
 export function Paywall(props: { reason: PaywallReason }): JSX.Element {
-  const [plan, setPlan] = useState<"year" | "month">("year");
-  const yearly = plan === "year";
+  const { view } = useSnap();
+  const [plan, setPlan] = useState<"year" | "founding" | "month">("year");
+  const firstCharge = formatLongDate(addDays(view.today, PRICING.trialDays));
+  const month = (PRICING.allAccessYearly / 12).toFixed(2);
   return (
     <main class="screen paywall" data-screen="paywall" data-reason={props.reason}>
       <TopBar title={TITLES[props.reason]} onBack={closePaywall} />
-      <p class="help">Payments aren't on yet. These are the prices the gates use. Nothing is charged.</p>
-      <section class={`panel ${props.reason === "all-access" || props.reason === "members" ? "focus-plan" : ""}`}>
-        <h2>All-Access</h2>
-        <div class="segmented" role="radiogroup" aria-label="All-Access plan">
-          <button type="button" role="radio" data-hit aria-checked={yearly} class={yearly ? "on" : ""} onClick={() => setPlan("year")}>
-            Yearly
-          </button>
-          <button type="button" role="radio" data-hit aria-checked={!yearly} class={!yearly ? "on" : ""} onClick={() => setPlan("month")}>
-            Monthly
-          </button>
-        </div>
-        <p class="price">{yearly ? `${usd(PRICING.allAccessYearly)} / year` : `${usd(PRICING.allAccessMonthly)} / month`}</p>
-        <p>{usd(PRICING.allAccessMonthly)} a month, or {usd(PRICING.allAccessYearly)} a year.</p>
-        {yearly && <p>Includes a {PRICING.trialDays}-day trial. Annual is selected to start.</p>}
-        <p>Founding first year {usd(PRICING.foundingYear)}, while the launch offer is up.</p>
-        <p>All-Access unlocks every theme and skin in the catalog, including ones added later. Cathedral Glass is included with All-Access.</p>
+      <section class="plan-cards" aria-label="All-Access plan">
+        <button type="button" class={`plan-card ${plan === "year" ? "on" : ""}`} aria-pressed={plan === "year"} onClick={() => setPlan("year")}>
+          <strong>{usd(PRICING.allAccessYearly)}/year · about ${month}/month</strong>
+          <span>7-day free trial, then {usd(PRICING.allAccessYearly)} a year. First charge {firstCharge}. Cancel anytime in Settings.</span>
+        </button>
+        <button type="button" class={`plan-card ${plan === "founding" ? "on" : ""}`} aria-pressed={plan === "founding"} onClick={() => setPlan("founding")}>
+          <strong>{usd(PRICING.foundingYear)} for your first year, then {usd(PRICING.allAccessYearly)} a year.</strong>
+        </button>
+        <button type="button" class={`plan-card ${plan === "month" ? "on" : ""}`} aria-pressed={plan === "month"} onClick={() => setPlan("month")}>
+          <strong>{usd(PRICING.allAccessMonthly)}/month · no trial.</strong>
+        </button>
       </section>
+      <p>All-Access unlocks every theme and skin in the catalog, including ones added later. Cathedral Glass is included with All-Access.</p>
       <section class="panel">
         <h2>No Ads, per game</h2>
         <ul class="price-list">
@@ -49,25 +48,17 @@ export function Paywall(props: { reason: PaywallReason }): JSX.Element {
           <li>{AVENUE_NAME.almanac} {usd(PRICING.noAds.almanac)}</li>
         </ul>
       </section>
-      <section class={`panel ${props.reason === "theme" || props.reason === "pack" || props.reason === "skin" ? "focus-plan" : ""}`}>
+      <section class="panel">
         <h2>Themes and skins</h2>
-        <p>Themes are {usd(PRICING.themeMin)} to {usd(PRICING.themeMax)}. Cathedral Glass is {usd(PRICING.cathedral)}, and All-Access includes it too.</p>
+        <p>Themes are {usd(PRICING.themeMin)} to {usd(PRICING.themeMax)}. Cathedral Glass is {usd(PRICING.cathedral)}, and All-Access includes it too. Lamplit Cabinet and Dusk Almanac are {usd(PRICING.themeMin)} each.</p>
       </section>
-      <section class={`panel ${props.reason === "mirrorwick-iap" ? "focus-plan" : ""}`}>
-        <h2>{AVENUE_NAME.mirrorwick}</h2>
-        <p>Starter pack and boosters aren't for sale yet. This is the placeholder those buttons open.</p>
-      </section>
+      <p class="free-path">Free forever: every daily game, streaks, sharing and every accessibility setting.</p>
       <div class="pay-actions">
-        <button
-          class="play-btn wide"
-          data-hit
-          type="button"
-          onClick={() => showToast("Payments aren't on yet.")}
-        >
-          {yearly ? `Start ${PRICING.trialDays}-day trial` : "Subscribe monthly"}
+        <button class="play-btn wide" data-hit type="button" onClick={() => showToast("The store build takes the payment.")}>
+          {plan === "month" ? "Subscribe monthly" : plan === "founding" ? "Start founding year" : `Start ${PRICING.trialDays}-day trial`}
         </button>
         <button class="play-btn wide ghost" data-hit type="button" onClick={closePaywall}>
-          Not now
+          Keep playing free
         </button>
       </div>
     </main>

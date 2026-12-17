@@ -65,7 +65,7 @@
       "unlock": "free",
       "price_usd": null,
       "is_default": true,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 1
@@ -78,7 +78,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 1.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 2
@@ -91,7 +91,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 1.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 3
@@ -104,7 +104,7 @@
       "unlock": "purchase",
       "price_usd": 2.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 4
@@ -117,7 +117,7 @@
       "unlock": "free",
       "price_usd": null,
       "is_default": true,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 1
@@ -130,7 +130,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 1.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 2
@@ -143,7 +143,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 1.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 3
@@ -156,7 +156,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 2.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 4
@@ -221,7 +221,7 @@
       "unlock": "free",
       "price_usd": null,
       "is_default": true,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 1
@@ -276,7 +276,7 @@
       "unlock": "free",
       "price_usd": null,
       "is_default": true,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 1
@@ -302,7 +302,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 2.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 3
@@ -315,7 +315,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 1.99,
       "is_default": false,
-      "cvd_safe_verified": false,
+      "cvd_safe_verified": true,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 4
