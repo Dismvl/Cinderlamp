@@ -4,6 +4,7 @@ import { Achievements } from "./ui/achievements";
 import { Customize } from "./ui/customize";
 import { EmberScreen } from "./ui/ember";
 import { Home, Soon } from "./ui/hub";
+import { StarpeaksScreen } from "./ui/starpeaks";
 import { MirrorwickScreen } from "./ui/mirrorwick";
 import { Paywall } from "./ui/paywall";
 import { LiveConfirm } from "./ui/play";
@@ -22,6 +23,7 @@ export function App(): JSX.Element {
       {route.name === "achievements" && <Achievements />}
       {route.name === "customize" && <Customize />}
       {route.name === "soon" && <Soon avenue={route.avenue} />}
+      {route.name === "starpeaks" && <StarpeaksScreen mode={route.mode} />}
       {route.name === "ember" && <EmberScreen mode={route.mode} />}
       {route.name === "ember-result" && <EmberScreen mode={route.mode} result />}
       {route.name === "mirrorwick" && <MirrorwickScreen />}

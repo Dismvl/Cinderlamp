@@ -25,7 +25,7 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.locator("[data-screen='home']")).toBeVisible();
   await expect(page.getByRole("button", { name: "Mirrorwick" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Ember 2048/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Starpeaks/ })).toContainText("Coming soon");
+  await expect(page.getByRole("button", { name: /Starpeaks/ })).toContainText("Play");
   await expect(page.getByRole("button", { name: /Almanac/ })).toContainText("Coming soon");
   await expect(page.getByText("Hub Light")).toBeVisible();
   await expect(page.getByText("Full Lantern")).toBeVisible();
@@ -55,11 +55,12 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await shot(page, "achievements-390");
   await page.getByRole("button", { name: "Back", exact: true }).click();
 
-  await page.getByRole("button", { name: "Customization" }).click();
+  await page.getByRole("button", { name: "Wardrobe" }).click();
   await expect(page.locator("[data-screen='customize']")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Wardrobe" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Mistlit Garden/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Hearth tiles/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Cathedral Glass/ })).toContainText("Pack");
+  await expect(page.getByRole("button", { name: /Terracotta Hearth/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Cathedral Glass/ })).toContainText("$2.99");
   await shot(page, "customize-390");
 
   await page.setViewportSize({ width: 1440, height: 900 });

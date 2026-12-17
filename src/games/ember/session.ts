@@ -1,91 +1,216 @@
-import { localSeed, type Weekday } from "../../core/time";
 import { applyEvents, spendFor, type AccountState } from "../../hub/account";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
-import { EMBER, dailyTarget } from "./config";
-import { asRun, moveEmber, startEmber, undoEmber, type Dir, type EmberRun } from "./engine";
+import { EMBER } from "./config";
+import {
+  canMove,
+  maxTile,
+  moveFloor,
+  moveGame,
+  newDaily,
+  newEndless,
+  parMoves,
+  randomSeedHex,
+  targetValue,
+  undoGame,
+  type Dir,
+  type EmberGame,
+} from "./engine";
+
+export interface EmberRun extends EmberGame {
+  mode: "daily" | "endless";
+  date: string | null;
+  runSeed: string | null;
+  target: number | null;
+  par: number | null;
+  attempt: number;
+  won: boolean;
+  over: boolean;
+  pure: boolean;
+  credited: boolean;
+  clearMoves: number | null;
+  clearUndos: number;
+  seals: number;
+  afterglow: boolean;
+  afterglowMax: number;
+}
 
 export interface EmberBooks {
   account: AccountState;
   hub: HubState;
 }
 
-export function emberSeed(date: string): number {
-  return localSeed("ember", date);
+export function asRun(value: unknown): EmberRun | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Partial<EmberRun>;
+  if (!Array.isArray(row.board) || row.board.length !== 16) return null;
+  if (row.mode !== "daily" && row.mode !== "endless") return null;
+  if (!Array.isArray(row.cell) || !Array.isArray(row.value)) return null;
+  return row as EmberRun;
 }
 
-export function currentRun(hub: HubState, mode: "daily" | "endless"): EmberRun | null {
+export function currentRun(hub: HubState, mode: EmberRun["mode"]): EmberRun | null {
   return asRun(mode === "daily" ? hub.ember.daily : hub.ember.endless);
 }
 
-export function beginRun(books: EmberBooks, mode: "daily" | "endless", date: string, weekday: Weekday, seed = mode === "daily" ? emberSeed(date) : (Date.now() >>> 0) || 1): EmberBooks {
-  const run = startEmber({
+export function resumeOrBegin(books: EmberBooks, mode: EmberRun["mode"], date: string): EmberBooks {
+  const existing = currentRun(books.hub, mode);
+  if (existing && (mode === "endless" || existing.date === date)) return books;
+  return beginRun(books, mode, date);
+}
+
+export function beginRun(books: EmberBooks, mode: EmberRun["mode"], date: string, seedHex?: string): EmberBooks {
+  if (mode === "daily") {
+    const game = newDaily(date);
+    const run: EmberRun = {
+      ...game,
+      mode,
+      date,
+      runSeed: null,
+      target: targetValue(date),
+      par: parMoves(date),
+      attempt: 1,
+      won: false,
+      over: !canMove(game.board),
+      pure: true,
+      credited: false,
+      clearMoves: null,
+      clearUndos: 0,
+      seals: 0,
+      afterglow: false,
+      afterglowMax: maxTile(game.board),
+    };
+    return store(books, run);
+  }
+  const runSeed = seedHex || randomSeedHex();
+  const game = newEndless(runSeed);
+  const run: EmberRun = {
+    ...game,
     mode,
-    seed,
-    date: mode === "daily" ? date : null,
-    target: mode === "daily" ? dailyTarget(weekday) : null,
-  });
+    date: null,
+    runSeed,
+    target: null,
+    par: null,
+    attempt: 1,
+    won: false,
+    over: !canMove(game.board),
+    pure: true,
+    credited: false,
+    clearMoves: null,
+    clearUndos: 0,
+    seals: 0,
+    afterglow: false,
+    afterglowMax: maxTile(game.board),
+  };
   return store(books, run);
 }
 
-export function resumeOrBegin(books: EmberBooks, mode: "daily" | "endless", date: string, weekday: Weekday): EmberBooks {
-  const existing = currentRun(books.hub, mode);
-  if (existing && !existing.over && (mode === "endless" || existing.date === date)) return books;
-  if (existing && existing.over && (mode === "endless" || existing.date === date)) return books;
-  return beginRun(books, mode, date, weekday);
-}
-
-export function playDir(books: EmberBooks, mode: "daily" | "endless", dir: Dir, at: string, covered: ReadonlySet<string>): EmberBooks {
+export function playDir(
+  books: EmberBooks,
+  mode: EmberRun["mode"],
+  direction: Dir,
+  at: string,
+  covered: ReadonlySet<string>,
+): EmberBooks {
   const run = currentRun(books.hub, mode);
   if (!run || run.over) return books;
-  const next = moveEmber(run, dir);
-  if (next === run) return books;
-  return settle(books, next, at, covered);
-}
-
-export function playUndo(books: EmberBooks, mode: "daily" | "endless", at: string): { books: EmberBooks; status: "free" | "paid" | "broke" | "none" } {
-  const run = currentRun(books.hub, mode);
-  if (!run?.undo) return { books, status: "none" };
-  if (run.undosUsed < EMBER.freeUndos) {
-    return { books: store(books, undoEmber(run)), status: "free" };
-  }
-  const spent = spendFor(books.account, "rewind", "ember", at);
-  if (!spent.ok) return { books, status: "broke" };
-  return { books: store({ ...books, account: spent.account }, undoEmber(run)), status: "paid" };
-}
-
-function settle(books: EmberBooks, run: EmberRun, at: string, covered: ReadonlySet<string>): EmberBooks {
-  const gained = run.tiles.filter((tile) => tile.merged).length;
-  let account = books.account;
-  if (gained) account = applyEvents(account, [{ metric: "ember.merge", amount: gained }]);
-  const previous = currentRun(books.hub, run.mode);
-  if (previous && run.maxTile > previous.maxTile) {
-    account = applyEvents(account, [{ metric: "ember.tileReached", amount: run.maxTile }]);
-  }
-  let hub: HubState = {
-    ...books.hub,
-    ember: { ...books.hub.ember, best: Math.max(books.hub.ember.best, run.score) },
+  const moved = moveGame(run, direction);
+  if (!moved.moved) return books;
+  let next: EmberRun = {
+    ...run,
+    ...moved.game,
+    pure: run.won ? run.pure : run.undosUsed === 0,
+    won: run.won,
+    credited: run.credited,
+    clearMoves: run.clearMoves,
+    clearUndos: run.clearUndos,
+    seals: run.seals,
+    over: !canMove(moved.game.board),
+    afterglowMax: Math.max(run.afterglowMax, maxTile(moved.game.board)),
   };
-  let next = run;
-  if (run.won && !run.credited && run.date) {
-    const already = (hub.cleared[run.date] ?? []).includes("ember");
-    if (!already) {
-      const cleared = applyDailyClear({ hub, account }, run.date, "ember", at, covered);
-      hub = cleared.hub;
-      account = cleared.account;
-      if (run.pure) {
-        account = applyEvents(account, [{ metric: "ember.pureRun", amount: 1 }]);
-        hub = { ...hub, ember: { ...hub.ember, pureClears: hub.ember.pureClears + 1 } };
-      }
-    }
-    next = { ...run, credited: true };
+  let account = books.account;
+  const tile = maxTile(next.board);
+  const events = [];
+  if (tile > maxTile(run.board)) {
+    events.push({ metric: "ember2048.highest_tile", amount: tile });
+    if (mode === "endless") events.push({ metric: "ember2048.endless_highest_tile", amount: tile });
   }
+  if (events.length) account = applyEvents(account, events, at);
+  if (mode === "daily" && next.target && tile >= next.target && !next.won) {
+    next = lockClear(next);
+    if (!next.credited && next.date) {
+      const cleared = applyDailyClear({ hub: books.hub, account }, next.date, "ember", at, covered);
+      const hub = next.pure
+        ? { ...cleared.hub, ember: { ...cleared.hub.ember, pureClears: cleared.hub.ember.pureClears + 1 } }
+        : cleared.hub;
+      return store({ account: cleared.account, hub }, { ...next, credited: true });
+    }
+  }
+  const hub = bestHub(books.hub, next);
   return store({ account, hub }, next);
 }
 
+export function playUndo(books: EmberBooks, mode: EmberRun["mode"], at: string): { books: EmberBooks; status: "free" | "paid" | "broke" | "none" } {
+  const run = currentRun(books.hub, mode);
+  if (!run || !run.undo) return { books, status: "none" };
+  const perk = books.account.isAllAccessMember || books.account.perks.includes("no-ads:ember");
+  const freeCap = mode === "daily" ? EMBER.dailyFreeUndos : EMBER.endlessFreeUndos;
+  const max = mode === "daily" ? freeCap : freeCap + EMBER.endlessPaidUndo;
+  if (run.undosUsed >= max) return { books, status: "none" };
+  let account = books.account;
+  let status: "free" | "paid" | "broke" = "free";
+  if (mode === "endless" && run.undosUsed >= freeCap && !perk) {
+    const spent = spendFor(account, "rewind", "ember", at);
+    if (!spent.ok) return { books, status: "broke" };
+    account = spent.account;
+    status = "paid";
+  }
+  const undone = undoGame(run);
+  if (!undone.ok) return { books, status: "none" };
+  const next: EmberRun = {
+    ...run,
+    ...undone.game,
+    pure: run.won ? run.pure : false,
+    over: !canMove(undone.game.board),
+    won: run.won,
+    credited: run.credited,
+    clearMoves: run.clearMoves,
+    seals: run.seals,
+  };
+  return { books: store({ ...books, account }, next), status };
+}
+
+export function keepGlowing(books: EmberBooks, mode: EmberRun["mode"]): EmberBooks {
+  const run = currentRun(books.hub, mode);
+  if (!run) return books;
+  return store(books, { ...run, afterglow: true });
+}
+
+function lockClear(run: EmberRun): EmberRun {
+  const within = run.par != null && run.moves <= run.par;
+  const clean = within && run.undosUsed === 0 && run.attempt === 1;
+  const seals = clean ? 3 : within ? 2 : 1;
+  return {
+    ...run,
+    won: true,
+    pure: run.undosUsed === 0,
+    clearMoves: run.moves,
+    clearUndos: run.undosUsed,
+    seals: Math.max(run.seals, seals),
+  };
+}
+
+function bestHub(hub: HubState, run: EmberRun): HubState {
+  if (run.mode !== "endless") return hub;
+  return { ...hub, ember: { ...hub.ember, best: Math.max(hub.ember.best, run.score) } };
+}
+
 function store(books: EmberBooks, run: EmberRun): EmberBooks {
-  const ember = { ...books.hub.ember, best: Math.max(books.hub.ember.best, run.score) };
-  if (run.mode === "daily") ember.daily = run;
-  else ember.endless = run;
+  const ember = { ...books.hub.ember, [run.mode]: run };
+  if (run.mode === "endless") ember.best = Math.max(ember.best, run.score);
   return { account: books.account, hub: { ...books.hub, ember } };
+}
+
+export function floorOf(date: string): number {
+  return moveFloor(date);
 }

@@ -1,268 +1,258 @@
-import { EMBER } from "./config";
+import { sha256Words } from "../../core/sha256";
+import { copyState, nextU32, uniform, xoshiro, type XoshiroState } from "../../core/xoshiro";
 
 export type Dir = "left" | "right" | "up" | "down";
 
-export interface Tile {
-  id: number;
-  value: number;
-  r: number;
-  c: number;
-  merged?: boolean;
-  spawned?: boolean;
+export const EMBER_SALT = "ember2048-v1";
+const PAR_SLACK: Record<number, number> = { 256: 20, 512: 36 };
+
+const LINES: Record<Dir, number[][]> = {
+  left: [0, 1, 2, 3].map((row) => [0, 1, 2, 3].map((col) => row * 4 + col)),
+  right: [0, 1, 2, 3].map((row) => [3, 2, 1, 0].map((col) => row * 4 + col)),
+  up: [0, 1, 2, 3].map((col) => [0, 1, 2, 3].map((row) => row * 4 + col)),
+  down: [0, 1, 2, 3].map((col) => [3, 2, 1, 0].map((row) => row * 4 + col)),
+};
+
+export interface RngSnapshot {
+  board: number[];
+  score: number;
+  moves: number;
+  spawns: number;
+  cell: XoshiroState;
+  value: XoshiroState;
 }
 
-interface Snapshot {
-  tiles: Tile[];
+export interface EmberGame {
+  board: number[];
   score: number;
-  maxTile: number;
-  rng: number;
-  nextId: number;
-  won: boolean;
-}
-
-export interface EmberRun {
-  mode: "daily" | "endless";
-  date: string | null;
-  seed: number;
-  target: number | null;
-  rng: number;
-  nextId: number;
-  tiles: Tile[];
-  score: number;
-  maxTile: number;
+  moves: number;
+  spawns: number;
+  cell: XoshiroState;
+  value: XoshiroState;
+  undo: RngSnapshot | null;
   undosUsed: number;
-  pure: boolean;
-  over: boolean;
-  won: boolean;
-  credited: boolean;
-  undo: Snapshot | null;
 }
 
-export interface SlideLine {
-  line: number[];
-  score: number;
-  merges: number;
+export interface SlideResult {
+  board: number[];
+  gain: number;
+  changed: boolean;
 }
 
-/** One merge per tile per move. [2,2,2,2] becomes [4,4,0,0]. [4,4,8,8] becomes [8,16,0,0]. */
-export function slideLine(line: readonly number[]): SlideLine {
-  const tiles = line.filter((value) => value > 0);
+/** Monday = 0 … Sunday = 6, from a YYYY-MM-DD board date. */
+export function weekdayIndex(dateIso: string): number {
+  const [year, month, day] = dateIso.split("-").map(Number);
+  const utc = new Date(Date.UTC(year ?? 1970, (month ?? 1) - 1, day ?? 1)).getUTCDay();
+  return (utc + 6) % 7;
+}
+
+/** 256 Monday–Thursday, 512 Friday–Sunday. */
+export function targetValue(dateIso: string): 256 | 512 {
+  return weekdayIndex(dateIso) <= 3 ? 256 : 512;
+}
+
+export function seedWords(key: string): number[] {
+  return sha256Words(key);
+}
+
+export function dailyStreams(dateIso: string): { cell: XoshiroState; value: XoshiroState } {
+  const words = seedWords(`${dateIso}${EMBER_SALT}`);
+  return { cell: xoshiro(words.slice(0, 4)), value: xoshiro(words.slice(4, 8)) };
+}
+
+export function valuesOf(board: readonly number[]): number[] {
+  return board.map((exp) => (exp ? 1 << exp : 0));
+}
+
+export function maxTile(board: readonly number[]): number {
+  const exp = Math.max(...board);
+  return exp ? 1 << exp : 0;
+}
+
+/** Slide one line of exponents toward index 0. Each tile merges at most once. */
+export function slideExponents(row: readonly number[]): { out: number[]; gain: number; changed: boolean } {
+  const tiles = row.filter((exp) => exp > 0);
   const out: number[] = [];
-  let score = 0;
-  let merges = 0;
+  let gain = 0;
   for (let i = 0; i < tiles.length; i++) {
-    const value = tiles[i]!;
-    if (i + 1 < tiles.length && tiles[i + 1] === value) {
-      const merged = value * 2;
-      out.push(merged);
-      score += merged;
-      merges += 1;
+    const exp = tiles[i]!;
+    if (i + 1 < tiles.length && tiles[i + 1] === exp && exp < 15) {
+      out.push(exp + 1);
+      gain += 1 << (exp + 1);
       i += 1;
     } else {
-      out.push(value);
+      out.push(exp);
     }
   }
-  while (out.length < line.length) out.push(0);
-  return { line: out, score, merges };
+  while (out.length < 4) out.push(0);
+  const changed = out.some((exp, index) => exp !== row[index]);
+  return { out, gain, changed };
 }
 
-export function nextUnit(state: number): { state: number; unit: number } {
-  let a = state >>> 0;
-  a = (a + 0x6d2b79f5) | 0;
-  let t = Math.imul(a ^ (a >>> 15), 1 | a);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  const unit = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  return { state: a >>> 0, unit };
-}
-
-export function gridOf(run: Pick<EmberRun, "tiles">): number[][] {
-  const grid = Array.from({ length: EMBER.size }, () => Array.from({ length: EMBER.size }, () => 0));
-  for (const tile of run.tiles) {
-    const row = grid[tile.r];
-    if (row) row[tile.c] = tile.value;
-  }
-  return grid;
-}
-
-export function startEmber(opts: { mode: "daily" | "endless"; seed: number; date?: string | null; target?: number | null }): EmberRun {
-  const seed = opts.seed >>> 0 || 1;
-  let run: EmberRun = {
-    mode: opts.mode,
-    date: opts.date ?? null,
-    seed,
-    target: opts.target ?? null,
-    rng: seed,
-    nextId: 1,
-    tiles: [],
-    score: 0,
-    maxTile: 0,
-    undosUsed: 0,
-    pure: true,
-    over: false,
-    won: false,
-    credited: false,
-    undo: null,
-  };
-  run = placeSpawn(run);
-  run = placeSpawn(run);
-  return { ...run, undo: null, over: !hasMove(run.tiles) };
-}
-
-export function runFromGrid(grid: number[][], extra: Partial<EmberRun> = {}): EmberRun {
-  const tiles: Tile[] = [];
-  let nextId = 1;
-  let maxTile = 0;
-  grid.forEach((row, r) => {
-    row.forEach((value, c) => {
-      if (value <= 0) return;
-      tiles.push({ id: nextId++, value, r, c });
-      if (value > maxTile) maxTile = value;
-    });
-  });
-  const run: EmberRun = {
-    mode: "endless",
-    date: null,
-    seed: 1,
-    target: null,
-    rng: 1,
-    nextId,
-    tiles,
-    score: 0,
-    maxTile,
-    undosUsed: 0,
-    pure: true,
-    over: !hasMove(tiles),
-    won: false,
-    credited: false,
-    undo: null,
-    ...extra,
-  };
-  if (!extra.tiles) run.tiles = tiles;
-  return run;
-}
-
-export function moveEmber(run: EmberRun, dir: Dir): EmberRun {
-  if (run.over) return run;
-  const slid = slideTiles(run.tiles, dir, run.nextId);
-  if (!slid.moved) return run;
-  const undo: Snapshot = {
-    tiles: run.tiles.map(plain),
-    score: run.score,
-    maxTile: run.maxTile,
-    rng: run.rng,
-    nextId: run.nextId,
-    won: run.won,
-  };
-  const placed = placeSpawn({ ...run, tiles: slid.tiles, nextId: slid.nextId, score: run.score + slid.score });
-  const maxTile = placed.tiles.reduce((max, tile) => Math.max(max, tile.value), run.maxTile);
-  const won = run.won || (run.target != null && maxTile >= run.target);
-  return {
-    ...placed,
-    maxTile,
-    won,
-    over: !hasMove(placed.tiles),
-    undo,
-  };
-}
-
-export function undoEmber(run: EmberRun): EmberRun {
-  if (!run.undo) return run;
-  const restored = run.undo;
-  return {
-    ...run,
-    tiles: restored.tiles.map(plain),
-    score: restored.score,
-    maxTile: restored.maxTile,
-    rng: restored.rng,
-    nextId: restored.nextId,
-    won: restored.won,
-    over: !hasMove(restored.tiles),
-    undosUsed: run.undosUsed + 1,
-    pure: false,
-    undo: null,
-  };
-}
-
-export function hasMove(tiles: readonly Tile[]): boolean {
-  return (["left", "right", "up", "down"] as const).some((dir) => slideTiles(tiles, dir, 1).moved);
-}
-
-function placeSpawn(run: EmberRun): EmberRun {
-  const empty = empties(run.tiles);
-  if (!empty.length) return run;
-  const cellRoll = nextUnit(run.rng);
-  const valueRoll = nextUnit(cellRoll.state);
-  const spot = empty[Math.floor(cellRoll.unit * empty.length)]!;
-  const value = valueRoll.unit < EMBER.spawnTwoChance ? 2 : 4;
-  const tile: Tile = { id: run.nextId, value, r: spot.r, c: spot.c, spawned: true };
-  return { ...run, rng: valueRoll.state, nextId: run.nextId + 1, tiles: [...run.tiles.map(keepMerge), tile] };
-}
-
-function empties(tiles: readonly Tile[]): { r: number; c: number }[] {
-  const taken = new Set(tiles.map((tile) => tile.r * EMBER.size + tile.c));
-  const spots: { r: number; c: number }[] = [];
-  for (let r = 0; r < EMBER.size; r++) {
-    for (let c = 0; c < EMBER.size; c++) {
-      if (!taken.has(r * EMBER.size + c)) spots.push({ r, c });
-    }
-  }
-  return spots;
-}
-
-function slideTiles(tiles: readonly Tile[], dir: Dir, nextId: number): { tiles: Tile[]; nextId: number; score: number; merges: number; moved: boolean } {
-  const horizontal = dir === "left" || dir === "right";
-  const forward = dir === "left" || dir === "up";
-  const out: Tile[] = [];
-  let score = 0;
+/** Tile values, for the spec's merge table. */
+export function slideLine(line: readonly number[]): { line: number[]; score: number; merges: number } {
+  const exponents = line.map((value) => (value ? value.toString(2).length - 1 : 0));
+  const slid = slideExponents(exponents);
   let merges = 0;
-  let id = nextId;
-  for (let index = 0; index < EMBER.size; index++) {
-    const line = tiles
-      .filter((tile) => (horizontal ? tile.r : tile.c) === index)
-      .sort((a, b) => (horizontal ? a.c - b.c : a.r - b.r));
-    const ordered = forward ? line : [...line].reverse();
-    const collapsed: Tile[] = [];
-    for (let i = 0; i < ordered.length; i++) {
-      const current = ordered[i]!;
-      const next = ordered[i + 1];
-      if (next && next.value === current.value) {
-        collapsed.push({ id: id++, value: current.value * 2, r: 0, c: 0, merged: true });
-        score += current.value * 2;
-        merges += 1;
-        i += 1;
-      } else {
-        collapsed.push(clearFlags(current));
-      }
+  const tiles = line.filter((value) => value > 0);
+  for (let i = 0; i < tiles.length; i++) {
+    if (i + 1 < tiles.length && tiles[i] === tiles[i + 1]) {
+      merges += 1;
+      i += 1;
     }
-    collapsed.forEach((tile, offset) => {
-      const at = forward ? offset : EMBER.size - 1 - offset;
-      out.push(horizontal ? { ...tile, r: index, c: at } : { ...tile, r: at, c: index });
+  }
+  return { line: valuesOf(slid.out), score: slid.gain, merges };
+}
+
+export function slide(board: readonly number[], direction: Dir): SlideResult {
+  const next = board.slice();
+  let gain = 0;
+  let changed = false;
+  for (const line of LINES[direction]) {
+    const row = line.map((index) => board[index] ?? 0);
+    const slid = slideExponents(row);
+    if (!slid.changed) continue;
+    changed = true;
+    gain += slid.gain;
+    line.forEach((index, place) => {
+      next[index] = slid.out[place] ?? 0;
     });
   }
-  const moved = signature(tiles) !== signature(out);
-  return { tiles: out, nextId: id, score, merges, moved };
+  return { board: next, gain, changed };
 }
 
-function signature(tiles: readonly Tile[]): string {
-  return [...tiles].map((tile) => `${tile.r},${tile.c},${tile.value}`).sort().join("|");
+export function empties(board: readonly number[]): number[] {
+  const cells: number[] = [];
+  for (let i = 0; i < 16; i++) if (board[i] === 0) cells.push(i);
+  return cells;
 }
 
-function plain(tile: Tile): Tile {
-  return { id: tile.id, value: tile.value, r: tile.r, c: tile.c };
+export function canMove(board: readonly number[]): boolean {
+  if (board.includes(0)) return true;
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const value = board[row * 4 + col];
+      if (col < 3 && board[row * 4 + col + 1] === value) return true;
+      if (row < 3 && board[(row + 1) * 4 + col] === value) return true;
+    }
+  }
+  return false;
 }
 
-function clearFlags(tile: Tile): Tile {
-  return plain(tile);
+function spawn(game: EmberGame): { index: number; exp: number } | null {
+  const open = empties(game.board);
+  if (!open.length) return null;
+  const index = open[uniform(game.cell, open.length)]!;
+  const exp = uniform(game.value, 10) === 0 ? 2 : 1;
+  game.board[index] = exp;
+  game.spawns += 1;
+  return { index, exp };
 }
 
-function keepMerge(tile: Tile): Tile {
-  return tile.merged ? { ...plain(tile), merged: true } : plain(tile);
+export function snapshot(game: EmberGame): RngSnapshot {
+  return {
+    board: game.board.slice(),
+    score: game.score,
+    moves: game.moves,
+    spawns: game.spawns,
+    cell: copyState(game.cell),
+    value: copyState(game.value),
+  };
 }
 
-export function asRun(value: unknown): EmberRun | null {
-  if (!value || typeof value !== "object") return null;
-  const row = value as Partial<EmberRun>;
-  if (!Array.isArray(row.tiles) || typeof row.rng !== "number" || typeof row.score !== "number") return null;
-  if (row.mode !== "daily" && row.mode !== "endless") return null;
-  return row as EmberRun;
+export function newGame(cell: XoshiroState, value: XoshiroState, startTiles = 2): EmberGame {
+  const game: EmberGame = {
+    board: Array.from({ length: 16 }, () => 0),
+    score: 0,
+    moves: 0,
+    spawns: 0,
+    cell,
+    value,
+    undo: null,
+    undosUsed: 0,
+  };
+  for (let i = 0; i < startTiles; i++) spawn(game);
+  return game;
+}
+
+export function newDaily(dateIso: string): EmberGame {
+  const streams = dailyStreams(dateIso);
+  return newGame(streams.cell, streams.value, 2);
+}
+
+export function newEndless(runSeedHex: string): EmberGame {
+  const words = seedWords(`${runSeedHex}ember2048-endless-v1`);
+  return newGame(xoshiro(words.slice(0, 4)), xoshiro(words.slice(4, 8)), 2);
+}
+
+export function moveGame(game: EmberGame, direction: Dir): { game: EmberGame; moved: boolean; spawnIndex: number | null } {
+  const slid = slide(game.board, direction);
+  if (!slid.changed) return { game, moved: false, spawnIndex: null };
+  const next: EmberGame = {
+    ...game,
+    board: slid.board,
+    score: game.score + slid.gain,
+    moves: game.moves + 1,
+    undo: snapshot(game),
+    cell: copyState(game.cell),
+    value: copyState(game.value),
+  };
+  const placed = spawn(next);
+  return { game: next, moved: true, spawnIndex: placed?.index ?? null };
+}
+
+export function undoGame(game: EmberGame): { game: EmberGame; ok: boolean } {
+  if (!game.undo) return { game, ok: false };
+  const snap = game.undo;
+  return {
+    ok: true,
+    game: {
+      ...game,
+      board: snap.board.slice(),
+      score: snap.score,
+      moves: snap.moves,
+      spawns: snap.spawns,
+      cell: copyState(snap.cell),
+      value: copyState(snap.value),
+      undo: null,
+      undosUsed: game.undosUsed + 1,
+    },
+  };
+}
+
+export function spawnValueSequence(dateIso: string, count: number): number[] {
+  const stream = dailyStreams(dateIso).value;
+  const values: number[] = [];
+  for (let i = 0; i < count; i++) values.push(uniform(stream, 10) === 0 ? 4 : 2);
+  return values;
+}
+
+/** Hard lower bound on moves, ported from the reference `move_floor`. */
+export function moveFloor(dateIso: string): number {
+  const target = targetValue(dateIso);
+  const values = spawnValueSequence(dateIso, 600);
+  let total = values[0]! + values[1]!;
+  let moves = 0;
+  while (total < target) {
+    moves += 1;
+    total += values[1 + moves]!;
+  }
+  return moves + 1;
+}
+
+export function parMoves(dateIso: string): number {
+  return moveFloor(dateIso) + (PAR_SLACK[targetValue(dateIso)] ?? 20);
+}
+
+export function drawU32s(state: XoshiroState, count: number): number[] {
+  const copy = copyState(state);
+  const out: number[] = [];
+  for (let i = 0; i < count; i++) out.push(nextU32(copy));
+  return out;
+}
+
+export function randomSeedHex(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }

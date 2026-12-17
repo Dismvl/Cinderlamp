@@ -336,10 +336,10 @@ describe("themes, districts, layout, seals", () => {
     expect(loadSave(storage).settings.theme).toBe("dusk-almanac");
     expect(loadSave(storage).settings.timerVisible).toBe(false);
     storage.setItem("cinderlamp.v1", "{");
-    expect(loadSave(storage).version).toBe(2);
+    expect(loadSave(storage).version).toBe(3);
     const typed = loadSave(memory()) satisfies SaveV2;
     expect(typed.howToSeen).toBe(false);
-    expect(typed.account.credits).toBe(0);
+    expect(typed.account.coins).toBe(0);
   });
 });
 

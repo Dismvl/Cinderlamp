@@ -129,7 +129,7 @@ export interface SaveV1 extends SaveBody {
 }
 
 export interface SaveV2 extends SaveBody {
-  version: 2;
+  version: 3;
   account: AccountState;
   hub: HubState;
 }
@@ -137,11 +137,11 @@ export interface SaveV2 extends SaveBody {
 export type Save = SaveV2;
 
 export const SAVE_KEY = "cinderlamp.v1";
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export function emptySave(): SaveV2 {
   return {
-    version: 2,
+    version: 3,
     settings: { ...DEFAULT_SETTINGS },
     howToSeen: false,
     dailies: {},
@@ -175,7 +175,7 @@ export function loadSave(storage: KeyValue): SaveV2 {
       opens?: SaveV2["opens"];
       notedClose?: string | null;
     };
-    if (parsed.version !== 1 && parsed.version !== 2) return emptySave();
+    if (parsed.version !== 1 && parsed.version !== 2 && parsed.version !== 3) return emptySave();
     const base = emptySave();
     return {
       ...base,

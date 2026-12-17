@@ -1,19 +1,35 @@
-import achievementsRaw from "./achievements.json";
+import achievementsRaw from "./achievements-v1.json";
 import costsRaw from "./costs.json";
-import { defaultActive, isUnlockedEntry, itemById, slotKey, type Customization, type UnlockOptions } from "./catalog";
+import { activeId, canonicalId, CATALOG, defaultActive, isUnlockedEntry, itemById, type Customization, type UnlockOptions } from "./catalog";
 
 export type SpendKind = "life" | "retry" | "rewind" | "hint";
 export type AchievementStatus = "locked" | "unlocked" | "claimed";
 export type ProgressMode = "count" | "reach";
 
+interface AchievementFileItem {
+  id: string;
+  scope: string;
+  title: string;
+  description: string;
+  metric: string;
+  target: number;
+  reward_coins: number;
+  tier: string;
+  hidden: boolean;
+}
+
 export interface AchievementDef {
   id: string;
   gameId: string;
+  scope: string;
+  title: string;
+  description: string;
   nameKey: string;
   metric: string;
   mode: ProgressMode;
   target: number;
   reward: number;
+  tier: string;
   hidden: boolean;
 }
 
@@ -30,12 +46,13 @@ export interface LedgerEntry {
 }
 
 export interface AccountState {
-  credits: number;
+  coins: number;
   ledger: LedgerEntry[];
   achievements: Record<string, AchievementProgress>;
   ownedCustomizations: string[];
   isAllAccessMember: boolean;
   annual: boolean;
+  perks: string[];
   active: Record<string, string>;
 }
 
@@ -44,7 +61,28 @@ export interface GameEvent {
   amount: number;
 }
 
-export const ACHIEVEMENTS: readonly AchievementDef[] = achievementsRaw.items as AchievementDef[];
+function modeOf(metric: string): ProgressMode {
+  if (metric.includes("highest") || metric.includes("distinct")) return "reach";
+  return "count";
+}
+
+const FILE = achievementsRaw as { achievements: AchievementFileItem[] };
+
+export const ACHIEVEMENTS: readonly AchievementDef[] = FILE.achievements.map((item) => ({
+  id: item.id,
+  gameId: item.scope,
+  scope: item.scope,
+  title: item.title,
+  description: item.description,
+  nameKey: item.id,
+  metric: item.metric,
+  mode: modeOf(item.metric),
+  target: item.target,
+  reward: item.reward_coins,
+  tier: item.tier,
+  hidden: item.hidden,
+}));
+
 const ACH_BY_ID = new Map(ACHIEVEMENTS.map((item) => [item.id, item]));
 const LEDGER_CAP = costsRaw.ledgerCap;
 const GAMES = costsRaw.games as Record<string, Record<SpendKind, number>>;
@@ -53,24 +91,29 @@ export function achievementById(id: string): AchievementDef | undefined {
   return ACH_BY_ID.get(id);
 }
 
-export function dailyCredit(): number {
+export function dailyCoin(): number {
   return costsRaw.dailyClear;
 }
 
+export function dailyCoinCap(): number {
+  return costsRaw.dailyCap;
+}
+
 export function costFor(gameId: string, kind: SpendKind): number | null {
-  const row = GAMES[gameId];
+  const row = GAMES[gameId] ?? (gameId === "ember2048" ? GAMES.ember : undefined);
   if (!row || typeof row[kind] !== "number" || row[kind] <= 0) return null;
   return row[kind];
 }
 
 export function emptyAccount(): AccountState {
   return {
-    credits: 0,
+    coins: 0,
     ledger: [],
     achievements: {},
     ownedCustomizations: [],
     isAllAccessMember: false,
     annual: false,
+    perks: [],
     active: defaultActive(),
   };
 }
@@ -78,17 +121,21 @@ export function emptyAccount(): AccountState {
 export function mergeAccount(raw: unknown, themeId?: string): AccountState {
   const base = emptyAccount();
   if (!raw || typeof raw !== "object") {
-    if (themeId) base.active.theme = themeId;
+    if (themeId) base.active.hub_theme = canonicalId(themeId);
     return base;
   }
-  const row = raw as Partial<AccountState>;
+  const row = raw as Partial<AccountState> & { credits?: number; active?: Record<string, string> };
   const active = { ...base.active };
   if (row.active && typeof row.active === "object") {
-    for (const [key, value] of Object.entries(row.active)) {
-      if (typeof value === "string" && itemById(value)) active[key] = value;
+    for (const value of Object.values(row.active)) {
+      if (typeof value !== "string") continue;
+      const id = canonicalId(value);
+      const item = itemById(id);
+      if (!item) continue;
+      active[item.slot] = id;
     }
   }
-  if (themeId && !row.active) active.theme = themeId;
+  if (themeId && !row.active) active.hub_theme = canonicalId(themeId);
   const achievements: AccountState["achievements"] = {};
   if (row.achievements && typeof row.achievements === "object") {
     for (const [id, value] of Object.entries(row.achievements)) {
@@ -97,16 +144,21 @@ export function mergeAccount(raw: unknown, themeId?: string): AccountState {
       const status = (value as AchievementProgress).status;
       if (!Number.isFinite(progress)) continue;
       if (status !== "locked" && status !== "unlocked" && status !== "claimed") continue;
+      if (!achievementById(id)) continue;
       achievements[id] = { progress, status };
     }
   }
+  const coins = finite(row.coins, finite(row.credits, 0));
   return {
-    credits: finite(row.credits, 0),
+    coins,
     ledger: Array.isArray(row.ledger) ? row.ledger.filter(isLedger).slice(0, LEDGER_CAP) : [],
     achievements,
-    ownedCustomizations: Array.isArray(row.ownedCustomizations) ? row.ownedCustomizations.filter((id) => typeof id === "string") : [],
+    ownedCustomizations: Array.isArray(row.ownedCustomizations)
+      ? row.ownedCustomizations.filter((id): id is string => typeof id === "string").map(canonicalId)
+      : [],
     isAllAccessMember: row.isAllAccessMember === true,
     annual: row.annual === true,
+    perks: Array.isArray(row.perks) ? row.perks.filter((id): id is string => typeof id === "string") : [],
     active,
   };
 }
@@ -122,9 +174,9 @@ function isLedger(value: unknown): value is LedgerEntry {
 }
 
 function withLedger(account: AccountState, delta: number, reason: string, at: string): AccountState {
-  const balance = account.credits + delta;
+  const balance = account.coins + delta;
   const entry: LedgerEntry = { at, delta, reason, balance };
-  return { ...account, credits: balance, ledger: [entry, ...account.ledger].slice(0, LEDGER_CAP) };
+  return { ...account, coins: balance, ledger: [entry, ...account.ledger].slice(0, LEDGER_CAP) };
 }
 
 export function earn(account: AccountState, amount: number, reason: string, at: string): AccountState {
@@ -133,7 +185,7 @@ export function earn(account: AccountState, amount: number, reason: string, at: 
 }
 
 export function spend(account: AccountState, amount: number, reason: string, at: string): { account: AccountState; ok: boolean } {
-  if (!Number.isFinite(amount) || amount <= 0 || account.credits < amount) return { account, ok: false };
+  if (!Number.isFinite(amount) || amount <= 0 || account.coins < amount) return { account, ok: false };
   return { account: withLedger(account, -amount, reason, at), ok: true };
 }
 
@@ -144,26 +196,26 @@ export function spendFor(account: AccountState, kind: SpendKind, gameId: string,
   return { ...result, cost };
 }
 
-export function applyEvent(account: AccountState, event: GameEvent): AccountState {
+export function applyEvent(account: AccountState, event: GameEvent, at = ""): AccountState {
   if (!event.metric || !Number.isFinite(event.amount)) return account;
-  let achievements = account.achievements;
-  let changed = false;
+  let next = account;
   for (const def of ACHIEVEMENTS) {
     if (def.metric !== event.metric) continue;
-    const prev = achievements[def.id] ?? { progress: 0, status: "locked" as const };
-    if (prev.status === "claimed") continue;
+    const prev = next.achievements[def.id] ?? { progress: 0, status: "locked" as const };
     const progress = def.mode === "reach" ? Math.max(prev.progress, event.amount) : prev.progress + event.amount;
-    const status: AchievementStatus = prev.status === "unlocked" || progress >= def.target ? "unlocked" : "locked";
-    if (progress === prev.progress && status === prev.status) continue;
-    if (!changed) achievements = { ...achievements };
-    achievements[def.id] = { progress, status };
-    changed = true;
+    if (progress === prev.progress && (prev.status === "claimed" || progress < def.target)) continue;
+    if (prev.status !== "claimed" && progress >= def.target) {
+      const paid = earn(next, def.reward, `achievement:${def.id}`, at);
+      next = { ...paid, achievements: { ...paid.achievements, [def.id]: { progress, status: "claimed" } } };
+      continue;
+    }
+    next = { ...next, achievements: { ...next.achievements, [def.id]: { progress, status: prev.status } } };
   }
-  return changed ? { ...account, achievements } : account;
+  return next;
 }
 
-export function applyEvents(account: AccountState, events: GameEvent[]): AccountState {
-  return events.reduce(applyEvent, account);
+export function applyEvents(account: AccountState, events: GameEvent[], at = ""): AccountState {
+  return events.reduce((current, event) => applyEvent(current, event, at), account);
 }
 
 export function claim(account: AccountState, id: string, at: string): { account: AccountState; ok: boolean } {
@@ -191,15 +243,28 @@ export function visibleAchievements(account: AccountState): AchievementDef[] {
 export function selectCustomization(account: AccountState, id: string, opts?: UnlockOptions): { account: AccountState; ok: boolean } {
   const entry = itemById(id);
   if (!entry || !isUnlockedEntry(account, entry, opts)) return { account, ok: false };
-  return { account: { ...account, active: { ...account.active, [slotKey(entry)]: id } }, ok: true };
+  const owned = entry.default || account.ownedCustomizations.map(canonicalId).includes(entry.id);
+  const remembered = owned ? entry.id : account.active[`${entry.slot}:owned`] || catalogDefault(entry.slot);
+  return {
+    ok: true,
+    account: {
+      ...account,
+      active: { ...account.active, [entry.slot]: entry.id, [`${entry.slot}:owned`]: remembered },
+    },
+  };
+}
+
+function catalogDefault(slot: string): string {
+  return CATALOG.find((item) => item.slot === slot && item.default)?.id ?? "";
 }
 
 export function grantCustomization(account: AccountState, id: string): AccountState {
-  if (!itemById(id) || account.ownedCustomizations.includes(id)) return account;
-  return { ...account, ownedCustomizations: [...account.ownedCustomizations, id] };
+  const entry = itemById(id);
+  if (!entry || account.ownedCustomizations.map(canonicalId).includes(entry.id)) return account;
+  return { ...account, ownedCustomizations: [...account.ownedCustomizations, entry.id] };
 }
 
 export function activeEntry(account: AccountState, gameId: string, kind: Customization["kind"]): Customization | undefined {
-  const id = account.active[kind === "theme" ? "theme" : `${gameId}:${kind}`];
+  const id = activeId(account.active, gameId, kind);
   return (id && itemById(id)) || undefined;
 }

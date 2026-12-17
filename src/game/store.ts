@@ -3,7 +3,7 @@ import type { PuzzleId } from "../core/daily";
 import { getDailySource } from "../core/daily";
 import type { AnyProgress, KeyValue, PuzzleResult, SaveBody, SaveV2, Settings } from "../core/persist";
 import { emptySave, loadSave, progressKey, writeSave } from "../core/persist";
-import { isUnlocked, itemById } from "../hub/catalog";
+import { isUnlocked, itemById, themeIdOf } from "../hub/catalog";
 import { selectCustomization } from "../hub/account";
 import { candlesPar } from "../mechanics/candles";
 import { lanternsPar } from "../mechanics/lanterns";
@@ -28,9 +28,10 @@ export type RouteName =
   | { name: "districts" }
   | { name: "achievements" }
   | { name: "customize" }
-  | { name: "soon"; avenue: "starpeaks" | "almanac" }
+  | { name: "soon"; avenue: "almanac" }
   | { name: "ember"; mode: "daily" | "endless" }
   | { name: "ember-result"; mode: "daily" | "endless" }
+  | { name: "starpeaks"; mode: "daily" | "journey" | "endless" }
   | { name: "mirrorwick"; mode: "daily" | "practice" };
 
 export type SheetKind = null | "hint" | "confirm-live" | "more";
@@ -272,7 +273,8 @@ export function chooseCustomization(id: string): void {
   const selected = selectCustomization(save.account, id, { previewLocked: preview && entry.kind === "theme" });
   if (!selected.ok) return;
   save.account = selected.account;
-  if (entry.kind === "theme") patchSettings({ theme: id as ThemeId });
+  const theme = entry.kind === "theme" ? themeIdOf(entry.id) : null;
+  if (theme) patchSettings({ theme });
   else {
     persist();
     emit();

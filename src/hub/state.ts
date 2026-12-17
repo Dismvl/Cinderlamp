@@ -13,12 +13,23 @@ export interface MirrorwickSlot {
   run: unknown | null;
 }
 
+export interface StarpeaksSlot {
+  best: number;
+  journeyLevel: number;
+  daily: unknown | null;
+  journey: unknown | null;
+  endless: unknown | null;
+}
+
 export interface HubState {
   cleared: Record<string, AvenueId[]>;
   credited: string[];
   handoffDismissedOn: string | null;
+  /** Coins earned from daily clears on one local date. Achievements are outside this cap. */
+  coinDay: { date: string; earned: number } | null;
   ember: EmberSlot;
   mirrorwick: MirrorwickSlot;
+  starpeaks: StarpeaksSlot;
 }
 
 export function emptyHub(): HubState {
@@ -26,8 +37,10 @@ export function emptyHub(): HubState {
     cleared: {},
     credited: [],
     handoffDismissedOn: null,
+    coinDay: null,
     ember: { best: 0, pureClears: 0, daily: null, endless: null },
     mirrorwick: { solved: 0, run: null },
+    starpeaks: { best: 0, journeyLevel: 1, daily: null, journey: null, endless: null },
   };
 }
 
@@ -47,10 +60,12 @@ export function mergeHub(raw: unknown): HubState {
   }
   const ember = row.ember && typeof row.ember === "object" ? row.ember : null;
   const mirrorwick = row.mirrorwick && typeof row.mirrorwick === "object" ? row.mirrorwick : null;
+  const starpeaks = row.starpeaks && typeof row.starpeaks === "object" ? row.starpeaks : null;
   return {
     cleared,
     credited: Array.isArray(row.credited) ? row.credited.filter((id) => typeof id === "string") : [],
     handoffDismissedOn: typeof row.handoffDismissedOn === "string" ? row.handoffDismissedOn : null,
+    coinDay: coinDayOf(row.coinDay),
     ember: {
       best: numberOr(ember?.best, 0),
       pureClears: numberOr(ember?.pureClears, 0),
@@ -61,7 +76,21 @@ export function mergeHub(raw: unknown): HubState {
       solved: numberOr(mirrorwick?.solved, 0),
       run: mirrorwick?.run ?? null,
     },
+    starpeaks: {
+      best: numberOr(starpeaks?.best, 0),
+      journeyLevel: Math.max(1, numberOr(starpeaks?.journeyLevel, 1)),
+      daily: starpeaks?.daily ?? null,
+      journey: starpeaks?.journey ?? null,
+      endless: starpeaks?.endless ?? null,
+    },
   };
+}
+
+function coinDayOf(value: unknown): HubState["coinDay"] {
+  if (!value || typeof value !== "object") return null;
+  const row = value as { date?: unknown; earned?: unknown };
+  if (typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) return null;
+  return { date: row.date, earned: numberOr(row.earned, 0) };
 }
 
 function numberOr(value: unknown, fallback: number): number {

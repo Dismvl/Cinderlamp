@@ -1,31 +1,127 @@
-import raw from "./catalog.json";
+import raw from "./customization-catalog.json";
+import type { ThemeId } from "../core/themes";
 
-export type CustomizationKind = "theme" | "card-back" | "tile-skin" | "vial-style";
+export type CustomizationKind = "theme" | "card-back" | "tile-skin" | "vial-style" | "book-skin";
+export type UnlockKind = "free" | "purchase" | "all_access_or_purchase" | "no_ads_mirrorwick";
 export type CustomizationGate = "owned" | "members" | "pack" | "purchase";
+
+interface SlotDef {
+  slot: string;
+  name: string;
+  applies_to: string[];
+  default_item: string;
+}
+
+interface ItemDef {
+  id: string;
+  slot: string;
+  name: string;
+  description: string;
+  unlock: UnlockKind;
+  price_usd: number | null;
+  is_default: boolean;
+  cvd_safe_verified: boolean;
+  affects_gameplay: boolean;
+  release_version: string;
+  sort_order: number;
+  also_granted_by?: string[];
+}
+
+const SLOT_META: Record<string, { kind: CustomizationKind; gameId: string }> = {
+  hub_theme: { kind: "theme", gameId: "hub" },
+  starpeaks_card_back: { kind: "card-back", gameId: "starpeaks" },
+  ember2048_tile_skin: { kind: "tile-skin", gameId: "ember" },
+  mirrorwick_vial_style: { kind: "vial-style", gameId: "mirrorwick" },
+  almanac_book_skin: { kind: "book-skin", gameId: "almanac" },
+};
+
+const THEME_IDS: Record<string, ThemeId> = {
+  "hub_theme.mistlit_garden": "mistlit-garden",
+  "hub_theme.lamplit_cabinet": "lamplit-cabinet",
+  "hub_theme.dusk_almanac": "dusk-almanac",
+  "hub_theme.cathedral_glass": "cathedral-glass",
+};
+
+const LEGACY_IDS: Record<string, string> = {
+  "mistlit-garden": "hub_theme.mistlit_garden",
+  "lamplit-cabinet": "hub_theme.lamplit_cabinet",
+  "dusk-almanac": "hub_theme.dusk_almanac",
+  "cathedral-glass": "hub_theme.cathedral_glass",
+  "ember-glow": "ember2048_tile_skin.ember_default",
+  "ember-hearth": "ember2048_tile_skin.terracotta_hearth",
+  "mw-classic": "mirrorwick_vial_style.mirrorwick_default",
+  "mw-ink": "mirrorwick_vial_style.moonlit_filigree",
+  "sp-night": "starpeaks_card_back.starlit_default",
+  "sp-gilded": "starpeaks_card_back.silver_crescent",
+};
 
 export interface Customization {
   id: string;
+  slot: string;
   kind: CustomizationKind;
   gameId: string;
-  nameKey: string;
+  name: string;
+  description: string;
+  unlock: UnlockKind;
   priceUsd: number | null;
-  assetRef: string;
   default: boolean;
   gate: CustomizationGate;
-  /** Cathedral Glass is included with annual All-Access even when tracked on its own. */
+  /** Kept so older annual saves still type-check. The v1 catalog does not grant Cathedral Glass by annual alone. */
   annualIncluded: boolean;
+  sort: number;
 }
 
-export const CATALOG: readonly Customization[] = raw.items as Customization[];
+const file = raw as { slots: SlotDef[]; items: ItemDef[] };
+
+function gateFor(unlock: UnlockKind): CustomizationGate {
+  if (unlock === "free") return "owned";
+  if (unlock === "all_access_or_purchase") return "members";
+  if (unlock === "purchase") return "pack";
+  return "purchase";
+}
+
+function adapt(item: ItemDef): Customization {
+  const meta = SLOT_META[item.slot] ?? { kind: "theme" as const, gameId: "hub" };
+  return {
+    id: item.id,
+    slot: item.slot,
+    kind: meta.kind,
+    gameId: meta.gameId,
+    name: item.name,
+    description: item.description,
+    unlock: item.unlock,
+    priceUsd: item.price_usd,
+    default: item.is_default,
+    gate: gateFor(item.unlock),
+    annualIncluded: false,
+    sort: item.sort_order,
+  };
+}
+
+export const CATALOG: readonly Customization[] = file.items.map(adapt).sort((a, b) => a.sort - b.sort);
+export const SLOTS: readonly SlotDef[] = file.slots;
 
 const BY_ID = new Map(CATALOG.map((item) => [item.id, item]));
 
-export function itemById(id: string): Customization | undefined {
-  return BY_ID.get(id);
+export function canonicalId(id: string): string {
+  return LEGACY_IDS[id] ?? id;
 }
 
-export function slotKey(item: Pick<Customization, "kind" | "gameId">): string {
-  return item.kind === "theme" ? "theme" : `${item.gameId}:${item.kind}`;
+export function itemById(id: string): Customization | undefined {
+  return BY_ID.get(canonicalId(id));
+}
+
+export function themeIdOf(id: string): ThemeId | null {
+  return THEME_IDS[canonicalId(id)] ?? null;
+}
+
+export function catalogIdForTheme(theme: ThemeId): string {
+  return Object.entries(THEME_IDS).find(([, value]) => value === theme)?.[0] ?? "hub_theme.mistlit_garden";
+}
+
+export function slotKey(item: Pick<Customization, "slot" | "kind" | "gameId">): string {
+  if (item.slot) return item.slot;
+  return item.kind === "theme" ? "hub_theme" : `${item.gameId}:${item.kind}`;
 }
 
 export function itemsOf(kind: CustomizationKind, gameId?: string): Customization[] {
@@ -39,7 +135,7 @@ export function themes(): Customization[] {
 export function defaultActive(): Record<string, string> {
   const active: Record<string, string> = {};
   for (const item of CATALOG) {
-    if (item.default) active[slotKey(item)] = item.id;
+    if (item.default) active[item.slot] = item.id;
   }
   return active;
 }
@@ -48,23 +144,23 @@ export interface UnlockAccount {
   ownedCustomizations: readonly string[];
   isAllAccessMember: boolean;
   annual: boolean;
+  perks?: readonly string[];
 }
 
 export interface UnlockOptions {
-  /** Dev-only preview of locked themes. Never unlocks skins. */
   previewLocked?: boolean;
 }
 
 /**
- * True when the item is a default, is owned, or All-Access is on.
- * All-Access covers the whole catalog, including entries added later.
- * Cathedral Glass also unlocks when `annual` is set.
+ * A default is owned. A purchase in `ownedCustomizations` is owned.
+ * Active All-Access equips the whole catalog, including entries added later.
+ * Quiet House also opens with the Mirrorwick No Ads perk.
  */
 export function isUnlockedEntry(account: UnlockAccount, entry: Customization, opts?: UnlockOptions): boolean {
-  if (entry.default) return true;
-  if (account.ownedCustomizations.includes(entry.id)) return true;
+  if (entry.default || entry.unlock === "free") return true;
+  if (account.ownedCustomizations.map(canonicalId).includes(entry.id)) return true;
   if (account.isAllAccessMember) return true;
-  if (entry.annualIncluded && account.annual) return true;
+  if (entry.unlock === "no_ads_mirrorwick" && account.perks?.includes("no-ads:mirrorwick")) return true;
   if (opts?.previewLocked && entry.kind === "theme") return true;
   return false;
 }
@@ -80,17 +176,17 @@ export type AccessLabel = "yours" | "included" | "members" | "pack" | "locked";
 export function accessLabel(account: UnlockAccount, id: string, opts?: UnlockOptions): AccessLabel {
   const entry = itemById(id);
   if (!entry) return "locked";
-  if (entry.default || account.ownedCustomizations.includes(id)) return "yours";
+  if (entry.default || account.ownedCustomizations.map(canonicalId).includes(entry.id)) return "yours";
   if (isUnlockedEntry(account, entry, opts)) return "included";
-  if (entry.gate === "members") return "members";
-  if (entry.gate === "pack") return "pack";
+  if (entry.unlock === "all_access_or_purchase") return "members";
+  if (entry.unlock === "purchase") return "pack";
   return "locked";
 }
 
 export function activeId(active: Record<string, string>, gameId: string, kind: CustomizationKind): string {
-  const key = kind === "theme" ? "theme" : `${gameId}:${kind}`;
-  const chosen = active[key];
-  if (chosen && itemById(chosen)) return chosen;
-  const fallback = CATALOG.find((item) => item.default && item.kind === kind && (kind === "theme" || item.gameId === gameId));
+  const slot = CATALOG.find((item) => item.kind === kind && item.gameId === gameId)?.slot;
+  const chosen = slot ? active[slot] : undefined;
+  if (chosen && itemById(chosen)) return canonicalId(chosen);
+  const fallback = CATALOG.find((item) => item.default && item.kind === kind && item.gameId === gameId);
   return fallback?.id ?? "";
 }

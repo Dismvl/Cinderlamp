@@ -1,11 +1,11 @@
 import type { ComponentChildren, JSX } from "preact";
 import { weekdayOf } from "../core/time";
 import { THEMES } from "../core/themes";
-import { accessLabel, themes } from "../hub/catalog";
+import { accessLabel, themeIdOf, themes } from "../hub/catalog";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { usd } from "../hub/pricing";
 import { chooseCustomization, closeHelp, dismissToast, go, markHowToSeen, openPaywall, patchSettings, useSnap } from "../game/store";
-import { AVENUE_NAME, customizationName, PRODUCT, PUZZLE_NAME } from "./names";
+import { AVENUE_NAME, PRODUCT, PUZZLE_NAME } from "./names";
 
 function Lockup(): JSX.Element {
   const { save } = useSnap();
@@ -40,12 +40,12 @@ export function Settings(): JSX.Element {
       <section class="panel">
         <h2 class="kicker">Theme</h2>
         {themes().map((item) => {
-          const on = s.theme === item.id;
+          const on = themeIdOf(item.id) === s.theme;
           const label = accessLabel(save.account, item.id, { previewLocked: preview });
           const chip = label === "yours" ? "Yours" : label === "included" ? "Included" : label === "members" ? "Members" : label === "pack" ? "Pack" : item.priceUsd != null ? usd(item.priceUsd) : "Locked";
           return (
             <button key={item.id} type="button" class={`theme-row ${on ? "on" : ""}`} data-hit onClick={() => chooseCustomization(item.id)}>
-              <span>{customizationName(item.nameKey)}{on ? " · In use" : ""}</span>
+              <span>{item.name}{on ? " · In use" : ""}</span>
               {!on && <span class="chip">{chip}</span>}
             </button>
           );
@@ -87,7 +87,7 @@ export function Settings(): JSX.Element {
       <section class="panel">
         <button class="theme-row" type="button" data-hit onClick={() => go({ name: "achievements" })}>
           <span>Achievements</span>
-          <span class="chip">{save.account.credits}</span>
+          <span class="chip">{save.account.coins} Coins</span>
         </button>
         <button class="theme-row" type="button" data-hit onClick={() => openPaywall("all-access")}>
           <span>Plans</span>
@@ -168,7 +168,7 @@ export function Stats(): JSX.Element {
         <div class="stat-row">
           <Stat k="Hub Light" v={model.light.current} />
           <Stat k="Full days" v={full} />
-          <Stat k="Credits" v={save.account.credits} />
+          <Stat k="Coins" v={save.account.coins} />
         </div>
       </section>
       <section class="panel">

@@ -121,7 +121,8 @@ export function hubSnapshot(opts: {
   const light = evaluateHubLight({ today: opts.today, from, cleared: opts.cleared, covered: opts.covered });
   const streaks = {} as Record<AvenueId, StreakPair>;
   for (const id of AVENUE_IDS) {
-    const forgive = id === "mirrorwick" ? mirrorwickForgive() : () => false;
+    const played = Object.values(opts.cleared).some((list) => list.includes(id));
+    const forgive = played ? mirrorwickForgive() : () => false;
     streaks[id] = singleStreak({ today: opts.today, from, has: avenueHas(opts.cleared, id), forgive });
   }
   return { light, streaks, primary: primaryAvenue(opts.cleared, opts.today) };
@@ -173,10 +174,13 @@ export function coverageDates(opts: {
     for (const date of report.rests) covered.add(date);
   }
   const span = daysBetween(opts.from, opts.today) > 0 ? dateRange(opts.from, addDays(opts.today, -1)) : [];
-  const forgive = mirrorwickForgive();
-  for (const date of span) {
-    if ((opts.cleared[date] ?? []).includes("mirrorwick")) continue;
-    if (forgive(date)) covered.add(date);
+  const played = AVENUES.map((avenue) => avenue.id).filter((id) => Object.values(opts.cleared).some((list) => list.includes(id)));
+  for (const id of played) {
+    const forgive = mirrorwickForgive();
+    for (const date of span) {
+      if ((opts.cleared[date] ?? []).includes(id)) continue;
+      if (forgive(date)) covered.add(date);
+    }
   }
   return covered;
 }

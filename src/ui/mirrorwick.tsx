@@ -24,7 +24,7 @@ export function MirrorwickScreen(): JSX.Element {
   const [hiddenFor, setHiddenFor] = useState<string | null>(null);
   const today = view.today;
   const run = currentMw(save.hub);
-  const skin = activeEntry(save.account, "mirrorwick", "vial-style")?.assetRef ?? "vial:classic";
+  const skin = activeEntry(save.account, "mirrorwick", "vial-style")?.id ?? "mirrorwick_vial_style.mirrorwick_default";
   const covered = cover(save, today);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export function MirrorwickScreen(): JSX.Element {
       draft.account = next.books.account;
       draft.hub = next.books.hub;
     });
-    if (outcome.broke) showToast("Not enough credits to rewind.");
+    if (outcome.broke) showToast("Not enough Coins to rewind.");
     setSelected(null);
   };
   return (
@@ -172,7 +172,7 @@ function Board(props: {
               const color = vial[slot];
               if (!color) return <span key={slot} class="segment empty" />;
               const wax = WAX[color - 1] ?? WAX[0]!;
-              const ink = props.skin === "vial:ink";
+              const ink = props.skin !== "mirrorwick_vial_style.mirrorwick_default";
               return (
                 <span
                   key={slot}
@@ -211,7 +211,7 @@ function Stuck(props: { run: MwRun; onClose: () => void }): JSX.Element {
         draft.account = next.books.account;
         draft.hub = next.books.hub;
       });
-      if (outcome.broke) showToast("Not enough credits to rewind.");
+      if (outcome.broke) showToast("Not enough Coins to rewind.");
       props.onClose();
       return;
     }
@@ -231,10 +231,10 @@ function Stuck(props: { run: MwRun; onClose: () => void }): JSX.Element {
         <h2 id="stuck-title">The water went still</h2>
         <p class="help">No pour from here sorts both sides. A new vial is added to both, once.</p>
         <button class="play-btn wide" type="button" data-hit disabled={props.run.added} onClick={() => act("vial")}>
-          {props.run.added ? "Vial already added" : `+1 vial to both sides · ${cost} credits`}
+          {props.run.added ? "Vial already added" : `+1 vial to both sides · ${cost} Coins`}
         </button>
         <button class="play-btn wide ghost" type="button" data-hit onClick={() => act("rewind")}>
-          {props.run.freeRewinds > 0 ? `Rewind · ${props.run.freeRewinds} free` : `Rewind · ${rewindCost} credits`}
+          {props.run.freeRewinds > 0 ? `Rewind · ${props.run.freeRewinds} free` : `Rewind · ${rewindCost} Coins`}
         </button>
         <button class="play-btn wide ghost" type="button" data-hit onClick={() => act("restart")}>
           Restart

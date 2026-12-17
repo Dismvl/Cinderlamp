@@ -21,8 +21,12 @@ function homeModel(save: SaveV2, today: string): HubSnapshot {
 }
 
 function openAvenue(id: AvenueId): void {
-  if (id === "starpeaks" || id === "almanac") {
+  if (id === "almanac") {
     go({ name: "soon", avenue: id });
+    return;
+  }
+  if (id === "starpeaks") {
+    go({ name: "starpeaks", mode: "daily" });
     return;
   }
   if (id === "ember") {
@@ -46,7 +50,8 @@ export function Home(): JSX.Element {
         trailing={
           <span class="top-actions">
             <button class="chip credit-chip" type="button" data-hit onClick={() => go({ name: "achievements" })}>
-              {save.account.credits} credits
+              <img src="/art/v1/glyphs/glyph-coins.svg" alt="" width="16" height="16" />
+              {save.account.coins}
             </button>
             <button class="icon-btn" data-hit type="button" aria-label="Settings" onClick={() => go({ name: "settings" })}>
               <Gear />
@@ -58,22 +63,18 @@ export function Home(): JSX.Element {
         #{puzzleNumber(view.today)} · {formatLongDate(view.today)}
       </p>
       <h1 class="greeting">{greetingFor(hour)}</h1>
-      <section class="hub-meters" aria-label="Hub progress">
-        <div class="meter">
-          <span class="stat-k">Hub Light</span>
-          <strong>{model.light.current}</strong>
-          <span>{model.light.litToday ? "Lit today" : "Not yet today"}</span>
-        </div>
-        <div class="meter">
-          <span class="stat-k">Full Lantern</span>
-          <strong>{model.light.fullToday ? "Lit" : `${Math.min(model.light.todayCount, 2)} of 2`}</strong>
-          <span>{AVENUE_NAME[model.primary]} streak {model.streaks[model.primary].current}</span>
-        </div>
+      <section class="hub-pills" aria-label="Hub progress">
+        <span class="pill">Hub Light · {model.light.litToday ? "Lit today" : "Not yet"}</span>
+        {model.streaks[model.primary].best > 0 && (
+          <span class="pill">{model.streaks[model.primary].current}-day streak</span>
+        )}
       </section>
       {showHandoff && next && (
         <section class="panel handoff">
           <p>
-            {AVENUE_NAME[next.id]} is still open today. One more daily lights the lantern fully.
+            {model.light.fullDates.length > 0
+              ? `One more daily lights the Full Lantern: ${AVENUE_NAME[next.id]}'s daily is ready.`
+              : `Another daily is ready: ${AVENUE_NAME[next.id]}.`}
           </p>
           <div class="row-actions">
             <button class="play-btn" type="button" data-hit onClick={() => openAvenue(next.id)}>
@@ -92,31 +93,36 @@ export function Home(): JSX.Element {
           </div>
         </section>
       )}
-      <p class="kicker">Today's games</p>
+      <div class="kicker-row">
+        <p class="kicker">Today's games</p>
+        <span>{Math.min(model.light.todayCount, 2)} of 2 for Full Lantern</span>
+      </div>
+      {model.light.fullToday && <p class="full-note">Full Lantern · every light is on. Any two dailies today.</p>}
       <div class="avenue-grid">
         {AVENUES.map((avenue) => {
           const lit = done.has(avenue.id);
-          const streak = model.streaks[avenue.id].current;
-          const status = !avenue.ready ? "Coming soon" : lit ? "Lit today" : "Daily";
+          const played = model.streaks[avenue.id].best > 0;
+          const status = !avenue.ready ? "Coming soon" : lit ? "Cleared" : "Play";
           return (
             <button key={avenue.id} type="button" class="avenue" data-avenue={avenue.id} onClick={() => openAvenue(avenue.id)}>
-              <SlotArt image={avenue.image} glyph={avenue.glyph} fallback={avenue.fallback} />
+              <SlotArt art={avenue.art} glyph={avenue.glyph} fallback={avenue.fallback} />
               <span class="avenue-copy">
                 <span class="avenue-name">{AVENUE_NAME[avenue.id]}</span>
                 <span class="avenue-hook">{avenue.hook}</span>
                 <span class="avenue-meta">
                   <span class={avenue.ready ? "status" : "status soon"}>{status}</span>
-                  <span class="streak-mini">{streak} day streak</span>
+                  {played && <span class="streak-mini">{model.streaks[avenue.id].current}-day streak</span>}
                 </span>
               </span>
             </button>
           );
         })}
       </div>
+      <p class="soon-row">Glade Search · Coming soon</p>
       <nav class="quiet-links">
-        <button type="button" onClick={() => go({ name: "stats" })}>Stats</button>
+        <button type="button" onClick={() => go({ name: "stats" })}>Seal ledger</button>
         <button type="button" onClick={() => go({ name: "achievements" })}>Achievements</button>
-        <button type="button" onClick={() => go({ name: "customize" })}>Customization</button>
+        <button type="button" onClick={() => go({ name: "customize" })}>Wardrobe</button>
         <button type="button" onClick={() => go({ name: "paywall", reason: "all-access" })}>Plans</button>
       </nav>
       <p class="sr">{PRODUCT}</p>
@@ -124,12 +130,22 @@ export function Home(): JSX.Element {
   );
 }
 
-export function SlotArt(props: { image: string | null; glyph: string; fallback: string }): JSX.Element {
+export function SlotArt(props: { art: { file: string; alt: string; focal: { x: number; y: number } }; glyph: string; fallback: string }): JSX.Element {
   const [failed, setFailed] = useState(false);
-  if (props.image && !failed) {
+  const base = `/art/v1/cards/${props.art.file}`;
+  if (!failed) {
     return (
       <span class={`avenue-art ${props.fallback}`}>
-        <img src={props.image} alt="" onError={() => setFailed(true)} />
+        <picture>
+          <source type="image/avif" srcSet={`${base}@1x.avif 1x, ${base}@2x.avif 2x, ${base}@3x.avif 3x`} />
+          <source type="image/webp" srcSet={`${base}@1x.webp 1x, ${base}@2x.webp 2x, ${base}@3x.webp 3x`} />
+          <img
+            src={`${base}@2x.webp`}
+            alt={props.art.alt}
+            style={{ objectPosition: `${props.art.focal.x * 100}% ${props.art.focal.y * 100}%` }}
+            onError={() => setFailed(true)}
+          />
+        </picture>
       </span>
     );
   }
@@ -140,12 +156,12 @@ export function SlotArt(props: { image: string | null; glyph: string; fallback: 
   );
 }
 
-export function Soon(props: { avenue: "starpeaks" | "almanac" }): JSX.Element {
+export function Soon(props: { avenue: "almanac" }): JSX.Element {
   const avenue = AVENUES.find((item) => item.id === props.avenue)!;
   return (
     <main class="screen" data-screen="soon">
       <TopBar title={AVENUE_NAME[props.avenue]} onBack={() => go({ name: "home" })} />
-      <SlotArt image={avenue.image} glyph={avenue.glyph} fallback={avenue.fallback} />
+      <SlotArt art={avenue.art} glyph={avenue.glyph} fallback={avenue.fallback} />
       <article class="prose">
         <p>{avenue.hook}</p>
         <p>Coming soon. The daily will count toward Hub Light once it opens. It won't be charged separately from the plans already on the table.</p>

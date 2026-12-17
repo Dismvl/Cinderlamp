@@ -1,55 +1,86 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { weekdayOf } from "../core/time";
+import { puzzleNumber } from "../core/time";
 import { EMBER } from "../games/ember/config";
-import { gridOf, type Dir, type EmberRun } from "../games/ember/engine";
-import { beginRun, currentRun, playDir, playUndo, resumeOrBegin } from "../games/ember/session";
+import { maxTile, valuesOf, type Dir } from "../games/ember/engine";
+import { beginRun, currentRun, keepGlowing, playDir, playUndo, resumeOrBegin, type EmberRun } from "../games/ember/session";
 import { tierFor } from "../games/ember/skins";
 import type { SaveV2 } from "../core/persist";
 import { go, showToast, updateSave, useSnap } from "../game/store";
-import { activeEntry, costFor } from "../hub/account";
+import { activeEntry } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
-import { AVENUE_NAME, PRODUCT } from "./names";
+import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
 const KEYS: Record<string, Dir> = {
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  ArrowUp: "up",
-  ArrowDown: "down",
-  a: "left",
-  d: "right",
-  w: "up",
-  s: "down",
-  A: "left",
-  D: "right",
-  W: "up",
-  S: "down",
+  ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
+  a: "left", d: "right", w: "up", s: "down", A: "left", D: "right", W: "up", S: "down",
 };
+
+interface ViewTile {
+  id: number;
+  value: number;
+  r: number;
+  c: number;
+  merged: boolean;
+  spawned: boolean;
+}
 
 export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean }): JSX.Element {
   const { save, view } = useSnap();
   const today = view.today;
-  const weekday = weekdayOf(today);
   const run = currentRun(save.hub, props.mode);
-  const skin = activeEntry(save.account, "ember", "tile-skin")?.assetRef ?? "skin:ember-glow";
+  const skin = activeEntry(save.account, "ember", "tile-skin")?.id ?? "ember2048_tile_skin.ember_default";
   const covered = cover(save, today);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [cell, setCell] = useState(79);
+  const tilesRef = useRef<ViewTile[]>([]);
+  const idRef = useRef(1);
+  const dirRef = useRef<Dir | null>(null);
+  const [tiles, setTiles] = useState<ViewTile[]>([]);
 
   useEffect(() => {
     updateSave((draft) => {
-      const next = resumeOrBegin({ account: draft.account, hub: draft.hub }, props.mode, today, weekday);
+      const next = resumeOrBegin({ account: draft.account, hub: draft.hub }, props.mode, today);
       draft.account = next.account;
       draft.hub = next.hub;
     });
-  }, [props.mode, today, weekday]);
+  }, [props.mode, today]);
 
   useEffect(() => {
-    if (!props.result && run?.over) go({ name: "ember-result", mode: props.mode });
-  }, [props.result, props.mode, run?.over]);
+    if (!props.result && run?.over && run.won) go({ name: "ember-result", mode: props.mode });
+  }, [props.result, props.mode, run?.over, run?.won]);
+
+  useEffect(() => {
+    const node = boardRef.current;
+    if (!node) return;
+    const measure = () => setCell(Math.max(44, Math.floor((node.clientWidth - 40) / 4)));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [run?.mode]);
+
+  useEffect(() => {
+    if (!run) return;
+    const signature = run.board.join(",");
+    const previous = tilesRef.current;
+    const dir = dirRef.current;
+    dirRef.current = null;
+    const next = dir && previous.length ? projectTiles(previous, dir, run.board, idRef) : placeTiles(run.board, idRef);
+    tilesRef.current = next;
+    setTiles(next);
+    void signature;
+  }, [run?.board.join(",")]);
 
   useEffect(() => {
     if (props.result || !run || run.over) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === "z" || event.key === "Z" || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z")) {
+        event.preventDefault();
+        undo();
+        return;
+      }
       const dir = KEYS[event.key];
       if (!dir) return;
       event.preventDefault();
@@ -60,6 +91,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
   });
 
   const act = (dir: Dir) => {
+    dirRef.current = dir;
     updateSave((draft) => {
       const next = playDir({ account: draft.account, hub: draft.hub }, props.mode, dir, new Date().toISOString(), covered);
       draft.account = next.account;
@@ -75,13 +107,12 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       draft.account = next.books.account;
       draft.hub = next.books.hub;
     });
-    if (outcome.status === "broke") showToast("Not enough credits for another undo.");
+    if (outcome.status === "broke") showToast("Not enough Coins for another undo.");
   };
 
   const restart = () => {
     updateSave((draft) => {
-      const seed = props.mode === "endless" ? (Date.now() >>> 0) || 1 : undefined;
-      const next = beginRun({ account: draft.account, hub: draft.hub }, props.mode, today, weekday, seed);
+      const next = beginRun({ account: draft.account, hub: draft.hub }, props.mode, today);
       draft.account = next.account;
       draft.hub = next.hub;
     });
@@ -96,214 +127,221 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
     );
   }
 
-  if (props.result) return <EmberResult run={run} best={save.hub.ember.best} skin={skin} onNew={restart} mode={props.mode} />;
+  if (props.result) return <EmberResult run={run} best={save.hub.ember.best} onNew={restart} />;
 
-  const undoCost = costFor("ember", "rewind") ?? 0;
-  const free = run.undosUsed < EMBER.freeUndos;
+  const grid = valuesOf(run.board).join(",");
+  const perk = save.account.isAllAccessMember || save.account.perks.includes("no-ads:ember");
+  const freeLeft = props.mode === "daily" ? Math.max(0, 1 - run.undosUsed) : Math.max(0, 3 - run.undosUsed);
+  const undoLabel = !run.undo ? "Undo" : freeLeft > 0 ? `Undo · ${freeLeft}` : perk ? "Undo" : "Undo · 60 Coins";
   return (
-    <main class="screen ember-play" data-screen="ember" data-mode={props.mode} data-seed={run.seed} data-score={run.score} data-grid={gridOf(run).flat().join(",")} data-skin={skin}>
-      <TopBar
-        title={AVENUE_NAME.ember}
-        onBack={() => go({ name: "home" })}
-        trailing={<span class="ember-score">{run.score}</span>}
-      />
-      <div class="segmented" role="radiogroup" aria-label="Ember mode">
-        <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "ember", mode: "daily" })}>
-          Daily
-        </button>
-        <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "ember", mode: "endless" })}>
-          Endless
-        </button>
-      </div>
-      <p class="help ember-target">
-        {props.mode === "daily" ? `Daily target ${run.target}` : "Endless high score"}
-        {run.pure ? " · Pure" : ""}
-        {run.won ? " · Target lit" : ""}
-      </p>
-      <Board run={run} skin={skin} onDir={act} />
-      <div class="row-actions">
-        <button class="play-btn ghost" type="button" data-hit disabled={!run.undo} onClick={undo}>
-          {free ? "Undo" : `Undo · ${undoCost}`}
-        </button>
-        {run.won && (
-          <button class="play-btn" type="button" data-hit onClick={() => go({ name: "ember-result", mode: props.mode })}>
-            Results
-          </button>
-        )}
-      </div>
-    </main>
-  );
-}
-
-function Board(props: { run: EmberRun; skin: string; onDir: (dir: Dir) => void }): JSX.Element {
-  const ref = useRef<HTMLDivElement>(null);
-  const [cell, setCell] = useState(76);
-  const start = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const measure = () => setCell((el.clientWidth - 24) / 4);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  const gap = 8;
-  return (
-    <div
-      ref={ref}
-      class="ember-board"
-      role="application"
-      aria-label={`${AVENUE_NAME.ember} board`}
-      style={{ height: cell * 4 + gap * 3, touchAction: "none" }}
-      onPointerDown={(event) => {
-        start.current = { x: event.clientX, y: event.clientY };
-        (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-      }}
-      onPointerUp={(event) => {
-        if (!start.current) return;
-        const dx = event.clientX - start.current.x;
-        const dy = event.clientY - start.current.y;
-        start.current = null;
-        if (Math.hypot(dx, dy) < EMBER.swipeThreshold) return;
-        props.onDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : dy > 0 ? "down" : "up");
-      }}
-    >
-      {props.run.tiles.map((tile) => {
-        const tier = tierFor(props.skin, tile.value);
-        const digits = String(tile.value).length;
-        return (
-          <div
-            key={tile.id}
-            class="ember-tile"
-            data-value={tile.value}
-            style={{ width: cell, height: cell, transform: `translate(${tile.c * (cell + gap)}px, ${tile.r * (cell + gap)}px)` }}
-          >
-            <div class={`ember-face ${tile.merged ? "merge" : ""} ${tile.spawned ? "spawn" : ""}`} data-digits={digits} style={{ background: tier.bg, color: tier.text }}>
-              {tile.value}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function EmberResult(props: { run: EmberRun; best: number; skin: string; mode: "daily" | "endless"; onNew: () => void }): JSX.Element {
-  const text = shareText(props.run, props.best);
-  return (
-    <main class="screen ember-result" data-screen="ember-result" data-mode={props.mode} data-pure={props.run.pure ? "yes" : "no"} data-score={props.run.score}>
+    <main class="screen ember-play" data-screen="ember" data-mode={props.mode} data-date={run.date ?? ""} data-grid={grid} data-moves={run.moves} data-skin={skin}>
       <TopBar title={AVENUE_NAME.ember} onBack={() => go({ name: "home" })} />
-      <p class="kicker">{props.run.mode === "daily" ? "Daily" : "Endless"}</p>
-      <p class="ember-result-score">{props.run.score}</p>
-      <div class="stat-row">
-        <div>
-          <div class="stat-k">Best</div>
-          <div class="stat-v">{props.best}</div>
-        </div>
-        <div>
-          <div class="stat-k">Max tile</div>
-          <div class="stat-v">{props.run.maxTile}</div>
-        </div>
-        <div>
-          <div class="stat-k">Pure Run</div>
-          <div class="stat-v">{props.run.pure ? "Yes" : "No"}</div>
-        </div>
+      <div class="segmented" role="radiogroup" aria-label="Ember mode">
+        <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "ember", mode: "daily" })}>Daily</button>
+        <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "ember", mode: "endless" })}>Endless</button>
       </div>
-      {props.run.pure && <p class="pure-badge">Pure Run</p>}
-      <EmberShare run={props.run} best={props.best} />
-      <div class="pay-actions ember-actions">
-        <button class="play-btn wide" type="button" data-hit onClick={() => void share(text)}>
-          Share
-        </button>
-        <button class="play-btn wide ghost" type="button" data-hit onClick={props.onNew}>
-          New run
-        </button>
-        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>
-          Home
-        </button>
+      {props.mode === "daily" ? (
+        <div class="ember-stats">
+          <div><span>Target</span><strong>{run.target}</strong></div>
+          <div><span>Moves</span><strong>{run.moves}</strong></div>
+          <div><span>Par</span><strong>{run.par}</strong></div>
+        </div>
+      ) : (
+        <div class="ember-stats">
+          <div><span>Score</span><strong>{run.score}</strong></div>
+          <div><span>Best</span><strong>{Math.max(save.hub.ember.best, run.score)}</strong></div>
+          <div><span>Highest</span><strong>{maxTile(run.board)}</strong></div>
+        </div>
+      )}
+      <div
+        class="ember-board"
+        ref={boardRef}
+        onPointerDown={(event) => startSwipe(event, act)}
+      >
+        {Array.from({ length: 16 }, (_, index) => (
+          <span
+            key={`well-${index}`}
+            class="ember-well"
+            style={{ width: cell, height: cell, transform: `translate(${8 + (index % 4) * (cell + 8)}px, ${8 + Math.floor(index / 4) * (cell + 8)}px)` }}
+          />
+        ))}
+        {tiles.map((tile) => {
+          const tier = tierFor(skin, tile.value);
+          const digits = String(tile.value).length;
+          const font = Math.round(([36, 36, 32, 26, 21][Math.min(digits, 4)] ?? 21) * (cell / 76));
+          return (
+            <span key={tile.id} class="ember-tile" style={{ width: cell, height: cell, transform: `translate(${8 + tile.c * (cell + 8)}px, ${8 + tile.r * (cell + 8)}px)` }}>
+              <span
+                class={`ember-face${tile.merged ? " merge" : ""}${tile.spawned ? " spawn" : ""}`}
+                data-digits={digits}
+                style={{ background: tier.fill, color: tier.ink, fontSize: font, boxShadow: tier.rim ? `inset 0 0 0 2px ${tier.rim}` : undefined }}
+              >
+                {tile.value}
+              </span>
+            </span>
+          );
+        })}
+      </div>
+      <div class="ember-actions">
+        <button class="play-btn" type="button" data-hit disabled={!run.undo} onClick={undo}>{undoLabel}</button>
+      </div>
+      {run.won && !run.afterglow && !run.over && (
+        <div class="scrim" role="presentation">
+          <div class="sheet" role="dialog" aria-labelledby="ember-clear">
+            <h2 id="ember-clear">Target reached</h2>
+            <p class="help">{run.clearMoves} moves · par {run.par}. The daily result is locked.</p>
+            <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "ember-result", mode: props.mode })}>Finish</button>
+            <button class="play-btn wide ghost" type="button" data-hit onClick={() => updateSave((draft) => {
+              const next = keepGlowing({ account: draft.account, hub: draft.hub }, props.mode);
+              draft.account = next.account;
+              draft.hub = next.hub;
+            })}>Keep glowing</button>
+          </div>
+        </div>
+      )}
+      {run.over && !run.won && (
+        <div class="scrim" role="presentation">
+          <div class="sheet" role="dialog" aria-labelledby="ember-dim">
+            <h2 id="ember-dim">The lamps dim</h2>
+            <p class="help">No slide remains. The same board is here whenever you try again.</p>
+            {run.undo && <button class="play-btn wide" type="button" data-hit onClick={undo}>{undoLabel}</button>}
+            <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>Try again</button>
+            <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }): JSX.Element {
+  const daily = props.run.mode === "daily";
+  const moves = props.run.clearMoves ?? props.run.moves;
+  const share = shareText(props.run, moves);
+  return (
+    <main class="screen ember-result" data-screen="ember-result" data-mode={props.run.mode}>
+      <TopBar title={AVENUE_NAME.ember} onBack={() => go({ name: "home" })} />
+      {daily ? (
+        <>
+          <p class="ember-result-score">{moves}</p>
+          <p class="help">moves · par {props.run.par} · target {props.run.target}</p>
+        </>
+      ) : (
+        <>
+          <p class="ember-result-score">{props.run.score}</p>
+          <p class="help">best {Math.max(props.best, props.run.score)} · tile {maxTile(props.run.board)}</p>
+        </>
+      )}
+      {props.run.pure && props.run.won && <p class="pure-badge">✦ Pure</p>}
+      {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
+      {props.run.seals > 0 && <p class="help">{"🕯".repeat(props.run.seals)}</p>}
+      <pre class="share-card">{share}</pre>
+      <div class="ember-actions">
+        <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
+        <button class="play-btn wide ghost" type="button" data-hit onClick={props.onNew}>{daily ? "Try again" : "New run"}</button>
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Home</button>
       </div>
     </main>
   );
 }
 
-function shareText(run: EmberRun, best: number): string {
-  const lines = [`${PRODUCT} · ${AVENUE_NAME.ember}`, `${run.score} · best ${best} · ${run.maxTile}`];
-  if (run.pure) lines.push("Pure Run");
-  if (run.mode === "daily" && run.date) lines.push(run.date);
-  return lines.join("\n");
+function shareText(run: EmberRun, moves: number): string {
+  if (run.mode === "endless") {
+    return `Ember 2048 · Endless · ${run.score.toLocaleString("en-GB")} · best tile ${maxTile(run.board)} · ${run.pure ? "✦ Pure" : `↶ ${run.undosUsed} Undo`}`;
+  }
+  const number = run.date ? puzzleNumber(run.date) : 1;
+  const pure = run.pure ? "✦ Pure" : `↶ ${run.clearUndos || 1} Undo`;
+  const lines = [0, 1, 2, 3].map((row) => valuesOf(run.board).slice(row * 4, row * 4 + 4).map(glyph).join(""));
+  return [`Ember 2048 #${number} · 🔥${run.target}`, `${moves} moves (par ${run.par}) · ${pure}`, "🕯".repeat(run.seals), ...lines, "cinderlamp.app/e"].join("\n");
 }
 
-async function share(text: string): Promise<void> {
-  const canvas = document.querySelector(".ember-share");
-  try {
-    if (canvas instanceof HTMLCanvasElement && navigator.share) {
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (blob) {
-        const file = new File([blob], "ember.png", { type: "image/png" });
-        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], text });
-          return;
-        }
+function glyph(value: number): string {
+  if (!value) return "⬛";
+  if (value <= 8) return "🟨";
+  if (value <= 32) return "🟧";
+  if (value <= 128) return "🟥";
+  if (value <= 512) return "🟪";
+  return "⭐";
+}
+
+function placeTiles(board: readonly number[], ids: { current: number }): ViewTile[] {
+  const tiles: ViewTile[] = [];
+  board.forEach((exp, index) => {
+    if (!exp) return;
+    tiles.push({ id: ids.current++, value: 1 << exp, r: Math.floor(index / 4), c: index % 4, merged: false, spawned: false });
+  });
+  return tiles;
+}
+
+const LINE_INDEX: Record<Dir, number[][]> = {
+  left: [0, 1, 2, 3].map((row) => [0, 1, 2, 3].map((col) => row * 4 + col)),
+  right: [0, 1, 2, 3].map((row) => [3, 2, 1, 0].map((col) => row * 4 + col)),
+  up: [0, 1, 2, 3].map((col) => [0, 1, 2, 3].map((row) => row * 4 + col)),
+  down: [0, 1, 2, 3].map((col) => [3, 2, 1, 0].map((row) => row * 4 + col)),
+};
+
+function projectTiles(previous: ViewTile[], dir: Dir, board: readonly number[], ids: { current: number }): ViewTile[] {
+  const byCell = new Map(previous.map((tile) => [tile.r * 4 + tile.c, tile]));
+  const slid: ViewTile[] = [];
+  for (const line of LINE_INDEX[dir]) {
+    const row = line.map((index) => byCell.get(index)).filter((tile): tile is ViewTile => Boolean(tile));
+    const out: ViewTile[] = [];
+    for (let i = 0; i < row.length; i++) {
+      const tile = row[i]!;
+      const next = row[i + 1];
+      if (next && next.value === tile.value) {
+        out.push({ ...tile, value: tile.value * 2, merged: true, spawned: false });
+        i += 1;
+      } else {
+        out.push({ ...tile, merged: false, spawned: false });
       }
     }
-  } catch {
-    /* Fall through to the clipboard. */
+    out.forEach((tile, place) => {
+      const index = line[place]!;
+      slid.push({ ...tile, r: Math.floor(index / 4), c: index % 4 });
+    });
   }
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast("Copied the result.");
-  } catch {
-    showToast("The result is on the card.");
-  }
+  const occupied = new Set(slid.map((tile) => tile.r * 4 + tile.c));
+  board.forEach((exp, index) => {
+    if (!exp || occupied.has(index)) return;
+    slid.push({
+      id: ids.current++,
+      value: 1 << exp,
+      r: Math.floor(index / 4),
+      c: index % 4,
+      merged: false,
+      spawned: true,
+    });
+  });
+  return slid;
 }
 
-function EmberShare(props: { run: EmberRun; best: number }): JSX.Element {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const text = shareText(props.run, props.best);
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let cancel = false;
-    const image = new Image();
-    image.onload = () => {
-      void document.fonts.ready.then(() => {
-        if (cancel) return;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        paint(ctx, image, props.run, props.best);
-        canvas.dataset.ready = "yes";
-      });
-    };
-    image.src = "/brand/share-card-header-1080x1350.png";
-    return () => {
-      cancel = true;
-    };
-  }, [text, props.run, props.best]);
-  return <canvas ref={ref} class="ember-share share-card" width={1080} height={1350} role="img" aria-label={text} data-ready="no" />;
-}
-
-function paint(ctx: CanvasRenderingContext2D, image: CanvasImageSource, run: EmberRun, best: number): void {
-  ctx.clearRect(0, 0, 1080, 1350);
-  ctx.drawImage(image, 0, 0, 1080, 1350);
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#AFC4C4";
-  ctx.font = "500 36px Figtree, sans-serif";
-  ctx.fillText(run.mode === "daily" && run.date ? run.date : "Endless", 128, 420);
-  ctx.fillStyle = "#EEF4EF";
-  ctx.font = "560 64px Fraunces, Georgia, serif";
-  ctx.fillText(AVENUE_NAME.ember, 128, 510);
-  ctx.font = "650 120px Fraunces, Georgia, serif";
-  ctx.fillText(String(run.score), 128, 680);
-  ctx.fillStyle = "#AFC4C4";
-  ctx.font = "500 40px Figtree, sans-serif";
-  ctx.fillText(`Best ${best}`, 128, 780);
-  ctx.fillText(`Max ${run.maxTile}`, 128, 840);
-  if (run.pure) {
-    ctx.fillStyle = "#F3A97A";
-    ctx.font = "650 44px Figtree, sans-serif";
-    ctx.fillText("Pure Run", 128, 940);
-  }
+function startSwipe(event: PointerEvent, act: (dir: Dir) => void): void {
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const start = performance.now();
+  const move = (next: PointerEvent) => {
+    const dx = next.clientX - startX;
+    const dy = next.clientY - startY;
+    const adx = Math.abs(dx);
+    const ady = Math.abs(dy);
+    const elapsed = Math.max(1, performance.now() - start);
+    const dominant = Math.max(adx, ady);
+    const minor = Math.min(adx, ady);
+    const flick = dominant >= 12 && dominant / elapsed >= 0.5;
+    const committed = dominant >= EMBER.swipePx && dominant >= minor * EMBER.axisRatio;
+    if (!committed && !flick) return;
+    if (!committed && minor > 0 && dominant < minor * EMBER.axisRatio) return;
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    act(adx > ady ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down");
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
 }
 
 function cover(save: SaveV2, today: string): Set<string> {

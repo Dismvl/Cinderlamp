@@ -1,0 +1,327 @@
+import type { JSX } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import type { SaveV2 } from "../core/persist";
+import { puzzleNumber } from "../core/time";
+import { layoutByKey, type LayoutCard } from "../games/starpeaks/generate";
+import {
+  armStarpeaks,
+  beginStarpeaks,
+  currentRun,
+  hintStarpeaks,
+  legalPlays,
+  playStarpeaks,
+  resumeOrBegin,
+  retryStarpeaks,
+  uncovered,
+  undoStarpeaks,
+  type SpRun,
+} from "../games/starpeaks/session";
+import { go, showToast, updateSave, useSnap } from "../game/store";
+import { activeEntry } from "../hub/account";
+import { coverageDates, earliestCleared } from "../hub/light";
+import { AVENUE_NAME } from "./names";
+import { TopBar } from "./shell";
+
+const RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+const SUIT = ["★", "☀", "☾", "☄"];
+const CLASSIC = ["♠", "♥", "♦", "♣"];
+const INK = ["#1F2A44", "#B3361E", "#B3361E", "#1F2A44"];
+const BACK: Record<string, string> = {
+  "starpeaks_card_back.starlit_default": "back-starlit",
+  "starpeaks_card_back.astral_brass": "back-brass",
+  "starpeaks_card_back.pressed_fern": "back-fern",
+  "starpeaks_card_back.silver_crescent": "back-crescent",
+};
+
+export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }): JSX.Element {
+  const { save, view } = useSnap();
+  const today = view.today;
+  const run = currentRun(save.hub, props.mode);
+  const [classic, setClassic] = useState(false);
+  const [shake, setShake] = useState<number | null>(null);
+  const back = BACK[activeEntry(save.account, "starpeaks", "card-back")?.id ?? ""] ?? "back-starlit";
+
+  useEffect(() => {
+    updateSave((draft) => {
+      const next = resumeOrBegin({ account: draft.account, hub: draft.hub }, props.mode, today);
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  }, [props.mode, today]);
+
+  useEffect(() => {
+    if (!run || run.won || run.over) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "z" || event.key === "Z") {
+        event.preventDefault();
+        undo();
+        return;
+      }
+      if (event.key === "h" || event.key === "H") {
+        event.preventDefault();
+        hint();
+        return;
+      }
+      if (event.key === "m" || event.key === "M") {
+        event.preventDefault();
+        moon();
+        return;
+      }
+      if (event.key === " " || event.key === "Enter" && event.target === document.body) {
+        event.preventDefault();
+        act({ kind: "draw" });
+        return;
+      }
+      const digit = Number(event.key);
+      if (digit >= 1 && digit <= 9 && run) {
+        const id = legalPlays(run)[digit - 1];
+        if (id != null) act(run.armed ? { kind: "wild", id } : { kind: "play", id });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const act = (action: { kind: "play" | "wild" | "draw"; id?: number }) => {
+    const outcome = { status: "ok" as "ok" | "illegal" };
+    updateSave((draft) => {
+      const next = playStarpeaks(
+        { account: draft.account, hub: draft.hub },
+        props.mode,
+        action.kind === "draw" ? { kind: "draw" } : { kind: action.kind, id: action.id ?? -1 },
+        new Date().toISOString(),
+        cover(save, today),
+      );
+      outcome.status = next.status;
+      draft.account = next.books.account;
+      draft.hub = next.books.hub;
+    });
+    if (outcome.status === "illegal" && action.kind !== "draw" && action.id != null) {
+      setShake(action.id);
+      window.setTimeout(() => setShake(null), 140);
+    }
+  };
+
+  const undo = () => {
+    const outcome = { status: "none" as "free" | "paid" | "broke" | "none" };
+    updateSave((draft) => {
+      const next = undoStarpeaks({ account: draft.account, hub: draft.hub }, props.mode, new Date().toISOString());
+      outcome.status = next.status;
+      draft.account = next.books.account;
+      draft.hub = next.books.hub;
+    });
+    if (outcome.status === "broke") showToast("Not enough Coins for another undo.");
+  };
+
+  const hint = () => {
+    const outcome = { status: "none" as "free" | "paid" | "broke" | "none" };
+    updateSave((draft) => {
+      const next = hintStarpeaks({ account: draft.account, hub: draft.hub }, props.mode, new Date().toISOString());
+      outcome.status = next.status;
+      draft.account = next.books.account;
+      draft.hub = next.books.hub;
+    });
+    if (outcome.status === "broke") showToast("Not enough Coins for a hint.");
+  };
+
+  const moon = () => {
+    updateSave((draft) => {
+      const next = armStarpeaks({ account: draft.account, hub: draft.hub }, props.mode);
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  };
+
+  const restart = () => {
+    updateSave((draft) => {
+      const next = props.mode === "endless"
+        ? beginStarpeaks({ account: draft.account, hub: draft.hub }, "endless", today)
+        : retryStarpeaks({ account: draft.account, hub: draft.hub }, props.mode, today);
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  };
+
+  if (!run) {
+    return (
+      <main class="screen" data-screen="starpeaks">
+        <TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />
+        <p class="help">This date is outside the shipped year of constellations.</p>
+      </main>
+    );
+  }
+
+  const layout = layoutByKey(run.layout);
+  const open = new Set(uncovered(run, layout));
+  const legal = new Set(legalPlays(run, layout));
+  const gone = new Set(run.removed);
+  const stars = run.stock.length - run.drawn;
+  const share = shareText(run, layout.name);
+  const perk = save.account.isAllAccessMember || save.account.perks.includes("no-ads:starpeaks");
+  const freeUndo = props.mode === "daily" ? 1 : perk ? 3 : 1;
+  return (
+    <main class="screen sp-play" data-screen="starpeaks" data-mode={props.mode} data-layout={run.layout} data-top={run.topRank} data-stars={stars} data-removed={run.removed.join(",")} data-won={run.won ? "yes" : "no"}>
+      <TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />
+      <div class="segmented" role="radiogroup" aria-label="Starpeaks mode">
+        <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "daily" })}>Daily</button>
+        <button type="button" role="radio" data-hit aria-checked={props.mode === "journey"} class={props.mode === "journey" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "journey" })}>Journey</button>
+        <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "endless" })}>Endless</button>
+      </div>
+      <p class="sp-name">Tonight: {layout.name}{props.mode === "journey" && run.level ? ` · Level ${run.level}` : ""}</p>
+      <div class="ember-stats">
+        <div><span>Stars left</span><strong>{stars}</strong></div>
+        <div><span>Par</span><strong>✦{run.par}</strong></div>
+        <div><span>Streak</span><strong>{run.streak >= 2 || run.wild ? run.streak : "–"}</strong></div>
+      </div>
+      <div class="sp-board-wrap">
+        <div class="sp-board" style={{ width: layout.board_w_px, height: layout.board_h_px }}>
+          <svg class="sp-lines" width={layout.board_w_px} height={layout.board_h_px} aria-hidden="true">
+            {layout.starlight_lines.map(([parent, child]) => {
+              const a = layout.cards[parent]!;
+              const b = layout.cards[child]!;
+              const lit = gone.has(parent) && gone.has(child);
+              return (
+                <line
+                  key={`${parent}-${child}`}
+                  x1={a.x * layout.pitch_px + layout.card_w_px / 2}
+                  y1={a.y * layout.pitch_px + layout.card_h_px / 2}
+                  x2={b.x * layout.pitch_px + layout.card_w_px / 2}
+                  y2={b.y * layout.pitch_px + layout.card_h_px / 2}
+                  class={lit ? "lit" : ""}
+                />
+              );
+            })}
+          </svg>
+          {layout.cards.map((card) => (
+            <CardFace
+              key={card.id}
+              card={card}
+              run={run}
+              layoutPitch={layout.pitch_px}
+              width={layout.card_w_px}
+              height={layout.card_h_px}
+              open={open.has(card.id)}
+              playable={legal.has(card.id) || (run.armed && open.has(card.id))}
+              gone={gone.has(card.id)}
+              classic={classic}
+              back={back}
+              shake={shake === card.id}
+              pulse={run.pulse === card.id}
+              onPlay={() => act(run.armed ? { kind: "wild", id: card.id } : { kind: "play", id: card.id })}
+            />
+          ))}
+        </div>
+      </div>
+      <div class="sp-tray">
+        <button class="sp-pile" type="button" data-hit aria-label="Draw" disabled={run.drawn >= run.stock.length || run.won} onClick={() => act({ kind: "draw" })}>
+          <span class={`sp-mini ${back}`} />
+          <span class="sp-count">{stars}</span>
+        </button>
+        <div class="sp-discard" aria-label={`Discard ${RANKS[run.topRank]}`}>
+          <MiniCard rank={run.topRank} suit={run.topSuit} classic={classic} />
+        </div>
+        <button class={`sp-moon ${run.wild ? "ready" : ""} ${run.armed ? "armed" : ""}`} type="button" data-hit aria-label={run.wild ? "Moon Wild" : `Moon gauge ${run.gauge}`} disabled={!run.wild} onClick={moon}>
+          <span style={{ ["--phase" as string]: run.wild ? 5 : run.gauge }} />
+        </button>
+        <button class="play-btn" type="button" data-hit disabled={!run.undo || run.over} onClick={undo}>{run.undosUsed < freeUndo ? "Undo" : "Undo · 50"}</button>
+        <button class="play-btn ghost" type="button" data-hit onClick={hint}>Hint</button>
+      </div>
+      <button class="quiet" type="button" onClick={() => setClassic((value) => !value)}>{classic ? "Celestial suits" : "Classic pips"}</button>
+      {(run.won || run.over) && (
+        <div class="scrim" role="presentation">
+          <div class="sheet" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
+            <h2 id="sp-end">{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
+            {run.won ? (
+              <>
+                <p class="help">Par ✦{run.par} · streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
+                {run.seals > 0 && <p class="help">{"🌕".repeat(run.seals)}</p>}
+                <pre class="share-card">{share}</pre>
+                <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
+              </>
+            ) : (
+              <p class="help">{layout.n - run.removed.length} cards to go.</p>
+            )}
+            {run.undo && !run.won && <button class="play-btn wide" type="button" data-hit onClick={undo}>Undo</button>}
+            <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>{props.mode === "endless" ? "New run" : "Try again"}</button>
+            <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function CardFace(props: {
+  card: LayoutCard;
+  run: SpRun;
+  layoutPitch: number;
+  width: number;
+  height: number;
+  open: boolean;
+  playable: boolean;
+  gone: boolean;
+  classic: boolean;
+  back: string;
+  shake: boolean;
+  pulse: boolean;
+  onPlay: () => void;
+}): JSX.Element | null {
+  if (props.gone) return null;
+  const face = props.run.tableau[props.card.id]!;
+  const label = `${RANKS[face[0]]} of ${["Stars", "Suns", "Crescents", "Comets"][face[1]]}`;
+  return (
+    <button
+      type="button"
+      class={`sp-card ${props.open ? "" : props.back} ${props.shake ? "shake" : ""} ${props.pulse ? "pulse" : ""}`}
+      data-card={props.card.id}
+      data-open={props.open ? "yes" : "no"}
+      data-playable={props.playable ? "yes" : "no"}
+      aria-label={props.open ? `${label}, ${props.playable ? "playable" : "not playable"}` : "Covered card"}
+      style={{
+        left: props.card.x * props.layoutPitch,
+        top: props.card.y * props.layoutPitch,
+        width: props.width,
+        height: props.height,
+        zIndex: props.card.layer + 1,
+      }}
+      onClick={() => {
+        if (props.open) props.onPlay();
+      }}
+    >
+      {props.open && <MiniCard rank={face[0]} suit={face[1]} classic={props.classic} />}
+    </button>
+  );
+}
+
+function MiniCard(props: { rank: number; suit: number; classic: boolean }): JSX.Element {
+  const ink = INK[props.suit] ?? INK[0];
+  const pip = props.classic ? CLASSIC[props.suit] : SUIT[props.suit];
+  return (
+    <span class="sp-face" style={{ color: ink }}>
+      <span class="sp-rank">{RANKS[props.rank]}<small>{pip}</small></span>
+      <span class="sp-pip" aria-hidden="true">{pip}</span>
+    </span>
+  );
+}
+
+function shareText(run: SpRun, name: string): string {
+  const number = run.date ? puzzleNumber(run.date, "2026-12-17") : run.level ?? 1;
+  if (!run.won) return `Starpeaks #${number} · the sky went quiet · ${layoutByKey(run.layout).n - run.removed.length} cards to go`;
+  const left = run.starsLeft ?? 0;
+  const cells = Math.round((10 * left) / Math.max(1, run.stock.length));
+  const bar = `${"✨".repeat(cells)}${"⬛".repeat(Math.max(0, 10 - cells))}`;
+  const clean = run.seals === 3 ? " · Clean" : "";
+  const retry = run.attempt > 1 ? ` · try ${run.attempt}` : "";
+  return [`Starpeaks #${number} · Tonight: ${name}`, `✦${left} stars left (par ${run.par}) · streak ${run.maxStreak}${retry}${clean}`, "🌕".repeat(run.seals), bar, "cinderlamp.app/s"].join("\n");
+}
+
+function cover(save: SaveV2, today: string): Set<string> {
+  const from = earliestCleared(save.hub.cleared) ?? today;
+  const trioResults = Object.entries(save.results).map(([date, day]) => ({
+    date,
+    panes: day.panes?.status === "solved" ? "solved" : "miss",
+    lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
+    candles: day.candles?.status === "solved" ? "solved" : "miss",
+  }));
+  return coverageDates({ today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
+}

@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { puzzleDateFrom } from "../src/core/time";
-import { gridOf, moveEmber, runFromGrid, startEmber, type Dir } from "../src/games/ember/engine";
+import { moveGame, newDaily, parMoves, targetValue, valuesOf, type Dir } from "../src/games/ember/engine";
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
 const KEY: Record<Dir, string> = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown" };
@@ -41,73 +41,75 @@ test("daily ember responds to keys and swipes", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Ember 2048/ }).click();
   await expect(page.locator("[data-screen='ember']")).toBeVisible();
-  const seed = Number(await page.locator("[data-seed]").getAttribute("data-seed"));
-  let run = startEmber({ mode: "daily", seed, target: 128 });
-  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", gridOf(run).flat().join(","));
+  const date = puzzleDateFrom(new Date());
+  let game = newDaily(date);
+  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", valuesOf(game.board).join(","));
+  await expect(page.locator("[data-date]")).toHaveAttribute("data-date", date);
   const touch = await page.locator(".ember-board").evaluate((el) => getComputedStyle(el).touchAction);
   expect(touch).toBe("none");
   await shot(page, "ember-daily-390");
 
   const dirs: Dir[] = ["left", "right", "up", "down"];
-  const first = dirs.find((dir) => moveEmber(run, dir) !== run);
+  const first = dirs.find((dir) => moveGame(game, dir).moved);
   if (!first) throw new Error("opening board has no move");
-  run = moveEmber(run, first);
+  game = moveGame(game, first).game;
   await page.keyboard.press(KEY[first]);
-  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", gridOf(run).flat().join(","));
+  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", valuesOf(game.board).join(","));
 
-  const second = dirs.find((dir) => moveEmber(run, dir) !== run);
+  const second = dirs.find((dir) => moveGame(game, dir).moved);
   if (!second) throw new Error("no second move");
-  run = moveEmber(run, second);
+  game = moveGame(game, second).game;
   await swipe(page, second);
-  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", gridOf(run).flat().join(","));
+  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", valuesOf(game.board).join(","));
 
   for (let i = 0; i < 6; i++) {
-    const dir = dirs.find((item) => moveEmber(run, item) !== run);
+    const dir = dirs.find((item) => moveGame(game, item).moved);
     if (!dir) break;
-    run = moveEmber(run, dir);
+    game = moveGame(game, dir).game;
     await page.keyboard.press(KEY[dir]);
   }
-  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", gridOf(run).flat().join(","));
+  await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", valuesOf(game.board).join(","));
   await shot(page, "ember-mid-390");
   await page.setViewportSize({ width: 1440, height: 900 });
   await shot(page, "ember-mid-1440");
 });
 
-test("ember results show the score, the best, and a pure run", async ({ page }) => {
+test("ember results show the moves, the par, and a pure clear", async ({ page }) => {
   const date = puzzleDateFrom(new Date());
-  const stuck = [
-    [2, 4, 2, 4],
-    [4, 2, 4, 2],
-    [2, 4, 2, 4],
-    [4, 2, 4, 128],
-  ];
-  const run = runFromGrid(stuck, {
+  const game = newDaily(date);
+  const run = {
+    ...game,
     mode: "daily",
     date,
-    seed: 1,
-    target: 128,
-    score: 860,
-    maxTile: 128,
-    pure: true,
+    runSeed: null,
+    target: targetValue(date),
+    par: parMoves(date),
+    attempt: 1,
     won: true,
-    credited: true,
     over: true,
-  });
+    pure: true,
+    credited: true,
+    clearMoves: 40,
+    clearUndos: 0,
+    seals: 2,
+    afterglow: false,
+    afterglowMax: targetValue(date),
+  };
   await page.addInitScript((saved) => {
     localStorage.setItem("cinderlamp.v1", saved);
   }, JSON.stringify({
-    version: 2,
+    version: 3,
     howToSeen: true,
     settings: { theme: "mistlit-garden" },
-    hub: { cleared: { [date]: ["ember"] }, ember: { best: 860, pureClears: 1, daily: run, endless: null } },
+    hub: { cleared: { [date]: ["ember"] }, ember: { best: 0, pureClears: 1, daily: run, endless: null } },
   }));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByRole("button", { name: /Ember 2048/ }).click();
   await expect(page.locator("[data-screen='ember-result']")).toBeVisible();
-  await expect(page.locator(".ember-result-score")).toHaveText("860");
-  await expect(page.locator(".pure-badge")).toHaveText("Pure Run");
-  await expect(page.locator(".share-card")).toBeVisible();
+  await expect(page.locator(".ember-result-score")).toHaveText("40");
+  await expect(page.locator(".pure-badge")).toHaveText("✦ Pure");
+  await expect(page.locator(".share-card")).toContainText("moves");
   await shot(page, "ember-results-390");
   await page.setViewportSize({ width: 1440, height: 900 });
   await shot(page, "ember-results-1440");

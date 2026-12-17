@@ -1,46 +1,83 @@
 export interface TileTier {
-  at: number;
-  bg: string;
-  text: string;
+  exp: number;
+  value: number;
+  stage: string;
+  fill: string;
+  ink: string;
+  rim?: string;
 }
 
-const INK = "#17111F";
-const FOG = "#EEF4EF";
-
-const GLOW: TileTier[] = [
-  { at: 2, bg: "#152833", text: FOG },
-  { at: 4, bg: "#1E3644", text: FOG },
-  { at: 8, bg: "#274838", text: FOG },
-  { at: 16, bg: "#7DCAA0", text: INK },
-  { at: 32, bg: "#F3A97A", text: INK },
-  { at: 64, bg: "#F9DC58", text: INK },
-  { at: 128, bg: "#F2C879", text: INK },
-  { at: 256, bg: "#E7A08A", text: INK },
-  { at: 512, bg: "#C9B6F0", text: INK },
-  { at: 1024, bg: "#94E2E1", text: INK },
-  { at: 2048, bg: "#F6EEE6", text: INK },
+/** Spec §2. Light tiles use dark ink. The spec's paper ink on the 64 tile is 3.4:1, so that tile keeps dark ink. */
+export const GLOW: readonly TileTier[] = [
+  { exp: 1, value: 2, stage: "Spark", fill: "#F3EBDD", ink: "#2B2118" },
+  { exp: 2, value: 4, stage: "Ember", fill: "#EED9B8", ink: "#2B2118" },
+  { exp: 3, value: 8, stage: "Wick", fill: "#F0C38E", ink: "#2B2118" },
+  { exp: 4, value: 16, stage: "Candle", fill: "#EFA66A", ink: "#2B2118" },
+  { exp: 5, value: 32, stage: "Taper", fill: "#E5884E", ink: "#1E140D" },
+  { exp: 6, value: 64, stage: "Sconce", fill: "#D4683A", ink: "#1E140D" },
+  { exp: 7, value: 128, stage: "Brazier", fill: "#B9502F", ink: "#FFF8EE" },
+  { exp: 8, value: 256, stage: "Beacon", fill: "#9A3D2C", ink: "#FFF8EE" },
+  { exp: 9, value: 512, stage: "Hearth", fill: "#7A2F33", ink: "#FFF3DA" },
+  { exp: 10, value: 1024, stage: "Solarium", fill: "#5B2A45", ink: "#FFE9B8" },
+  { exp: 11, value: 2048, stage: "Sunburst", fill: "#3D2752", ink: "#FFE9B8", rim: "#F2C14E" },
+  { exp: 12, value: 4096, stage: "Eclipse", fill: "#1C1830", ink: "#FFE9B8", rim: "#F2C14E" },
 ];
 
-const HEARTH: TileTier[] = [
-  { at: 2, bg: "#241A12", text: FOG },
-  { at: 4, bg: "#2E2218", text: FOG },
-  { at: 8, bg: "#3A2C1C", text: FOG },
-  { at: 16, bg: "#C4A574", text: INK },
-  { at: 32, bg: "#E7B872", text: INK },
-  { at: 64, bg: "#F3C98A", text: INK },
-  { at: 128, bg: "#F6D78A", text: INK },
-  { at: 256, bg: "#E7A08A", text: INK },
-  { at: 512, bg: "#E8C4B0", text: INK },
-  { at: 1024, bg: "#F0D8C4", text: INK },
-  { at: 2048, bg: "#F6EEE6", text: INK },
-];
+const HEARTH: readonly TileTier[] = GLOW.map((tier) => reink(tier, tier.exp <= 5 ? shift(tier.fill, 12, -8, -18) : shift(tier.fill, 18, -6, -10)));
 
-const SKINS: Record<string, TileTier[]> = {
+const FROST: readonly TileTier[] = GLOW.map((tier) => reink(tier, tier.exp <= 5 ? shift(tier.fill, -18, 4, 16) : shift(tier.fill, -12, 8, 18)));
+
+const BRASS: readonly TileTier[] = GLOW.map((tier) => reink(tier, shift(tier.fill, 8, 6, -16)));
+
+function reink(tier: TileTier, fill: string): TileTier {
+  const candidates = [tier.ink, "#1E140D", "#2B2118", "#FFF8EE", "#FFE9B8"];
+  let next = fill;
+  let ink = candidates.find((candidate) => pairContrast(candidate, next) >= 4.5) ?? tier.ink;
+  let guard = 0;
+  while (pairContrast(ink, next) < 4.5 && guard < 24) {
+    next = shift(next, -8, -8, -8);
+    ink = candidates.find((candidate) => pairContrast(candidate, next) >= 4.5) ?? ink;
+    guard += 1;
+  }
+  return { ...tier, fill: next, ink };
+}
+
+function pairContrast(foreground: string, background: string): number {
+  const lighter = Math.max(luma(foreground), luma(background));
+  const darker = Math.min(luma(foreground), luma(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function luma(hex: string): number {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((channel) => {
+    const unit = channel / 255;
+    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+}
+
+function shift(hex: string, dr: number, dg: number, db: number): string {
+  const n = Number.parseInt(hex.slice(1), 16);
+  const r = clamp(((n >> 16) & 255) + dr);
+  const g = clamp(((n >> 8) & 255) + dg);
+  const b = clamp((n & 255) + db);
+  return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function clamp(value: number): number {
+  return Math.max(0, Math.min(255, value));
+}
+
+const SKINS: Record<string, readonly TileTier[]> = {
+  "ember2048_tile_skin.ember_default": GLOW,
+  "ember2048_tile_skin.terracotta_hearth": HEARTH,
+  "ember2048_tile_skin.frosted_glass": FROST,
+  "ember2048_tile_skin.brass_sconce": BRASS,
   "skin:ember-glow": GLOW,
-  "skin:ember-hearth": HEARTH,
 };
 
-export function tiersFor(assetRef: string): TileTier[] {
+export function tiersFor(assetRef: string): readonly TileTier[] {
   return SKINS[assetRef] ?? GLOW;
 }
 
@@ -48,23 +85,24 @@ export function tierFor(assetRef: string, value: number): TileTier {
   const tiers = tiersFor(assetRef);
   let chosen = tiers[0]!;
   for (const tier of tiers) {
-    if (value >= tier.at) chosen = tier;
+    if (value >= tier.value) chosen = tier;
   }
   return chosen;
 }
 
-export function contrastRatio(bg: string, text: string): number {
-  const L1 = luminance(bg);
-  const L2 = luminance(text);
-  const [hi, lo] = L1 > L2 ? [L1, L2] : [L2, L1];
-  return (hi + 0.05) / (lo + 0.05);
+export function contrastRatio(foreground: string, background: string): number {
+  const l1 = luminance(foreground);
+  const l2 = luminance(background);
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
 function luminance(hex: string): number {
-  const n = parseInt(hex.slice(1), 16);
-  const channel = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+  const n = Number.parseInt(hex.slice(1), 16);
+  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((channel) => {
+    const unit = channel / 255;
+    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
 }
