@@ -47,7 +47,7 @@
             1200,
             450
           ],
-          "bytes": 21529
+          "bytes": 25230
         },
         {
           "file": "hero/hero-desktop-2400x900@1x.jpg",
@@ -55,7 +55,7 @@
             1200,
             450
           ],
-          "bytes": 57437
+          "bytes": 55642
         },
         {
           "file": "hero/hero-desktop-2400x900@1x.webp",
@@ -63,7 +63,7 @@
             1200,
             450
           ],
-          "bytes": 27774
+          "bytes": 26586
         },
         {
           "file": "hero/hero-desktop-2400x900@2x.avif",
@@ -71,7 +71,7 @@
             2400,
             900
           ],
-          "bytes": 54388
+          "bytes": 53624
         },
         {
           "file": "hero/hero-desktop-2400x900@2x.jpg",
@@ -79,7 +79,7 @@
             2400,
             900
           ],
-          "bytes": 182783
+          "bytes": 178537
         },
         {
           "file": "hero/hero-desktop-2400x900@2x.webp",
@@ -87,7 +87,7 @@
             2400,
             900
           ],
-          "bytes": 70612
+          "bytes": 66742
         },
         {
           "file": "hero/hero-desktop-master-2400x900.png",
@@ -114,7 +114,7 @@
             390,
             367
           ],
-          "bytes": 6321
+          "bytes": 7832
         },
         {
           "file": "hero/hero-mobile-1170x1100@1x.jpg",
@@ -122,7 +122,7 @@
             390,
             367
           ],
-          "bytes": 15726
+          "bytes": 14948
         },
         {
           "file": "hero/hero-mobile-1170x1100@1x.webp",
@@ -130,7 +130,7 @@
             390,
             367
           ],
-          "bytes": 7978
+          "bytes": 7536
         },
         {
           "file": "hero/hero-mobile-1170x1100@2x.avif",
@@ -138,7 +138,7 @@
             780,
             733
           ],
-          "bytes": 19546
+          "bytes": 23165
         },
         {
           "file": "hero/hero-mobile-1170x1100@2x.jpg",
@@ -146,7 +146,7 @@
             780,
             733
           ],
-          "bytes": 53611
+          "bytes": 51618
         },
         {
           "file": "hero/hero-mobile-1170x1100@2x.webp",
@@ -154,7 +154,7 @@
             780,
             733
           ],
-          "bytes": 24576
+          "bytes": 23520
         },
         {
           "file": "hero/hero-mobile-1170x1100@3x.avif",
@@ -162,7 +162,7 @@
             1170,
             1100
           ],
-          "bytes": 35738
+          "bytes": 37840
         },
         {
           "file": "hero/hero-mobile-1170x1100@3x.jpg",
@@ -170,7 +170,7 @@
             1170,
             1100
           ],
-          "bytes": 112479
+          "bytes": 109413
         },
         {
           "file": "hero/hero-mobile-1170x1100@3x.webp",
@@ -178,7 +178,7 @@
             1170,
             1100
           ],
-          "bytes": 43738
+          "bytes": 41438
         },
         {
           "file": "hero/hero-mobile-master-1170x1100.png",
@@ -1576,7 +1576,7 @@
     "earning": {
       "per_daily_clear": 10,
       "daily_cap": 30,
-      "note": "Cipher proposal in hub-progression.md §9.3; Mirrorwick keeps its own earn loop"
+      "note": "Cipher proposal in hub-progression.md \u00a79.3; Mirrorwick keeps its own earn loop"
     },
     "spends": [
       {
@@ -1761,7 +1761,7 @@
         "name": "Dusk Almanac",
         "unlock": "all_access_or_purchase",
         "price_usd": 1.99,
-        "cvd_safe_verified": true
+        "cvd_safe_verified": false
       },
       {
         "id": "hub_theme.cathedral_glass",
@@ -1913,7 +1913,7 @@
     "source_files": [
       "/workspace/hub-v1-specs/achievements-v1.json",
       "/workspace/hub-v1-specs/customization-catalog.json",
-      "/workspace/puzzle-design-docs/hub-progression.md §9"
+      "/workspace/puzzle-design-docs/hub-progression.md \u00a79"
     ]
   },
   "ui_components": {
@@ -1935,7 +1935,7 @@
     "status_note": "Priced items also carry a small lantern line \"Included with All-Access\" under the card.",
     "unlock_animation": {
       "trigger": "achievement unlocks; reward granted automatically (no Claim button)",
-      "toast": "Achievement: {title} · +{reward} Coins",
+      "toast": "Achievement: {title} \u00b7 +{reward} Coins",
       "particles_max": 12,
       "duration_ms": 420,
       "reduced_motion": "toast crossfades in, balance counts up, no particles"

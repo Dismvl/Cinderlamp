@@ -26,16 +26,41 @@ export function Paywall(props: { reason: PaywallReason }): JSX.Element {
   return (
     <main class="screen paywall" data-screen="paywall" data-reason={props.reason}>
       <TopBar title={TITLES[props.reason]} onBack={closePaywall} />
+      <ul class="pay-benefits">
+        <li>
+          <img src="/art/v1/glyphs/glyph-all.svg" alt="" width="20" height="20" />
+          Ad-free play across every game
+        </li>
+        <li>
+          <img src="/art/v1/glyphs/glyph-wardrobe.svg" alt="" width="20" height="20" />
+          Every Wardrobe theme, including Cathedral Glass
+        </li>
+      </ul>
       <section class="plan-cards" aria-label="All-Access plan">
         <button type="button" class={`plan-card ${plan === "year" ? "on" : ""}`} aria-pressed={plan === "year"} onClick={() => setPlan("year")}>
-          <strong>{usd(PRICING.allAccessYearly)}/year · about ${month}/month</strong>
-          <span>7-day free trial, then {usd(PRICING.allAccessYearly)} a year. First charge {firstCharge}. Cancel anytime in Settings.</span>
+          <span class={`plan-radio ${plan === "year" ? "on" : ""}`} aria-hidden="true" />
+          {plan === "year" && <span class="sr">Selected</span>}
+          <span class="plan-copy">
+            <strong>{usd(PRICING.allAccessYearly)}/year</strong>
+            <span class="plan-price">about ${month}/month</span>
+            <span class="plan-trial">7-day free trial, then {usd(PRICING.allAccessYearly)} a year. First charge {firstCharge}. Cancel anytime in Settings.</span>
+          </span>
         </button>
         <button type="button" class={`plan-card ${plan === "founding" ? "on" : ""}`} aria-pressed={plan === "founding"} onClick={() => setPlan("founding")}>
-          <strong>{usd(PRICING.foundingYear)} for your first year, then {usd(PRICING.allAccessYearly)} a year.</strong>
+          <span class={`plan-radio ${plan === "founding" ? "on" : ""}`} aria-hidden="true" />
+          {plan === "founding" && <span class="sr">Selected</span>}
+          <span class="plan-copy">
+            <strong>{usd(PRICING.foundingYear)} for your first year</strong>
+            <span class="plan-trial">then {usd(PRICING.allAccessYearly)} a year.</span>
+          </span>
         </button>
         <button type="button" class={`plan-card ${plan === "month" ? "on" : ""}`} aria-pressed={plan === "month"} onClick={() => setPlan("month")}>
-          <strong>{usd(PRICING.allAccessMonthly)}/month · no trial.</strong>
+          <span class={`plan-radio ${plan === "month" ? "on" : ""}`} aria-hidden="true" />
+          {plan === "month" && <span class="sr">Selected</span>}
+          <span class="plan-copy">
+            <strong>{usd(PRICING.allAccessMonthly)}/month</strong>
+            <span class="plan-trial">no trial.</span>
+          </span>
         </button>
       </section>
       <p>All-Access unlocks every theme and skin in the catalog, including ones added later. Cathedral Glass is included with All-Access.</p>

@@ -86,7 +86,7 @@ describe("mirrorwick solver", () => {
     const again = pourMw(second.books, 0, 3, "t", new Set()).books;
     const broke = rewindMw({ ...again, account: emptyAccount() }, "t");
     expect(broke.status).toBe("broke");
-    const paid = rewindMw({ ...again, account: { ...again.account, coins: 50 } }, "t");
+    const paid = rewindMw({ ...again, account: { ...again.account, coins: 150 } }, "t");
     expect(paid.status).toBe("paid");
     expect(paid.books.account.coins).toBe(0);
     const vial = addVialMw(paid.books, "t");

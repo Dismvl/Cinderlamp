@@ -50,6 +50,12 @@ export function Home(): JSX.Element {
       <TopBar
         trailing={
           <span class="header-cluster">
+            <nav class="header-nav" aria-label="Hub">
+              <button type="button" data-hit onClick={() => go({ name: "home" })}>Hub</button>
+              <button type="button" data-hit onClick={() => go({ name: "customize" })}>Wardrobe</button>
+              <button type="button" data-hit onClick={() => go({ name: "stats" })}>Ledger</button>
+              <button type="button" data-hit onClick={() => go({ name: "settings" })}>Settings</button>
+            </nav>
             <button class="chip credit-chip" type="button" data-hit aria-label={`Coins, ${save.account.coins}`} onClick={() => go({ name: "coins" })}>
               <img src="/art/v1/glyphs/glyph-coins.svg" alt="" width="18" height="18" />
               {save.account.coins}
@@ -156,7 +162,7 @@ export function CoinsScreen(): JSX.Element {
       <p class="help">Coins are the only currency. A daily clear pays 10, up to 30 a day. Nothing here is an ad.</p>
       <ul class="price-list">
         <li>Mirrorwick extra vial {costFor("mirrorwick", "life")}</li>
-        <li>Mirrorwick rewind {costFor("mirrorwick", "rewind")}</li>
+        <li>Mirrorwick buy 3 and rewind {costFor("mirrorwick", "rewind")}</li>
         <li>Mirrorwick hint {costFor("mirrorwick", "hint")}</li>
         <li>Starpeaks extra stars {costFor("starpeaks", "life")}</li>
         <li>Starpeaks undo {costFor("starpeaks", "rewind")}</li>
@@ -180,7 +186,7 @@ export function StoryScreen(): JSX.Element {
 
 export function BottomNav(): JSX.Element {
   return (
-    <nav class="bottom-nav" aria-label="Hub">
+    <nav class="bottom-nav" aria-label="Hub" data-actions>
       <button type="button" data-hit onClick={() => go({ name: "home" })}>Hub</button>
       <button type="button" data-hit onClick={() => go({ name: "customize" })}>Wardrobe</button>
       <button type="button" data-hit onClick={() => go({ name: "stats" })}>Ledger</button>
@@ -221,12 +227,12 @@ function Hero(props: { date: string; greeting: string }): JSX.Element {
       <picture class="hero-shot hero-mobile">
         <source type="image/avif" srcSet="/art/v1/hero/hero-mobile-1170x1100@1x.avif 1x, /art/v1/hero/hero-mobile-1170x1100@2x.avif 2x, /art/v1/hero/hero-mobile-1170x1100@3x.avif 3x" />
         <source type="image/webp" srcSet="/art/v1/hero/hero-mobile-1170x1100@1x.webp 1x, /art/v1/hero/hero-mobile-1170x1100@2x.webp 2x, /art/v1/hero/hero-mobile-1170x1100@3x.webp 3x" />
-        <img src="/art/v1/hero/hero-mobile-1170x1100@2x.webp" alt="A glowing lantern on a lily pad in a misty moonlit garden pond, with the night sky and wisps above." style={{ objectPosition: "68% 62%" }} />
+        <img src="/art/v1/hero/hero-mobile-1170x1100@2x.jpg" alt="A glowing lantern on a lily pad in a misty moonlit garden pond, with the night sky and wisps above." style={{ objectPosition: "68% 62%" }} />
       </picture>
       <picture class="hero-shot hero-desktop">
         <source type="image/avif" srcSet="/art/v1/hero/hero-desktop-2400x900@1x.avif 1x, /art/v1/hero/hero-desktop-2400x900@2x.avif 2x" />
         <source type="image/webp" srcSet="/art/v1/hero/hero-desktop-2400x900@1x.webp 1x, /art/v1/hero/hero-desktop-2400x900@2x.webp 2x" />
-        <img src="/art/v1/hero/hero-desktop-2400x900@2x.webp" alt="A glowing lantern on a lily pad in a misty moonlit garden pond, with soft wisps of light drifting above the water." style={{ objectPosition: "72% 58%" }} />
+        <img src="/art/v1/hero/hero-desktop-2400x900@2x.jpg" alt="A glowing lantern on a lily pad in a misty moonlit garden pond, with soft wisps of light drifting above the water." style={{ objectPosition: "72% 58%" }} />
       </picture>
       <div class="hero-scrim" />
       <div class="hero-copy">

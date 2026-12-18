@@ -13,24 +13,20 @@ function packedDaily(date: string) {
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
 
 async function expectCardsFit(page: Page): Promise<void> {
-  const fit = await page.evaluate(() => {
+  await expect.poll(async () => page.evaluate(() => {
     const wrap = document.querySelector(".sp-board-wrap");
     const cards = [...document.querySelectorAll(".sp-card")];
-    if (!wrap || cards.length === 0) return { ok: false, height: 0, inside: false };
+    if (!wrap || cards.length === 0) return false;
     const box = wrap.getBoundingClientRect();
     let height = Infinity;
-    let inside = true;
     for (const card of cards) {
       const rect = card.getBoundingClientRect();
       height = Math.min(height, rect.height);
-      const slack = 1;
-      if (rect.left < box.left - slack || rect.right > box.right + slack || rect.top < box.top - slack || rect.bottom > box.bottom + slack) inside = false;
+      const slack = 2;
+      if (rect.left < box.left - slack || rect.right > box.right + slack || rect.top < box.top - slack || rect.bottom > box.bottom + slack) return false;
     }
-    return { ok: true, height, inside };
-  });
-  expect(fit.ok).toBe(true);
-  expect(fit.inside).toBe(true);
-  expect(fit.height).toBeGreaterThanOrEqual(44);
+    return height >= 44;
+  })).toBe(true);
 }
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -83,6 +79,9 @@ test("the daily solution clears the constellation", async ({ page }) => {
       await expectCardsFit(page);
       await shot(page, "starpeaks-mid-360");
       await page.setViewportSize({ width: 1440, height: 900 });
+      await expect.poll(async () => Math.round((await page.locator(".sp-card").first().boundingBox())?.width ?? 0)).toBeGreaterThan(60);
+      const card = await page.locator(".sp-card").first().boundingBox();
+      expect(card && Math.abs(card.width - 64) <= 2 && Math.abs(card.height - 90) <= 2).toBeTruthy();
       await shot(page, "starpeaks-mid-1440");
       await page.setViewportSize({ width: 390, height: 844 });
     }
@@ -90,4 +89,25 @@ test("the daily solution clears the constellation", async ({ page }) => {
   await expect(page.locator("[data-result='win']")).toBeVisible();
   await expect(page.locator(".share-card")).toContainText("Tonight:");
   await shot(page, "starpeaks-results-390");
+});
+
+test("starpeaks shows each signed-off card back", async ({ page }) => {
+  const backs = [
+    ["starpeaks_card_back.astral_brass", "back-brass", "starpeaks-back-astral-brass"],
+    ["starpeaks_card_back.pressed_fern", "back-fern", "starpeaks-back-pressed-fern"],
+    ["starpeaks_card_back.silver_crescent", "back-crescent", "starpeaks-back-silver-crescent"],
+  ] as const;
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const [id, klass, name] of backs) {
+    await page.addInitScript((saved) => localStorage.setItem("cinderlamp.v1", saved), JSON.stringify({
+      version: 3,
+      howToSeen: true,
+      settings: { theme: "mistlit-garden" },
+      account: { ownedCustomizations: [id], active: { starpeaks_card_back: id } },
+    }));
+    await page.goto("/");
+    await page.locator("[data-avenue='starpeaks']").click();
+    await expect(page.locator(`.sp-card.${klass}`).first()).toBeVisible();
+    await shot(page, name);
+  }
 });

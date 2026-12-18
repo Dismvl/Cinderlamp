@@ -70,9 +70,38 @@ test("daily ember responds to keys and swipes", async ({ page }) => {
   }
   await expect(page.locator("[data-grid]")).toHaveAttribute("data-grid", valuesOf(game.board).join(","));
   await shot(page, "ember-mid-390");
+  await expectTiles(page);
+  const motif = await page.locator(".tile-motif").first().boundingBox();
+  expect(motif && Math.abs(motif.width - 12) <= 1 && Math.abs(motif.height - 12) <= 1).toBeTruthy();
   await page.setViewportSize({ width: 1440, height: 900 });
+  await expectTiles(page);
+  const wide = await page.locator(".ember-tile").first().boundingBox();
+  expect(wide && Math.abs(wide.width - 96) <= 1).toBeTruthy();
+  const board = await page.locator(".ember-board").boundingBox();
+  const stats = await page.locator(".ember-stats").boundingBox();
+  expect(board && stats && Math.abs(board.width - stats.width) <= 1).toBeTruthy();
   await shot(page, "ember-mid-1440");
 });
+
+async function expectTiles(page: Page): Promise<void> {
+  await page.waitForTimeout(180);
+  const tiles = page.locator(".ember-tile");
+  const count = await tiles.count();
+  expect(count).toBeGreaterThan(0);
+  for (let index = 0; index < count; index++) {
+    const tile = tiles.nth(index);
+    const col = await tile.getAttribute("data-col");
+    const row = await tile.getAttribute("data-row");
+    const well = page.locator(`.ember-well[data-col="${col}"][data-row="${row}"]`);
+    const tileBox = await tile.boundingBox();
+    const wellBox = await well.boundingBox();
+    expect(tileBox && wellBox).toBeTruthy();
+    expect(Math.abs(tileBox!.x - wellBox!.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(tileBox!.y - wellBox!.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(tileBox!.width - wellBox!.width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(tileBox!.height - wellBox!.height)).toBeLessThanOrEqual(1);
+  }
+}
 
 test("ember results show the moves, the par, and a pure clear", async ({ page }) => {
   const date = puzzleDateFrom(new Date());

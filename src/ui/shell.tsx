@@ -1,4 +1,5 @@
 import type { ComponentChildren, JSX } from "preact";
+import { useEffect, useRef } from "preact/hooks";
 import { weekdayOf } from "../core/time";
 import { THEMES } from "../core/themes";
 import { accessLabel, themeIdOf, visibleItems } from "../hub/catalog";
@@ -216,10 +217,41 @@ export function DistrictsStub(): JSX.Element {
 
 export function Toast(): JSX.Element | null {
   const { toast } = useSnap();
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const place = () => {
+      const node = host.current;
+      if (!node) return;
+      const toastBox = node.getBoundingClientRect();
+      let top = window.innerHeight;
+      for (const el of document.querySelectorAll("button")) {
+        if (!(el instanceof HTMLElement) || node.contains(el)) continue;
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden" || style.pointerEvents === "none") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 8 || rect.height < 8 || rect.bottom < 100 || rect.top > window.innerHeight - 4) continue;
+        if (rect.top < top) top = rect.top;
+      }
+      const lift = Math.max(12, window.innerHeight - top + toastBox.height + 12);
+      node.style.setProperty("--toast-lift", `${Math.round(lift)}px`);
+    };
+    place();
+    const frame = window.requestAnimationFrame(place);
+    const pulse = window.setInterval(place, 80);
+    window.addEventListener("resize", place);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearInterval(pulse);
+      window.removeEventListener("resize", place);
+    };
+  }, [toast]);
   if (!toast) return null;
   return (
-    <div class="toast" role="status" onClick={dismissToast}>
-      {toast}
+    <div class="toast-host" ref={host}>
+      <div class="toast" role="status" onClick={dismissToast}>
+        {toast}
+      </div>
     </div>
   );
 }

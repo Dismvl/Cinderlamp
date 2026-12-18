@@ -17,6 +17,13 @@ export interface MwRun {
   past: Boards[];
   moves: number;
   freeRewinds: number;
+  /** Step-Back tokens. Missing on older saves, which means none. */
+  tokens?: number;
+  /** Lives. Missing on older saves, which means 4 so a board is not stranded. */
+  lives?: number;
+  /** True until the first stuck sheet is dismissed. */
+  firstStuck?: boolean;
+  nextLife?: string;
   added: boolean;
   won: boolean;
   credited: boolean;
@@ -72,6 +79,10 @@ export function rewindMw(books: MwBooks, at: string): { books: MwBooks; status: 
   const step = pop(run);
   if (run.freeRewinds > 0) {
     return { books: store(books, { ...step, freeRewinds: run.freeRewinds - 1 }), status: "free" };
+  }
+  const tokens = run.tokens ?? 0;
+  if (tokens > 0) {
+    return { books: store(books, { ...step, tokens: tokens - 1 }), status: "free" };
   }
   const spent = spendFor(books.account, "rewind", "mirrorwick", at);
   if (!spent.ok) return { books, status: "broke" };
@@ -150,6 +161,9 @@ function fromLevel(level: Level, mode: MwRun["mode"], date: string, tutorialInde
     past: [],
     moves: 0,
     freeRewinds: FREE_REWINDS,
+    tokens: 0,
+    lives: 5,
+    firstStuck: true,
     added: false,
     won: false,
     credited: false,

@@ -11,6 +11,7 @@ import {
   newEndless,
   parMoves,
   randomSeedHex,
+  sealCount,
   targetValue,
   undoGame,
   type Dir,
@@ -187,16 +188,14 @@ export function keepGlowing(books: EmberBooks, mode: EmberRun["mode"]): EmberBoo
 }
 
 function lockClear(run: EmberRun): EmberRun {
-  const within = run.par != null && run.moves <= run.par;
-  const clean = within && run.undosUsed === 0 && run.attempt === 1;
-  const seals = clean ? 3 : within ? 2 : 1;
+  const seals = sealCount(run.moves, run.par, run.undosUsed, run.attempt);
   return {
     ...run,
     won: true,
     pure: run.undosUsed === 0,
     clearMoves: run.moves,
     clearUndos: run.undosUsed,
-    seals: Math.max(run.seals, seals),
+    seals,
   };
 }
 

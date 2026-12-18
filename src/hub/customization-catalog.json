@@ -91,7 +91,7 @@
       "unlock": "all_access_or_purchase",
       "price_usd": 1.99,
       "is_default": false,
-      "cvd_safe_verified": true,
+      "cvd_safe_verified": false,
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 3

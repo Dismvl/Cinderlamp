@@ -54,6 +54,25 @@ export function candlesMetrics(boardW: number, hours: number): CandleMetrics {
   return { name, slot: (boardW - name) / hours, row: 48 };
 }
 
+export const EMBER_PAD = 12;
+export const EMBER_GAP = 8;
+export const EMBER_DESKTOP_CELL = 96;
+
+/** Tile size in the board's own coordinates. Desktop is a fixed 96px tile. */
+export function emberCell(boardWidth: number, desktop: boolean): number {
+  if (desktop) return EMBER_DESKTOP_CELL;
+  const room = boardWidth - EMBER_PAD * 2 - EMBER_GAP * 3;
+  return Math.max(44, Math.floor(room / 4));
+}
+
+export function emberOffset(index: number, cell: number): number {
+  return EMBER_PAD + index * (cell + EMBER_GAP);
+}
+
+export function emberSpan(cell: number): number {
+  return EMBER_PAD * 2 + cell * 4 + EMBER_GAP * 3;
+}
+
 export function linePos(index: number, n: number, cell: number, gap: number, pad: number): number {
   if (index <= 0) return pad;
   if (index >= n) return pad + n * cell + (n - 1) * gap;

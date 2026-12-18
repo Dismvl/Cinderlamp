@@ -8,11 +8,13 @@ Four games ship: Mirrorwick, Starpeaks, Ember 2048, and Almanac. Glade Search is
 
 ## Coins and plans
 
-Coins are the only spend currency. A daily clear pays 10 Coins, capped at 30 a day. There is no Daily Trio and no ad.
+Coins are the only spend currency. A daily clear pays 10 Coins, capped at 30 a day. There is no Daily Trio. Payments and ads are placeholders: the same store hook, with no charge and no playback.
 
-All-Access is $4.99 a month, or $39.99 a year with a 7-day trial, then $39.99 a year. Founding is $24.99 for the first year, then $39.99 a year. Every theme and skin in the catalog is included with All-Access. An annual plan on its own does not unlock a priced theme.
+All-Access, monthly and annual alike, is ad-free across every game and includes the whole Wardrobe, Cathedral Glass included. `isAdFree()` is true for members and for per-game No Ads owners. All-Access is $4.99 a month, or $39.99 a year with a 7-day trial, then $39.99 a year. Founding is $24.99 for the first year, then $39.99 a year.
 
-Lamplit Cabinet and Dusk Almanac are $1.99 each. Cathedral Glass is $2.99 and is included with All-Access.
+Lamplit Cabinet and Dusk Almanac are $1.99 each. Cathedral Glass is $2.99 and shows "Included with All-Access" for any member. Ember Endless undo is 3 free, then a 4th for 60 Coins. Almanac hints cost 40 Coins. Both keep a rewarded-ad hook beside the spend. Mirrorwick's paid rewind is Buy 3 & rewind for 150 Coins. There is no 50-Coin rewind.
+
+The Mirrorwick daily is generated on the device. The whole hub rolls at 03:00 local, one clock. The Full Lantern line shows "0 of 2" before the first earn.
 
 Hub Light is any one daily. Full Lantern is any two. The hub shows "n of 2" before the first Full Lantern day.
 
@@ -20,7 +22,7 @@ Hub Light is any one daily. Full Lantern is any two. The hub shows "n of 2" befo
 
 A release build shows a default, and anything else only when `cvd_safe_verified` is true. A slot with nothing else signed off shows one quiet line, "More styles are on the way". Unsigned items stay in the catalog for a debug wardrobe flag.
 
-Signed off: Mistlit Garden, Lamplit Cabinet, Cathedral Glass, Dusk Almanac, Almanac Page, Gilded Herbarium, Night-Sky Ledger, the Mirrorwick default, and all four Starpeaks card backs. Dusk Almanac is signed off because every game keeps a #12202A board well under that light theme. Quiet House and the other unsigned styles stay false.
+Signed off: Mistlit Garden, Lamplit Cabinet, Cathedral Glass, Almanac Page, Gilded Herbarium, Night-Sky Ledger, the Mirrorwick default, and all four Starpeaks card backs. Dusk Almanac is false. Astral Brass, Pressed Fern and Silver Crescent stay true. Quiet House and the other unsigned styles stay false. The 2 tile stays #F8F4EC.
 
 ## Notes kept open
 

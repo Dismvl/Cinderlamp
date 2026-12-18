@@ -31,6 +31,7 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.locator(".hero img").first()).toBeVisible();
   await expect(page.getByText("Hub Light")).toBeVisible();
   await expect(page.getByText("Full Lantern")).toBeVisible();
+  await expect(page.locator(".kicker-row")).toContainText("0 of 2");
   await shot(page, "hub-390");
 
   await page.getByRole("button", { name: "Plans" }).click();
@@ -41,6 +42,9 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   }
   await expect(page.getByRole("button", { name: /\$39\.99\/year/ })).toHaveAttribute("aria-pressed", "true");
   await expect(paywall).toContainText("First charge");
+  await expect(paywall).toContainText("Ad-free play across every game");
+  await expect(paywall).toContainText("Every Wardrobe theme, including Cathedral Glass");
+  await expect(page.getByRole("button", { name: /\$39\.99\/year/ })).toContainText("Selected");
   await expect(paywall).toContainText("Keep playing free");
   await expect(paywall).not.toContainText("aren't for sale yet");
   await expect(paywall).not.toContainText("Annual is selected");
@@ -72,9 +76,15 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.getByText("More styles are on the way").first()).toBeVisible();
   await expect(page.locator("[data-item='hub_theme.cathedral_glass']")).toContainText("$2.99");
   await shot(page, "customize-390");
+  for (const root of roots) {
+    mkdirSync(root, { recursive: true });
+    await page.screenshot({ path: `${root}/wardrobe-full-390.png`, fullPage: true });
+  }
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.locator("[data-screen='home']")).toBeVisible();
   await shot(page, "hub-1440");
+  await expect(page.locator(".bottom-nav")).toBeHidden();
+  await expect(page.locator(".header-nav")).toBeVisible();
 });

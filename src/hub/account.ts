@@ -99,6 +99,13 @@ export function dailyCoinCap(): number {
   return costsRaw.dailyCap;
 }
 
+/** Members are ad-free everywhere. A per-game No Ads owner is ad-free in that game. */
+export function isAdFree(account: Pick<AccountState, "isAllAccessMember" | "perks">, gameId?: string): boolean {
+  if (account.isAllAccessMember) return true;
+  if (!gameId) return false;
+  return account.perks.includes(`no-ads:${gameId}`);
+}
+
 export function costFor(gameId: string, kind: SpendKind): number | null {
   const row = GAMES[gameId] ?? (gameId === "ember2048" ? GAMES.ember : undefined);
   if (!row || typeof row[kind] !== "number" || row[kind] <= 0) return null;

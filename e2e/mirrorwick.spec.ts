@@ -93,7 +93,7 @@ test("stuck modal keeps its actions on the sheet", async ({ page }) => {
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   const viewport = page.viewportSize();
-  for (const name of [/vial to both/i, /^Rewind/, /^Restart$/]) {
+  for (const name of [/Watch a short ad/, /^Rewind/, /Restart level/]) {
     const button = dialog.getByRole("button", { name });
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
@@ -105,19 +105,19 @@ test("stuck modal keeps its actions on the sheet", async ({ page }) => {
     expect(box!.y + box!.height).toBeLessThanOrEqual(sheet!.y + sheet!.height + 1);
   }
   await expect(page.locator("[data-stuck-state]")).toHaveAttribute("data-stuck-state", "A");
-  await expect(page.locator("[data-primary]")).toHaveAttribute("data-primary", "rewind");
-  await expect(dialog.getByRole("button", { name: "Keep looking" })).toBeVisible();
+  await expect(page.locator("[data-primary]")).toHaveAttribute("data-primary", "pay");
+  await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
   await shot(page, "mirrorwick-stuck-390");
 });
 
 const STUCK_CASES = [
-  { id: "A", coins: 0, freeRewinds: 2, added: false, primary: "rewind" },
-  { id: "B", coins: 300, freeRewinds: 2, added: false, primary: "vial" },
-  { id: "C1", coins: 50, freeRewinds: 0, added: false, primary: "rewind" },
-  { id: "C2", coins: 0, freeRewinds: 0, added: false, primary: "looking" },
-  { id: "D", coins: 300, freeRewinds: 0, added: false, primary: "vial" },
-  { id: "E", coins: 50, freeRewinds: 0, added: true, primary: "rewind" },
-  { id: "F", coins: 0, freeRewinds: 0, added: true, primary: "looking" },
+  { id: "A", coins: 420, tokens: 3, lives: 4, freeRewinds: 2, added: false, firstStuck: false, primary: "pay" },
+  { id: "B", coins: 420, tokens: 2, lives: 4, freeRewinds: 0, added: false, firstStuck: false, primary: "pay" },
+  { id: "C1", coins: 420, tokens: 0, lives: 4, freeRewinds: 0, added: false, firstStuck: false, primary: "pay" },
+  { id: "C2", coins: 90, tokens: 0, lives: 4, freeRewinds: 0, added: false, firstStuck: false, primary: "pay" },
+  { id: "D", coins: 200, tokens: 3, lives: 5, freeRewinds: 2, added: false, firstStuck: true, primary: "starter" },
+  { id: "E", coins: 420, tokens: 2, lives: 3, freeRewinds: 0, added: true, firstStuck: false, primary: "none" },
+  { id: "F", coins: 420, tokens: 2, lives: 0, freeRewinds: 0, added: false, firstStuck: false, primary: "pay", nextLife: "24:10" },
 ];
 
 for (const item of STUCK_CASES) {
@@ -138,6 +138,10 @@ for (const item of STUCK_CASES) {
       past: [{ room: fatal.room, mirror: fatal.mirror }],
       moves: 1,
       freeRewinds: item.freeRewinds,
+      tokens: item.tokens,
+      lives: item.lives,
+      firstStuck: item.firstStuck,
+      nextLife: "nextLife" in item ? item.nextLife : undefined,
       added: item.added,
       won: false,
       credited: false,
@@ -158,8 +162,22 @@ for (const item of STUCK_CASES) {
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute("data-stuck-state", item.id);
     await expect(dialog).toHaveAttribute("data-primary", item.primary);
-    await expect(dialog.getByRole("button", { name: "Keep looking" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Watch a short ad" }).or(dialog.getByRole("button", { name: "Watch an ad" }))).toBeVisible();
     await expect(dialog).toContainText(`You have ${item.coins} Coins`);
+    if (item.id === "C1") await expect(dialog).toContainText("Buy 3 & rewind · 150 coins");
+    if (item.id === "C1") await expect(dialog).not.toContainText("50 Coins");
+    if (item.id === "B") await expect(dialog).toContainText("Uses 1 Step-Back token · you have 2");
+    if (item.id === "D") await expect(dialog).toContainText("Free · 2 of 2 left this level");
+    if (item.id === "E") {
+      await expect(dialog.locator(".stuck-note")).toHaveText("Vial already added");
+      await expect(dialog.getByRole("button", { name: "Vial already added" })).toHaveCount(0);
+    }
+    if (item.id === "F") {
+      await expect(dialog).toContainText("Needs 1 life · you have 0 · next life in 24:10");
+      await expect(dialog.getByRole("button", { name: "Ad: +1 life" })).toBeVisible();
+      await expect(dialog.getByRole("button", { name: /Restart level/ })).toBeDisabled();
+    }
     await shot(page, `mirrorwick-stuck-${item.id}`);
   });
 }

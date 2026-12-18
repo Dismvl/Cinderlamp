@@ -17,9 +17,9 @@ describe("wardrobe release gate", () => {
     expect(visibleItems("theme", "hub", false).map((item) => item.name)).toEqual([
       "Mistlit Garden",
       "Lamplit Cabinet",
-      "Dusk Almanac",
       "Cathedral Glass",
     ]);
+    expect(visibleItems("theme", "hub", true).map((item) => item.name)).toContain("Dusk Almanac");
     expect(visibleItems("book-skin", "almanac", false).map((item) => item.name)).toContain("Gilded Herbarium");
     expect(visibleItems("book-skin", "almanac", false).map((item) => item.name)).not.toContain("Linen Folio");
     expect(slotNeedsQuietLine("tile-skin", "ember")).toBe(true);
@@ -33,23 +33,30 @@ describe("wardrobe release gate", () => {
 });
 
 describe("stuck sheet affordability", () => {
-  const base = { vialCost: 300, rewindCost: 50 };
-  it("never makes an unaffordable spend the primary", () => {
-    expect(planStuck({ ...base, coins: 0, freeRewinds: 2, added: false })).toMatchObject({ state: "A", primary: "rewind" });
-    expect(planStuck({ ...base, coins: 300, freeRewinds: 2, added: false })).toMatchObject({ state: "B", primary: "vial" });
-    expect(planStuck({ ...base, coins: 50, freeRewinds: 0, added: false })).toMatchObject({ state: "C1", primary: "rewind" });
-    expect(planStuck({ ...base, coins: 0, freeRewinds: 0, added: false })).toMatchObject({ state: "C2", primary: "looking" });
-    expect(planStuck({ ...base, coins: 300, freeRewinds: 0, added: false })).toMatchObject({ state: "D", primary: "vial" });
-    expect(planStuck({ ...base, coins: 50, freeRewinds: 0, added: true })).toMatchObject({ state: "E", primary: "rewind" });
-    expect(planStuck({ ...base, coins: 0, freeRewinds: 0, added: true })).toMatchObject({ state: "F", primary: "looking" });
-    for (const plan of [
-      planStuck({ ...base, coins: 0, freeRewinds: 2, added: false }),
-      planStuck({ ...base, coins: 49, freeRewinds: 0, added: false }),
-      planStuck({ ...base, coins: 0, freeRewinds: 0, added: true }),
-    ]) {
-      if (!plan.vialAffordable) expect(plan.primary).not.toBe("vial");
-      if (!plan.rewindAffordable) expect(plan.primary).not.toBe("rewind");
-    }
+  const base = { tokens: 0, lives: 4, firstStuck: false };
+  it("matches modal states A through F", () => {
+    expect(planStuck({ ...base, coins: 420, tokens: 3, freeRewinds: 2, added: false })).toMatchObject({ state: "A", primary: "pay", rewindSub: "Free · 2 of 2 left this level (3 on boss levels)" });
+    expect(planStuck({ ...base, coins: 420, tokens: 2, freeRewinds: 0, added: false })).toMatchObject({ state: "B", rewindSub: "Uses 1 Step-Back token · you have 2" });
+    expect(planStuck({ ...base, coins: 420, freeRewinds: 0, added: false }).rewindTitle).toBe("Rewind: Buy 3 & rewind · 150 coins");
+    expect(planStuck({ ...base, coins: 420, freeRewinds: 0, added: false }).rewindTitle).not.toMatch(/50 Coins|· 50/);
+    expect(planStuck({ ...base, coins: 90, freeRewinds: 0, added: false })).toMatchObject({ state: "C2", adLabel: "Watch a short ad" });
+    expect(planStuck({ ...base, coins: 200, tokens: 3, lives: 5, freeRewinds: 2, added: false, firstStuck: true })).toMatchObject({
+      state: "D",
+      primary: "starter",
+      rewindSub: "Free · 2 of 2 left this level",
+      showStarter: true,
+    });
+    expect(planStuck({ ...base, coins: 420, tokens: 2, lives: 3, freeRewinds: 0, added: true })).toMatchObject({ state: "E", primary: "none", vialNote: "Vial already added" });
+    expect(planStuck({ ...base, coins: 420, tokens: 2, lives: 0, freeRewinds: 0, added: false })).toMatchObject({
+      state: "F",
+      restartDisabled: true,
+      showRefill: true,
+      adLabel: "Watch a short ad",
+    });
+    const broke = planStuck({ ...base, coins: 0, freeRewinds: 0, added: false });
+    expect(broke.vialAffordable).toBe(false);
+    expect(broke.state).toBe("C2");
+    expect(broke.adLabel).toBe("Watch a short ad");
   });
 });
 

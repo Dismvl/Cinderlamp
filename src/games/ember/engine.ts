@@ -244,6 +244,16 @@ export function parMoves(dateIso: string): number {
   return moveFloor(dateIso) + (PAR_SLACK[targetValue(dateIso)] ?? 20);
 }
 
+/**
+ * One seal for finishing, one for within par, one for a clean first attempt.
+ * UI, share text and the clear video all read this count.
+ */
+export function sealCount(moves: number, par: number | null, undos: number, attempt: number): number {
+  const within = par != null && moves <= par;
+  const clean = within && undos === 0 && attempt === 1;
+  return 1 + (within ? 1 : 0) + (clean ? 1 : 0);
+}
+
 export function drawU32s(state: XoshiroState, count: number): number[] {
   const copy = copyState(state);
   const out: number[] = [];

@@ -19,7 +19,7 @@ import {
   type SpRun,
 } from "../games/starpeaks/session";
 import { go, showToast, updateSave, useSnap } from "../game/store";
-import { activeEntry } from "../hub/account";
+import { activeEntry, isAdFree } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
@@ -43,6 +43,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
   const [shake, setShake] = useState<number | null>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
+  const [desktop, setDesktop] = useState(false);
   const back = BACK[activeEntry(save.account, "starpeaks", "card-back")?.id ?? ""] ?? "back-starlit";
 
   useEffect(() => {
@@ -59,9 +60,10 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
     if (!node || !layout) return;
     const width = layout.board_w_px;
     const measure = () => {
+      const wide = window.matchMedia("(min-width: 1024px)").matches;
+      setDesktop(wide);
       const raw = Math.max(0.5, (node.clientWidth - 12) / width);
-      const cap = node.clientWidth >= 520 ? 64 / layout.card_w_px : raw;
-      setFit(Math.min(raw, cap));
+      setFit(wide ? 64 / layout.card_w_px : raw);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -195,7 +197,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
   const gone = new Set(run.removed);
   const stars = run.stock.length - run.drawn;
   const share = shareText(run, layout.name);
-  const perk = save.account.isAllAccessMember || save.account.perks.includes("no-ads:starpeaks");
+  const perk = isAdFree(save.account, "starpeaks");
   const freeUndo = props.mode === "daily" ? 1 : perk ? 3 : 1;
   return (
     <main class="screen sp-play" data-screen="starpeaks" data-mode={props.mode} data-layout={run.layout} data-top={run.topRank} data-stars={stars} data-removed={run.removed.join(",")} data-won={run.won ? "yes" : "no"}>
@@ -222,13 +224,15 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
               const a = layout.cards[parent]!;
               const b = layout.cards[child]!;
               const lit = gone.has(parent) && gone.has(child);
+              const segment = starlightGap(a, b, layout.pitch_px, layout.card_w_px, layout.card_h_px);
+              if (!segment) return null;
               return (
                 <line
                   key={`${parent}-${child}`}
-                  x1={a.x * layout.pitch_px + layout.card_w_px / 2}
-                  y1={a.y * layout.pitch_px + layout.card_h_px / 2}
-                  x2={b.x * layout.pitch_px + layout.card_w_px / 2}
-                  y2={b.y * layout.pitch_px + layout.card_h_px / 2}
+                  x1={segment.x1}
+                  y1={segment.y1}
+                  x2={segment.x2}
+                  y2={segment.y2}
                   class={lit ? "lit" : ""}
                 />
               );
@@ -240,8 +244,8 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
               card={card}
               run={run}
               layoutPitch={layout.pitch_px}
-              width={layout.card_w_px}
-              height={layout.card_h_px}
+              width={desktop ? 64 / fit : layout.card_w_px}
+              height={desktop ? 90 / fit : layout.card_h_px}
               open={open.has(card.id)}
               playable={legal.has(card.id) || (run.armed && open.has(card.id))}
               gone={gone.has(card.id)}
@@ -273,28 +277,72 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
       </div>
       {(run.won || run.over) && (
         <div class="scrim" role="presentation">
-          <div class="sheet" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
+          <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
             <h2 id="sp-end">{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
             {run.won ? (
               <>
                 <p class="result-meta">Par ✦{run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
-                {run.seals > 0 && <p class="seal-row" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
+                {run.seals > 0 && <p class="seal-row celebrate" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
                 <pre class="share-card">{share}</pre>
-                <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
-                {props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}
               </>
             ) : (
               <p class="help">{layout.n - run.removed.length} cards to go.</p>
             )}
-            {run.undo && !run.won && <button class="play-btn wide" type="button" data-hit onClick={undo}>Undo</button>}
-            {!run.won && props.mode !== "daily" && <button class="play-btn wide" type="button" data-hit onClick={rescue}>+3 stars · 75</button>}
-            <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>{props.mode === "endless" ? "New run" : "Try again"}</button>
-            <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+            <div class="result-actions" data-actions>
+              {run.won && <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>}
+              {run.won && props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}
+              {run.undo && !run.won && <button class="play-btn wide ghost" type="button" data-hit onClick={undo}>Undo</button>}
+              {!run.won && props.mode !== "daily" && <button class="play-btn wide" type="button" data-hit onClick={rescue}>+3 stars · 75</button>}
+              <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>{props.mode === "endless" ? "New run" : "Try again"}</button>
+              <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+            </div>
           </div>
-          </div>
+        </div>
       )}
     </main>
   );
+}
+
+/** The gap between two card faces, inset so the stroke never sits on a bottom edge. */
+function starlightGap(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+  pitch: number,
+  cardW: number,
+  cardH: number,
+): { x1: number; y1: number; x2: number; y2: number } | null {
+  const x1 = a.x * pitch + cardW / 2;
+  const y1 = a.y * pitch + cardH / 2;
+  const x2 = b.x * pitch + cardW / 2;
+  const y2 = b.y * pitch + cardH / 2;
+  const rects = [
+    { x: a.x * pitch, y: a.y * pitch, w: cardW, h: cardH },
+    { x: b.x * pitch, y: b.y * pitch, w: cardW, h: cardH },
+  ];
+  const steps = 20;
+  let start = -1;
+  let end = -1;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = x1 + (x2 - x1) * t;
+    const y = y1 + (y2 - y1) * t;
+    const inside = rects.some((rect) => x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h);
+    if (!inside) {
+      if (start < 0) start = t;
+      end = t;
+    }
+  }
+  if (start < 0 || end - start < 0.12) return null;
+  const inset = 0.08;
+  const from = Math.min(0.9, start + inset);
+  const to = Math.max(0.1, end - inset);
+  if (to - from < 0.05) return null;
+  return {
+    x1: x1 + (x2 - x1) * from,
+    y1: y1 + (y2 - y1) * from,
+    x2: x1 + (x2 - x1) * to,
+    y2: y1 + (y2 - y1) * to,
+  };
 }
 
 function CardFace(props: {

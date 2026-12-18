@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
 import { dayForDate } from "../games/almanac/content";
 import { filled, shareCard, spelled, type Pip } from "../games/almanac/rules";
@@ -17,7 +17,7 @@ import {
   type AlmanacRun,
 } from "../games/almanac/session";
 import { go, showToast, updateSave, useSnap } from "../game/store";
-import { activeEntry } from "../hub/account";
+import { activeEntry, isAdFree } from "../hub/account";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
@@ -38,42 +38,12 @@ export function AlmanacScreen(): JSX.Element {
     });
   }, [today]);
 
+  const onKeyRef = useRef<(event: KeyboardEvent) => void>(() => {});
   useEffect(() => {
-    if (!run) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === "Enter") {
-        event.preventDefault();
-        light();
-        return;
-      }
-      if (event.key === "Backspace") {
-        event.preventDefault();
-        updateSave((draft) => {
-          const next = backspaceAlmanac({ account: draft.account, hub: draft.hub });
-          draft.account = next.account;
-          draft.hub = next.hub;
-        });
-        return;
-      }
-      if (/^[a-zA-Z]$/.test(event.key)) {
-        event.preventDefault();
-        let placed = false;
-        updateSave((draft) => {
-          const next = typeAlmanac({ account: draft.account, hub: draft.hub }, event.key);
-          placed = next.placed;
-          draft.account = next.books.account;
-          draft.hub = next.books.hub;
-        });
-        if (!placed) {
-          setFlash(true);
-          window.setTimeout(() => setFlash(false), 220);
-        }
-      }
-    };
+    const onKey = (event: KeyboardEvent) => onKeyRef.current(event);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
   useEffect(() => {
     const clue = run?.clues[run.clueIndex];
@@ -94,6 +64,38 @@ export function AlmanacScreen(): JSX.Element {
       draft.account = next.account;
       draft.hub = next.hub;
     });
+  };
+  onKeyRef.current = (event) => {
+    if (!run) return;
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === "Enter") {
+      event.preventDefault();
+      light();
+      return;
+    }
+    if (event.key === "Backspace") {
+      event.preventDefault();
+      updateSave((draft) => {
+        const next = backspaceAlmanac({ account: draft.account, hub: draft.hub });
+        draft.account = next.account;
+        draft.hub = next.hub;
+      });
+      return;
+    }
+    if (/^[a-zA-Z]$/.test(event.key)) {
+      event.preventDefault();
+      let placed = false;
+      updateSave((draft) => {
+        const next = typeAlmanac({ account: draft.account, hub: draft.hub }, event.key);
+        placed = next.placed;
+        draft.account = next.books.account;
+        draft.hub = next.books.hub;
+      });
+      if (!placed) {
+        setFlash(true);
+        window.setTimeout(() => setFlash(false), 220);
+      }
+    }
   };
 
   const hint = () => {
@@ -131,7 +133,7 @@ export function AlmanacScreen(): JSX.Element {
   const clue = run.clues[run.clueIndex]!;
   const bank = source.letter_bank;
   const columns = bank.length <= 10 ? 5 : 6;
-  const unlimited = save.account.isAllAccessMember || save.account.perks.includes("no-ads:almanac");
+  const unlimited = isAdFree(save.account, "almanac");
   const hintLabel = unlimited || run.hintsFreeLeft > 0 ? "Spark Hint" : run.hintsPaid < 2 ? "Spark Hint · 40" : "Spark Hint";
   return (
     <main class="screen almanac-play" data-screen="almanac" data-clue={run.clueIndex + 1} data-theme={run.theme} data-n={run.n} data-skin={skin}>
@@ -205,6 +207,7 @@ export function AlmanacScreen(): JSX.Element {
           draft.hub = next.hub;
         })}>⌫</button>
         <button class="play-btn ghost" type="button" data-hit disabled={clue.phase !== "play"} onClick={hint}>{hintLabel}</button>
+        <button class="play-btn ghost ad-hook" type="button" data-hit data-hook="rewarded-ad" onClick={() => showToast("The store build plays the ad.")}>Watch an ad</button>
         <button class="play-btn" type="button" data-hit disabled={clue.phase !== "play" || !filled(clue)} onClick={light}>Light</button>
       </div>
       {clue.phase === "fact" && (
@@ -242,8 +245,10 @@ function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
         ))}
       </ul>
       <pre class="share-card" aria-label={card.fallback}>{card.text}</pre>
-      <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(card.text); }}>Share</button>
-      <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+      <div class="result-actions result-enter" data-actions>
+        <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(card.text); }}>Share</button>
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+      </div>
     </main>
   );
 }

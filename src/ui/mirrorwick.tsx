@@ -4,9 +4,9 @@ import { addVialMw, beginMw, currentMw, isStuck, pourMw, restartMw, rewindMw, ro
 import { TUTORIALS } from "../games/mirrorwick/daily";
 import type { SaveV2 } from "../core/persist";
 import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
-import { planStuck } from "../games/mirrorwick/stuck";
+import { planStuck, VIAL_COIN_COST, LIFE_REFILL_COST } from "../games/mirrorwick/stuck";
 import { go, showToast, updateSave, useSnap } from "../game/store";
-import { activeEntry, costFor } from "../hub/account";
+import { activeEntry } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
@@ -135,11 +135,28 @@ export function MirrorwickScreen(): JSX.Element {
       {run.won && (
         <>
           <pre class="share-card" aria-label={mirrorwickFallback(run)}>{mirrorwickShare(run)}</pre>
-          <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>
-          <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+          <div class="result-actions result-enter" data-actions>
+            <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>
+            <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+          </div>
         </>
       )}
-      {showSheet && <Stuck run={run} coins={save.account.coins} onClose={() => { setSelected(null); setHiddenFor(boardKey); }} />}
+      {showSheet && (
+        <Stuck
+          run={run}
+          coins={save.account.coins}
+          onClose={() => {
+            setSelected(null);
+            setHiddenFor(boardKey);
+            if (run.firstStuck) {
+              updateSave((draft) => {
+                const current = currentMw(draft.hub);
+                if (current) draft.hub.mirrorwick.run = { ...current, firstStuck: false };
+              });
+            }
+          }}
+        />
+      )}
     </main>
   );
 }
@@ -205,41 +222,29 @@ function Board(props: {
   );
 }
 
+function watchAd(): void {
+  showToast("The store build plays the ad.");
+}
+
+function payPlaceholder(): void {
+  showToast("The store build takes the payment.");
+}
+
 function Stuck(props: { run: MwRun; coins: number; onClose: () => void }): JSX.Element {
-  const cost = costFor("mirrorwick", "life") ?? 0;
-  const rewindCost = costFor("mirrorwick", "rewind") ?? 0;
+  const tokens = props.run.tokens ?? 0;
+  const lives = props.run.lives ?? 4;
   const plan = planStuck({
     coins: props.coins,
-    vialCost: cost,
-    rewindCost,
+    tokens,
+    lives,
     freeRewinds: props.run.freeRewinds,
     added: props.run.added,
+    firstStuck: props.run.firstStuck ?? false,
+    nextLife: props.run.nextLife,
   });
-  const act = (kind: "vial" | "rewind" | "restart") => {
-    if (kind === "vial" && !plan.vialAffordable) {
+  const buyVial = () => {
+    if (!plan.vialAffordable) {
       showToast("Not enough Coins.");
-      return;
-    }
-    if (kind === "rewind" && !plan.rewindAffordable) {
-      showToast("Not enough Coins to rewind.");
-      return;
-    }
-    if (kind === "restart") {
-      updateSave((draft) => {
-        const next = restartMw({ account: draft.account, hub: draft.hub });
-        draft.account = next.account;
-        draft.hub = next.hub;
-      });
-      props.onClose();
-      return;
-    }
-    if (kind === "rewind") {
-      updateSave((draft) => {
-        const next = rewindMw({ account: draft.account, hub: draft.hub }, new Date().toISOString());
-        draft.account = next.books.account;
-        draft.hub = next.books.hub;
-      });
-      props.onClose();
       return;
     }
     updateSave((draft) => {
@@ -249,36 +254,116 @@ function Stuck(props: { run: MwRun; coins: number; onClose: () => void }): JSX.E
     });
     props.onClose();
   };
-  const rewindLabel = props.run.freeRewinds > 0 ? `Rewind · ${props.run.freeRewinds} free` : `Rewind · ${rewindCost} Coins`;
+  const rewind = () => {
+    if (plan.state === "C2") {
+      watchAd();
+      return;
+    }
+    if (!plan.rewindAffordable) {
+      showToast("Not enough Coins to rewind.");
+      return;
+    }
+    updateSave((draft) => {
+      const next = rewindMw({ account: draft.account, hub: draft.hub }, new Date().toISOString());
+      if (next.status === "broke") showToast("Not enough Coins to rewind.");
+      draft.account = next.books.account;
+      draft.hub = next.books.hub;
+    });
+    props.onClose();
+  };
+  const restart = () => {
+    if (plan.restartDisabled) return;
+    updateSave((draft) => {
+      const next = restartMw({ account: draft.account, hub: draft.hub });
+      const current = currentMw(next.hub);
+      draft.account = next.account;
+      draft.hub = current ? { ...next.hub, mirrorwick: { ...next.hub.mirrorwick, run: { ...current, lives: Math.max(0, lives - 1) } } } : next.hub;
+    });
+    props.onClose();
+  };
+  const refill = () => {
+    if (props.coins < LIFE_REFILL_COST) {
+      showToast("Not enough Coins.");
+      return;
+    }
+    updateSave((draft) => {
+      if (draft.account.coins < LIFE_REFILL_COST) return;
+      draft.account = { ...draft.account, coins: draft.account.coins - LIFE_REFILL_COST };
+      const current = currentMw(draft.hub);
+      if (current) draft.hub.mirrorwick.run = { ...current, lives: (current.lives ?? 0) + 5 };
+    });
+    props.onClose();
+  };
   return (
     <div class="scrim" role="presentation">
       <div class="sheet stuck-sheet" role="dialog" aria-labelledby="stuck-title" data-sheet="stuck" data-stuck-state={plan.state} data-primary={plan.primary}>
+        <div class="stuck-top">
+          <p class="stuck-wallet" aria-label={`You have ${props.coins} Coins, ${tokens} tokens, ${lives} lives`}>
+            <span>{props.coins}</span>
+            <span>{tokens}</span>
+            <span>{lives}</span>
+          </p>
+          <button class="icon-btn stuck-close" type="button" data-hit aria-label="Close" onClick={props.onClose}>×</button>
+        </div>
         <h2 id="stuck-title">The water went still</h2>
-        <p class="help">No pour from here sorts both sides. A new vial is added to both, once.</p>
+        <p class="help">No sequence of pours from here can sort both sides. The solver checked every path.</p>
         <p class="coin-line">You have {props.coins} Coins</p>
-        <button class={plan.primary === "vial" ? "play-btn wide" : "play-btn wide ghost"} type="button" data-hit data-action="vial" disabled={props.run.added} onClick={() => act("vial")}>
-          {props.run.added ? "Vial already added" : `+1 vial to both sides · ${cost} Coins`}
+        {plan.vialNote && <p class="stuck-note">{plan.vialNote}</p>}
+        {plan.primary === "none" && (
+          <button class="stuck-pill ad-row" type="button" data-hit data-hook="rewarded-ad" onClick={watchAd}>Watch an ad</button>
+        )}
+        {plan.primary !== "none" && (
+          <div class="stuck-primary">
+            <strong>+1 vial to both sides</strong>
+            <span>once per level</span>
+            <div class="stuck-pills">
+              <button class="stuck-pill" type="button" data-hit data-hook="rewarded-ad" onClick={watchAd}>{plan.adLabel}</button>
+              <button class={`stuck-pill ${plan.vialAffordable ? "" : "outline"}`} type="button" data-hit data-action="vial" onClick={buyVial}>{VIAL_COIN_COST} Coins</button>
+            </div>
+            {plan.showStarter && (
+              <button class="stuck-starter-line" type="button" data-hook="payment" onClick={payPlaceholder}>Or Lamplighter's Starter · $1.99 · see contents below</button>
+            )}
+          </div>
+        )}
+        {plan.showStarter && (
+          <div class="stuck-starter">
+            <p>Lamplighter's Starter · first-time offer</p>
+            <p>1,500 coins · 3 +1 Vial tokens</p>
+            <p>5 Step-Backs · 3 Clear Glass</p>
+            <p>1 hour unlimited lives · one-time</p>
+            <button type="button" data-hook="payment" onClick={payPlaceholder}>$1.99</button>
+          </div>
+        )}
+        <button class={`stuck-row ${plan.rewindLead ? "lead" : ""}`} type="button" data-hit data-action="rewind" onClick={rewind}>
+          <span>{plan.rewindTitle}</span>
+          <small>{plan.rewindSub}</small>
         </button>
-        <button class={plan.primary === "rewind" ? "play-btn wide" : "play-btn wide ghost"} type="button" data-hit data-action="rewind" onClick={() => act("rewind")}>
-          {rewindLabel}
+        <button class="stuck-row" type="button" data-hit data-action="restart" disabled={plan.restartDisabled} onClick={restart}>
+          <span>Restart level</span>
+          <small>{plan.restartSub}</small>
         </button>
-        <button class="play-btn wide ghost" type="button" data-hit onClick={() => act("restart")}>Restart</button>
-        <button class="text-btn" type="button" data-hit onClick={props.onClose}>Keep looking</button>
+        {plan.showRefill && (
+          <div class="stuck-refill">
+            <button type="button" data-hit data-hook="rewarded-ad" onClick={watchAd}>Ad: +1 life</button>
+            <button class={props.coins >= LIFE_REFILL_COST ? "" : "outline"} type="button" data-hit onClick={refill}>Refill 5 · 600</button>
+          </div>
+        )}
+        <p class="stuck-foot">{plan.foot}</p>
       </div>
     </div>
   );
 }
 
 function WaxUnit(props: { kind: number }): JSX.Element {
-  const stroke = { fill: "none", stroke: "#17111F", strokeWidth: 2.25, strokeLinejoin: "round" as const };
+  const stroke = { fill: "none", stroke: "#17111F", strokeWidth: 2.25, strokeLinejoin: "round" as const, vectorEffect: "non-scaling-stroke" as const };
   return (
     <span class="wax-unit">
       <svg class="wax-pattern" viewBox="0 0 42 42" aria-hidden="true"><WaxPattern kind={props.kind} /></svg>
-      <svg class="wax-glyph" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        {props.kind === 1 && <path d="M12 3.2 20.2 12 12 20.8 3.8 12Z" {...stroke} />}
-        {props.kind === 2 && <circle cx="12" cy="12" r="6.2" {...stroke} />}
-        {props.kind === 3 && <path d="M12 4.2 20.4 19.2H3.6Z" {...stroke} />}
-        {props.kind === 4 && <path d="M5 7h14M5 17h14M7 5v14M17 5v14" {...stroke} />}
+      <svg class="wax-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+        {props.kind === 1 && <path d="M9 1.6 16.4 9 9 16.4 1.6 9Z" {...stroke} />}
+        {props.kind === 2 && <circle cx="9" cy="9" r="6.6" {...stroke} />}
+        {props.kind === 3 && <path d="M9 1.8 16.5 16.2H1.5Z" {...stroke} />}
+        {props.kind === 4 && <path d="M3.2 4.2h11.6M3.2 13.8h11.6M4.6 2.8v12.4M13.4 2.8v12.4" {...stroke} />}
       </svg>
     </span>
   );
