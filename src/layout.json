@@ -1,0 +1,61 @@
+{
+  "comment": "Layout tokens for Mistlit Garden / Fogbloom. Cipher shared §13 is the source for caps and need_px. ALPHA accepted the 360 px 40–41 px cell exception; hit areas stay 44 px via padding or hit-slop. Do not change colours here. Formula: grid cell = (W − 2·pad − (N−1)·gap) / N; Candles slot = (W − 40) / hours.",
+  "marginMobile": 16,
+  "marginTablet": 24,
+  "marginDesktop": 32,
+  "contentMax": 1120,
+  "boardMaxMobile": 358,
+  "boardWidth360": 328,
+  "boardMaxTablet": 480,
+  "boardMaxDesktop": 560,
+  "sidePanel": 320,
+  "cellMin": 44,
+  "cellMinNarrow": 40,
+  "hitMin": 44,
+  "slopOnNarrow": true,
+  "panesDistrictsPadGap": [16, 6],
+  "lanternsPadGap": [12, 4],
+  "candlesNameCol": 40,
+  "candlesRowHeight": 48,
+  "noPanOrScrollOnMobileDailies": true,
+  "caps": {
+    "panes": 6,
+    "lanterns": 7,
+    "candlesHours": 7,
+    "districts": 6
+  },
+  "largeNeedPx": {
+    "lanterns8": 404,
+    "candles8": 392,
+    "candles9": 436,
+    "candles10": 480
+  },
+  "large": {
+    "membersUnlimitedOnly": true,
+    "neverDaily": true,
+    "neverStreaks": true,
+    "noSwift": true,
+    "hideIfNarrowerThanNeedPx": true,
+    "panes": null,
+    "districts": null,
+    "lanterns": ["lg1 8x8 K4", "lg2 8x8 K5", "lg3 8x8 K5 + one-step trial"],
+    "candles": ["lg1 8h/6", "lg2 9h/6", "lg3 10h/6 + one-step trial"]
+  },
+  "narrow360exception": {
+    "viewport": 360,
+    "boardWidth": 328,
+    "lanterns7": 40.0,
+    "candles7h": 41.1,
+    "accepted": true,
+    "keepHitArea": 44
+  },
+  "sizesAt390": {
+    "boardWidth": 358,
+    "panesDistricts5": 60.4,
+    "panesDistricts6": 49.3,
+    "lanterns6": 52.3,
+    "lanterns7": 44.3,
+    "candles6h": 53.0,
+    "candles7h": 45.4
+  }
+}

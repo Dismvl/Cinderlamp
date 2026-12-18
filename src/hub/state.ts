@@ -1,0 +1,110 @@
+import type { AvenueId } from "./avenues";
+
+export interface EmberSlot {
+  best: number;
+  pureClears: number;
+  /** Filled by the Ember module. The shell stores the runs opaquely. */
+  daily: unknown | null;
+  endless: unknown | null;
+}
+
+export interface MirrorwickSlot {
+  solved: number;
+  run: unknown | null;
+}
+
+export interface StarpeaksSlot {
+  best: number;
+  journeyLevel: number;
+  daily: unknown | null;
+  journey: unknown | null;
+  endless: unknown | null;
+}
+
+export interface AlmanacSlot {
+  taught: boolean;
+  daily: unknown | null;
+}
+
+export interface HubState {
+  cleared: Record<string, AvenueId[]>;
+  credited: string[];
+  handoffDismissedOn: string | null;
+  /** Coins earned from daily clears on one local date. Achievements are outside this cap. */
+  coinDay: { date: string; earned: number } | null;
+  ember: EmberSlot;
+  mirrorwick: MirrorwickSlot;
+  starpeaks: StarpeaksSlot;
+  almanac: AlmanacSlot;
+}
+
+export function emptyHub(): HubState {
+  return {
+    cleared: {},
+    credited: [],
+    handoffDismissedOn: null,
+    coinDay: null,
+    ember: { best: 0, pureClears: 0, daily: null, endless: null },
+    mirrorwick: { solved: 0, run: null },
+    starpeaks: { best: 0, journeyLevel: 1, daily: null, journey: null, endless: null },
+    almanac: { taught: false, daily: null },
+  };
+}
+
+const AVENUES = new Set<AvenueId>(["mirrorwick", "starpeaks", "ember", "almanac"]);
+
+export function mergeHub(raw: unknown): HubState {
+  const base = emptyHub();
+  if (!raw || typeof raw !== "object") return base;
+  const row = raw as Partial<HubState>;
+  const cleared: HubState["cleared"] = {};
+  if (row.cleared && typeof row.cleared === "object") {
+    for (const [date, list] of Object.entries(row.cleared)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Array.isArray(list)) continue;
+      const avenues = list.filter((id): id is AvenueId => AVENUES.has(id as AvenueId));
+      if (avenues.length) cleared[date] = avenues;
+    }
+  }
+  const ember = row.ember && typeof row.ember === "object" ? row.ember : null;
+  const mirrorwick = row.mirrorwick && typeof row.mirrorwick === "object" ? row.mirrorwick : null;
+  const starpeaks = row.starpeaks && typeof row.starpeaks === "object" ? row.starpeaks : null;
+  const almanac = row.almanac && typeof row.almanac === "object" ? row.almanac : null;
+  return {
+    cleared,
+    credited: Array.isArray(row.credited) ? row.credited.filter((id) => typeof id === "string") : [],
+    handoffDismissedOn: typeof row.handoffDismissedOn === "string" ? row.handoffDismissedOn : null,
+    coinDay: coinDayOf(row.coinDay),
+    ember: {
+      best: numberOr(ember?.best, 0),
+      pureClears: numberOr(ember?.pureClears, 0),
+      daily: ember?.daily ?? null,
+      endless: ember?.endless ?? null,
+    },
+    mirrorwick: {
+      solved: numberOr(mirrorwick?.solved, 0),
+      run: mirrorwick?.run ?? null,
+    },
+    starpeaks: {
+      best: numberOr(starpeaks?.best, 0),
+      journeyLevel: Math.max(1, numberOr(starpeaks?.journeyLevel, 1)),
+      daily: starpeaks?.daily ?? null,
+      journey: starpeaks?.journey ?? null,
+      endless: starpeaks?.endless ?? null,
+    },
+    almanac: {
+      taught: almanac?.taught === true,
+      daily: almanac?.daily ?? null,
+    },
+  };
+}
+
+function coinDayOf(value: unknown): HubState["coinDay"] {
+  if (!value || typeof value !== "object") return null;
+  const row = value as { date?: unknown; earned?: unknown };
+  if (typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) return null;
+  return { date: row.date, earned: numberOr(row.earned, 0) };
+}
+
+function numberOr(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
