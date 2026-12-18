@@ -1,7 +1,40 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
+
+async function waitForCardArt(page: Page): Promise<void> {
+  await page.waitForFunction(async () => {
+    const photos = [...document.querySelectorAll("img.avenue-photo")] as HTMLImageElement[];
+    if (photos.length < 4) return false;
+    await Promise.all(photos.map((img) => img.decode().catch(() => undefined)));
+    return photos.every((img) => img.complete && img.naturalWidth > 0 && img.classList.contains("in"));
+  });
+  await page.waitForTimeout(200);
+}
+
+function cardSharpness(file: string): number {
+  return Number(execFileSync("python3", ["-c", `
+import subprocess, sys
+path = sys.argv[1]
+probe = subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","csv=p=0", path], text=True)
+w, h = [int(part) for part in probe.strip().split(",")]
+crop_h = max(40, int(h * 0.32))
+crop_y = int(h * 0.48)
+raw = subprocess.check_output(["ffmpeg","-v","error","-i", path, "-vf", f"crop={w}:{crop_h}:0:{crop_y},format=gray", "-f","rawvideo","-pix_fmt","gray","-"])
+acc = 0
+n = 0
+for y in range(1, crop_h - 1):
+    row = y * w
+    for x in range(1, w - 1):
+        i = row + x
+        lap = 4 * raw[i] - raw[i - 1] - raw[i + 1] - raw[i - w] - raw[i + w]
+        acc += lap * lap
+        n += 1
+print(f"{acc / n:.2f}")
+`, file], { encoding: "utf8" }).trim());
+}
 
 async function shot(page: Page, name: string): Promise<void> {
   await page.evaluate(() => {
@@ -32,7 +65,9 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.getByText("Hub Light")).toBeVisible();
   await expect(page.getByText("Full Lantern")).toBeVisible();
   await expect(page.locator(".kicker-row")).toContainText("0 of 2");
+  await waitForCardArt(page);
   await shot(page, "hub-390");
+  expect(cardSharpness("/opt/cursor/artifacts/hub-previews/hub-390.png")).toBeGreaterThan(80);
 
   await page.getByRole("button", { name: "Plans" }).click();
   const paywall = page.locator("[data-screen='paywall']");
@@ -84,7 +119,24 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.locator("[data-screen='home']")).toBeVisible();
+  await waitForCardArt(page);
   await shot(page, "hub-1440");
+  expect(cardSharpness("/opt/cursor/artifacts/hub-previews/hub-1440.png")).toBeGreaterThan(80);
   await expect(page.locator(".bottom-nav")).toBeHidden();
   await expect(page.locator(".header-nav")).toBeVisible();
+});
+
+test("hub hero and card art stay painted offline", async ({ page, context }) => {
+  await page.goto("/");
+  await expect(page.locator("[data-screen='home']")).toBeVisible();
+  await page.waitForFunction(() => navigator.serviceWorker?.controller != null);
+  await waitForCardArt(page);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("[data-screen='home']")).toBeVisible();
+  const hero = await page.locator(".hero img:visible").first().evaluate((img) => (img as HTMLImageElement).naturalWidth);
+  expect(hero).toBeGreaterThan(0);
+  const cards = await page.locator("img.avenue-photo").evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).naturalWidth));
+  expect(cards.length).toBeGreaterThanOrEqual(4);
+  expect(cards.every((width) => width > 0)).toBe(true);
 });

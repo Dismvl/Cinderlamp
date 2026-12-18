@@ -93,6 +93,8 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       const next = playDir({ account: draft.account, hub: draft.hub }, props.mode, dir, new Date().toISOString(), covered);
       draft.account = next.account;
       draft.hub = next.hub;
+      const current = currentRun(next.hub, props.mode);
+      if (current?.won && current.over && !current.afterglow) go({ name: "ember-result", mode: props.mode });
     });
   };
 
@@ -143,7 +145,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
   const freeLeft = props.mode === "daily" ? Math.max(0, 1 - run.undosUsed) : Math.max(0, 3 - run.undosUsed);
   const undoLabel = !run.undo ? "Undo" : freeLeft > 0 ? `Undo · ${freeLeft}` : perk ? "Undo" : "Undo · 60 Coins";
   return (
-    <main class="screen ember-play" data-screen="ember" data-mode={props.mode} data-date={run.date ?? ""} data-grid={grid} data-moves={run.moves} data-skin={skin}>
+    <main class="screen ember-play" data-screen="ember" data-mode={props.mode} data-date={run.date ?? ""} data-grid={grid} data-moves={run.moves} data-skin={skin} data-locked={run.won && !run.afterglow && !run.over ? "yes" : "no"}>
       <TopBar title={AVENUE_NAME.ember} onBack={() => go({ name: "home" })} />
       <div class="segmented" role="radiogroup" aria-label="Ember mode">
         <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "ember", mode: "daily" })}>Daily</button>
@@ -210,8 +212,8 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       {run.won && !run.afterglow && !run.over && (
         <div class="scrim solid" role="presentation" data-sheet="target">
           <div class="sheet result-enter" role="dialog" aria-labelledby="ember-clear">
-            <h2 id="ember-clear">Target reached</h2>
-            <p class="help">{run.clearMoves} moves · par {run.par}. The daily result is locked.</p>
+            <h2 id="ember-clear" data-headline>Target reached</h2>
+            <p class="help" data-headline>{run.clearMoves} moves · par {run.par}. The daily result is locked.</p>
             {!reducedMotion(save) && <Particles />}
             <div class="result-actions" data-actions>
               <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "ember-result", mode: props.mode })}>Finish</button>

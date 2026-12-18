@@ -211,6 +211,9 @@ export function SlotArt(props: { art: { file: string; alt: string; focal: { x: n
             class="avenue-photo"
             style={{ objectPosition: `${props.art.focal.x * 100}% ${props.art.focal.y * 100}%` }}
             onLoad={(event) => event.currentTarget.classList.add("in")}
+            ref={(img) => {
+              if (img?.complete && img.naturalWidth > 0) img.classList.add("in");
+            }}
             onError={() => setFailed(true)}
           />
         </picture>

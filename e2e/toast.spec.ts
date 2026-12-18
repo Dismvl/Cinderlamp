@@ -28,6 +28,18 @@ async function toastClearsButtons(page: Page): Promise<void> {
       const label = (await buttons.nth(index).innerText()).replace(/\s+/g, " ");
       expect(overlaps, `${label} toast=${JSON.stringify(toastBox)} button=${JSON.stringify(box)}`).toBe(false);
     }
+    const headlines = page.locator("[data-headline]:visible");
+    const heads = await headlines.count();
+    for (let index = 0; index < heads; index++) {
+      const box = await headlines.nth(index).boundingBox();
+      if (!box || box.width < 2 || box.height < 2) continue;
+      const overlaps = toastBox!.x < box.x + box.width
+        && toastBox!.x + toastBox!.width > box.x
+        && toastBox!.y < box.y + box.height
+        && toastBox!.y + toastBox!.height > box.y;
+      const label = (await headlines.nth(index).innerText()).replace(/\s+/g, " ");
+      expect(overlaps, `${label} toast=${JSON.stringify(toastBox)} headline=${JSON.stringify(box)}`).toBe(false);
+    }
   }
 }
 
@@ -122,6 +134,12 @@ test("ember target sheet toast clears Keep glowing under reduced motion", async 
   const overlaps = toastBox!.x < box!.x + box!.width && toastBox!.x + toastBox!.width > box!.x
     && toastBox!.y < box!.y + box!.height && toastBox!.y + toastBox!.height > box!.y;
   expect(overlaps).toBe(false);
+  const headline = page.getByRole("heading", { name: "Target reached" });
+  const head = await headline.boundingBox();
+  expect(head).toBeTruthy();
+  const coversHeadline = toastBox!.x < head!.x + head!.width && toastBox!.x + toastBox!.width > head!.x
+    && toastBox!.y < head!.y + head!.height && toastBox!.y + toastBox!.height > head!.y;
+  expect(coversHeadline).toBe(false);
 });
 
 test("mirrorwick results toast clears the buttons", async ({ page }) => {

@@ -214,6 +214,7 @@ test("ember clear with reduced motion", async ({ page }) => {
   if (await page.locator("[data-moves]").getAttribute("data-moves") === before) await page.keyboard.press("ArrowLeft");
   const finish = page.getByRole("button", { name: "Finish" });
   await expect(finish).toBeVisible();
+  await page.waitForTimeout(1000);
   await finish.click();
   await expect(page.locator("[data-screen='ember-result']")).toBeVisible();
   await page.waitForTimeout(3200);
@@ -325,6 +326,9 @@ test("starpeaks cold load", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Skip" })).toHaveCount(0);
   const ground = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   expect(ground).toBe("rgb(18, 32, 42)");
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1200);
+  await page.locator("[data-avenue='starpeaks']").click();
+  await expect(page.locator("[data-screen='starpeaks'] .sp-board-wrap")).toBeVisible();
+  await page.waitForTimeout(1200);
   await keep(page, "starpeaks-cold-load");
 });

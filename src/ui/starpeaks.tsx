@@ -278,10 +278,10 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
       {(run.won || run.over) && (
         <div class="scrim solid" role="presentation">
           <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
-            <h2 id="sp-end">{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
+            <h2 id="sp-end" data-headline>{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
             {run.won ? (
               <>
-                <p class="result-meta">Par ✦{run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
+                <p class="result-meta" data-headline>Par ✦{run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
                 {run.seals > 0 && <p class="seal-row celebrate" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
                 <pre class="share-card">{share}</pre>
               </>

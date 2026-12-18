@@ -608,7 +608,10 @@ h1, h2, .greeting, .streak-num, .top-title {
   .mw-vials { gap: 6px; }
 }
 
-.screen.sp-play { padding-left: 8px; padding-right: 8px; }
+.screen.sp-play { padding-left: 8px; padding-right: 8px; animation: board-in 200ms ease-out; }
+@keyframes board-in { from { opacity: 0; } to { opacity: 1; } }
+.sp-play[data-won="yes"] > :not(.topbar):not(.scrim),
+.ember-play[data-locked="yes"] > :not(.topbar):not(.scrim) { visibility: hidden; }
 .sp-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .sp-name { margin: 0; font-family: var(--font-display); }
 .pip-chip { border-radius: 999px; border: 1px solid var(--c-border); background: transparent; color: var(--c-text-2); min-height: 36px; padding: 0 12px; }
@@ -868,6 +871,10 @@ button.quiet { margin-top: 8px; background: transparent; color: var(--c-text-2);
 }
 :root[data-motion="full"] .result-enter { animation: result-in 240ms ease-out; }
 :root[data-motion="full"] .celebrate { animation: celebrate 3s ease-out; }
+:root[data-motion="full"] .screen.sp-play { animation: board-in 200ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .screen.sp-play { animation: none; }
+}
 .stuck-sheet { gap: 12px; max-height: calc(100dvh - 24px); overflow: auto; }
 .stuck-top { display: flex; justify-content: space-between; align-items: center; }
 .stuck-wallet { display: flex; gap: 10px; margin: 0; font-size: 12.5px; color: #AFC4C4; }

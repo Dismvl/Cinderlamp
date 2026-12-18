@@ -59,5 +59,6 @@ test("the daily page takes the keyboard and shares a result", async ({ page }) =
   await expect(result).toContainText("5 of 5 solved");
   await expect(result.locator(".share-card")).toContainText(`Almanac #${number}`);
   await expect(result.locator(".share-card")).not.toContainText(day.clues[0]!.answer);
+  await page.waitForTimeout(260);
   await shot(page, "almanac-results-390");
 });

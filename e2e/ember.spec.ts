@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { puzzleDateFrom } from "../src/core/time";
-import { moveFloor, moveGame, newDaily, parMoves, targetValue, valuesOf, type Dir } from "../src/games/ember/engine";
+import { canMove, moveFloor, moveGame, newDaily, parMoves, targetValue, valuesOf, type Dir } from "../src/games/ember/engine";
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
 const KEY: Record<Dir, string> = { left: "ArrowLeft", right: "ArrowRight", up: "ArrowUp", down: "ArrowDown" };
@@ -187,6 +187,56 @@ test("ember board shows the 32, 64 and 128 tiles", async ({ page }) => {
   await shot(page, "ember-tiles-32-64-128");
   const well = await page.locator(".board-well").first().evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(well).toBe("rgb(18, 32, 42)");
+});
+
+test("a winning merge that also ends the board skips Target reached", async ({ page }) => {
+  const date = puzzleDateFrom(new Date());
+  const game = newDaily(date);
+  const pair = Math.log2(targetValue(date)) - 1;
+  const board = [3, 4, 5, 6, 5, 6, 3, 4, 4, 3, 6, 5, 6, 5, 4, 3];
+  board[0] = pair;
+  board[1] = pair;
+  const moved = moveGame({ ...game, board: board.slice() }, "left");
+  expect(canMove(moved.game.board)).toBe(false);
+  const run = {
+    ...game,
+    board,
+    mode: "daily",
+    date,
+    runSeed: null,
+    target: targetValue(date),
+    par: parMoves(date),
+    attempt: 1,
+    won: false,
+    over: false,
+    pure: true,
+    credited: false,
+    clearMoves: null,
+    clearUndos: 0,
+    seals: 0,
+    afterglow: false,
+    afterglowMax: 128,
+    moves: moveFloor(date) - 1,
+  };
+  await page.addInitScript((saved) => localStorage.setItem("cinderlamp.v1", saved), JSON.stringify({
+    version: 3,
+    howToSeen: true,
+    settings: { theme: "mistlit-garden" },
+    hub: { ember: { best: 0, pureClears: 0, daily: run, endless: null } },
+  }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Ember 2048/ }).click();
+  await expect(page.locator("[data-screen='ember']")).toBeVisible();
+  const before = await page.locator("[data-moves]").getAttribute("data-moves");
+  const result = page.locator("[data-screen='ember-result']");
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(200);
+  if (!(await result.isVisible()) && (await page.locator("[data-moves]").getAttribute("data-moves")) === before) {
+    await page.keyboard.press("ArrowLeft");
+  }
+  await expect(result).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Target reached" })).toHaveCount(0);
 });
 
 test("dusk almanac keeps the dark board well", async ({ page }) => {
