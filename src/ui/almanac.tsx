@@ -256,7 +256,7 @@ function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
       {props.run.seals > 0 && <p class="seal-row" aria-label={`${props.run.seals} seals`}>{Array.from({ length: props.run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5 14.2 8.2 20.2 9 15.6 13.2 16.8 19.2 12 16.2 7.2 19.2 8.4 13.2 3.8 9 9.8 8.2Z" fill="#F3A97A" /></svg>)}</p>}
       <ul class="learn">
         {day.clues.map((clue, index) => (
-          <li key={clue.order}><strong>{clue.answer}</strong> {clue.fact_note} <span class="meta">{pips[index] === "clean" ? "Clean" : pips[index] === "hinted" ? "Hinted" : "Revealed"}</span></li>
+          <li key={clue.order} data-clue={index + 1}><strong>{clue.answer}</strong> {clue.fact_note} <span class="meta">{pips[index] === "clean" ? "Clean" : pips[index] === "hinted" ? "Hinted" : "Revealed"}</span></li>
         ))}
       </ul>
       <pre class="share-card" aria-label={card.fallback}>{card.text}</pre>

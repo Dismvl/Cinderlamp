@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { HUB_V1_EPOCH, puzzleDateFrom, puzzleNumber } from "../src/core/time";
+import { settleFade } from "./settle";
 import { moveFloor, newDaily, parMoves, targetValue } from "../src/games/ember/engine";
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
@@ -68,7 +69,7 @@ test("ember clear and the achievement toast", async ({ page }) => {
   const finish = page.getByRole("button", { name: "Finish" });
   await expect(finish).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Achievement: First Light, +25 Coins");
-  await page.waitForTimeout(300);
+  await settleFade(page, ".result-enter");
   for (const root of roots) {
     mkdirSync(root, { recursive: true });
     await page.screenshot({ path: `${root}/ember-target-390.png` });

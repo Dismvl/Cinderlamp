@@ -13,7 +13,7 @@ async function toastClearsButtons(page: Page): Promise<void> {
   await expect(toast).toBeVisible();
   for (const width of [390, 360, 1440]) {
     await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(220);
     const toastBox = await toast.boundingBox();
     expect(toastBox).toBeTruthy();
     const buttons = page.locator("button:visible");
@@ -39,6 +39,20 @@ async function toastClearsButtons(page: Page): Promise<void> {
         && toastBox!.y + toastBox!.height > box.y;
       const label = (await headlines.nth(index).innerText()).replace(/\s+/g, " ");
       expect(overlaps, `${label} toast=${JSON.stringify(toastBox)} headline=${JSON.stringify(box)}`).toBe(false);
+    }
+    if (width === 390 || width === 1440) {
+      const clues = page.locator(".learn li:visible");
+      const lines = await clues.count();
+      for (let index = 0; index < lines; index++) {
+        const box = await clues.nth(index).boundingBox();
+        if (!box || box.width < 2 || box.height < 2) continue;
+        const overlaps = toastBox!.x < box.x + box.width
+          && toastBox!.x + toastBox!.width > box.x
+          && toastBox!.y < box.y + box.height
+          && toastBox!.y + toastBox!.height > box.y;
+        const label = (await clues.nth(index).innerText()).replace(/\s+/g, " ");
+        expect(overlaps, `${label} toast=${JSON.stringify(toastBox)} clue=${JSON.stringify(box)}`).toBe(false);
+      }
     }
   }
 }

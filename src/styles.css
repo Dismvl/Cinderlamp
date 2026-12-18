@@ -50,7 +50,7 @@ h1, h2, .greeting, .streak-num, .top-title {
 }
 .screen {
   width: min(440px, 100%);
-  padding: 18px 16px 40px;
+  padding: 18px 16px calc(40px + var(--toast-slot, 0px));
 }
 .topbar {
   display: grid;
@@ -224,7 +224,7 @@ h1, h2, .greeting, .streak-num, .top-title {
   width: min(480px, 100%);
   background: var(--c-surface);
   border-radius: 22px 22px 0 0;
-  padding: 18px 16px 28px;
+  padding: 18px 16px calc(28px + var(--toast-slot, 0px));
   border: 1px solid var(--c-border-subtle);
 }
 .sheet h2 { margin: 0 0 8px; }
@@ -756,7 +756,7 @@ button.quiet { margin-top: 8px; background: transparent; color: var(--c-text-2);
   background: #1A2D39; border-top: 1px solid #34525F; z-index: 6;
 }
 .bottom-nav button { min-height: 52px; min-width: 64px; background: none; border: 0; color: #AFC4C4; }
-.screen.hub { padding-bottom: 108px; }
+.screen.hub { padding-bottom: calc(108px + var(--toast-slot, 0px)); }
 .wardrobe-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--c-border-subtle); }
 .wardrobe-swatch { width: 56px; height: 56px; border-radius: 12px; background: #23305C; flex: none; position: relative; overflow: hidden; }
 .theme-swatch { display: grid; grid-template-columns: 1fr 18px; grid-template-rows: 1fr 18px; }
@@ -842,7 +842,7 @@ button.quiet { margin-top: 8px; background: transparent; color: var(--c-text-2);
   }
   .header-nav button { background: none; border: 0; color: #EEF4EF; min-height: 44px; padding: 0; }
   .bottom-nav { display: none; }
-  .screen.hub { padding-bottom: 40px; width: min(1080px, 100%); }
+  .screen.hub { padding-bottom: calc(40px + var(--toast-slot, 0px)); width: min(1080px, 100%); }
 }
 .wax-glyph { width: 18px; height: 18px; display: block; }
 .result-enter { animation: result-in 240ms ease-out; }

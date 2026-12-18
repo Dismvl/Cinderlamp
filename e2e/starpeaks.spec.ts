@@ -1,6 +1,8 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { puzzleDateFrom } from "../src/core/time";
+import { settleFade } from "./settle";
 
 const pack = JSON.parse(readFileSync("src/games/starpeaks/content/daily.json", "utf8")) as {
   boards: { date: string; layout: string; stock: number[][]; solution: [string, number][] }[];
@@ -27,6 +29,21 @@ async function expectCardsFit(page: Page): Promise<void> {
     }
     return height >= 44;
   })).toBe(true);
+}
+
+function meanLuma(file: string, box: { x: number; y: number; width: number; height: number }, viewportWidth: number): number {
+  return Number(execFileSync("python3", ["-c", `
+import subprocess, sys
+path, x, y, w, h, vw = sys.argv[1:]
+probe = subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries","stream=width,height","-of","csv=p=0", path], text=True)
+iw, ih = [int(part) for part in probe.strip().split(",")]
+scale = iw / float(vw)
+x, y, w, h = (max(0, int(float(v) * scale)) for v in (x, y, w, h))
+w = max(1, min(w, iw - x))
+h = max(1, min(h, ih - y))
+raw = subprocess.check_output(["ffmpeg","-v","error","-i", path, "-vf", f"crop={w}:{h}:{x}:{y},format=gray", "-f","rawvideo","-pix_fmt","gray","-"])
+print(f"{sum(raw) / len(raw):.2f}")
+`, file, String(box.x), String(box.y), String(box.width), String(box.height), String(viewportWidth)], { encoding: "utf8" }).trim());
 }
 
 async function shot(page: Page, name: string): Promise<void> {
@@ -90,7 +107,7 @@ test("the daily solution clears the constellation", async ({ page }) => {
   await expect(page.locator(".share-card")).toContainText("Tonight:");
   await expect(page.locator(".share-card")).toContainText("best streak");
   await expect(page.locator(".sp-tray")).toHaveCount(0);
-  await page.waitForTimeout(320);
+  await settleFade(page, ".result-enter");
   await shot(page, "starpeaks-results-390");
 });
 
@@ -110,7 +127,24 @@ test("starpeaks shows each signed-off card back", async ({ page }) => {
     }));
     await page.goto("/");
     await page.locator("[data-avenue='starpeaks']").click();
-    await expect(page.locator(`.sp-card.${klass}`).first()).toBeVisible();
+    const card = page.locator(`.sp-card.${klass}`).first();
+    await expect(card).toBeVisible();
+    await settleFade(page, ".screen.sp-play");
     await shot(page, name);
+    const box = await card.boundingBox();
+    expect(box).toBeTruthy();
+    const shipped = meanLuma(`/opt/cursor/artifacts/hub-previews/${name}.png`, box!, page.viewportSize()?.width ?? 390);
+    await page.waitForFunction(() => {
+      const screen = document.querySelector(".screen.sp-play");
+      if (!screen) return false;
+      const opacity = getComputedStyle(screen).opacity;
+      const anims = screen.getAnimations({ subtree: true });
+      return opacity === "1" && anims.every((anim) => anim.playState === "finished" || anim.playState === "idle");
+    });
+    const steadyPath = `/tmp/${name}-steady.png`;
+    await page.screenshot({ path: steadyPath });
+    const steady = meanLuma(steadyPath, box!, page.viewportSize()?.width ?? 390);
+    console.log(`R6-BACK ${name} shipped=${shipped.toFixed(2)} steady=${steady.toFixed(2)}`);
+    expect(Math.abs(shipped - steady) / steady).toBeLessThan(0.06);
   }
 });

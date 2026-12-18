@@ -224,22 +224,9 @@ export function Toast(): JSX.Element | null {
       const node = host.current;
       if (!node) return;
       const toastBox = node.getBoundingClientRect();
-      const height = toastBox.height || 48;
-      let ceiling = window.innerHeight;
-      for (const el of document.querySelectorAll("[data-actions], [data-headline], .share-card")) {
-        if (!(el instanceof HTMLElement) || node.contains(el)) continue;
-        const style = getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden") continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 8 || rect.height < 8 || rect.bottom < 0 || rect.top > window.innerHeight) continue;
-        if (rect.top < ceiling) ceiling = rect.top;
-      }
-      const bar = document.querySelector(".topbar");
-      const safeTop = (bar?.getBoundingClientRect().bottom ?? 0) + 12;
-      const above = ceiling - 12 - height;
-      const top = above >= safeTop ? above : safeTop;
-      const lift = Math.max(12, window.innerHeight - (top + height));
-      node.style.setProperty("--toast-lift", `${Math.round(lift)}px`);
+      const height = Math.max(48, Math.round(toastBox.height));
+      document.documentElement.style.setProperty("--toast-slot", `${height + 12}px`);
+      node.style.setProperty("--toast-lift", "12px");
     };
     place();
     const frame = window.requestAnimationFrame(place);
@@ -249,6 +236,7 @@ export function Toast(): JSX.Element | null {
       window.cancelAnimationFrame(frame);
       window.clearInterval(pulse);
       window.removeEventListener("resize", place);
+      document.documentElement.style.removeProperty("--toast-slot");
     };
   }, [toast]);
   if (!toast) return null;

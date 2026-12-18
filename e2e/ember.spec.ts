@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { puzzleDateFrom } from "../src/core/time";
+import { settleFade } from "./settle";
 import { canMove, moveFloor, moveGame, newDaily, parMoves, targetValue, valuesOf, type Dir } from "../src/games/ember/engine";
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
@@ -136,7 +137,7 @@ test("ember results show the moves, the par, and a pure clear", async ({ page })
   await page.goto("/");
   await page.getByRole("button", { name: /Ember 2048/ }).click();
   await expect(page.locator("[data-screen='ember-result']")).toBeVisible();
-  await page.waitForTimeout(320);
+  await settleFade(page, ".result-enter");
   await expect(page.locator(".ember-result-score")).toHaveText(String(moveFloor(date)));
   await expect(page.locator(".share-card")).toContainText(`${moveFloor(date)} moves`);
   await expect(page.locator(".pure-badge")).toHaveText("✦ Pure");

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { HUB_V1_EPOCH, puzzleDateFrom, puzzleNumber } from "../src/core/time";
+import { settleFade } from "./settle";
 
 const bank = JSON.parse(readFileSync("src/games/almanac/bank.json", "utf8")) as {
   days: { theme_title: string; clues: { answer: string; clue: string }[] }[];
@@ -59,6 +60,9 @@ test("the daily page takes the keyboard and shares a result", async ({ page }) =
   await expect(result).toContainText("5 of 5 solved");
   await expect(result.locator(".share-card")).toContainText(`Almanac #${number}`);
   await expect(result.locator(".share-card")).not.toContainText(day.clues[0]!.answer);
-  await page.waitForTimeout(260);
+  await settleFade(page, ".result-enter");
   await shot(page, "almanac-results-390");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await settleFade(page, ".result-enter");
+  await shot(page, "almanac-results-1440");
 });
