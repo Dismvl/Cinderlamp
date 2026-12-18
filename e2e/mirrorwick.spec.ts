@@ -163,7 +163,12 @@ for (const item of STUCK_CASES) {
     await expect(dialog).toHaveAttribute("data-stuck-state", item.id);
     await expect(dialog).toHaveAttribute("data-primary", item.primary);
     await expect(dialog.getByRole("button", { name: "Close" })).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Watch a short ad" }).or(dialog.getByRole("button", { name: "Watch an ad" }))).toBeVisible();
+    if (item.id === "E") {
+      await expect(dialog.getByRole("button", { name: /Watch an ad/i })).toHaveCount(0);
+      await expect(dialog.getByRole("button", { name: "Watch a short ad" })).toHaveCount(0);
+    } else {
+      await expect(dialog.getByRole("button", { name: "Watch a short ad" })).toBeVisible();
+    }
     await expect(dialog).toContainText(`You have ${item.coins} Coins`);
     if (item.id === "C1") await expect(dialog).toContainText("Buy 3 & rewind · 150 coins");
     if (item.id === "C1") await expect(dialog).not.toContainText("50 Coins");

@@ -75,7 +75,7 @@ export function Paywall(props: { reason: PaywallReason }): JSX.Element {
       </section>
       <section class="panel">
         <h2>Themes and skins</h2>
-        <p>Themes are {usd(PRICING.themeMin)} to {usd(PRICING.themeMax)}. Cathedral Glass is {usd(PRICING.cathedral)}, and All-Access includes it too. Lamplit Cabinet and Dusk Almanac are {usd(PRICING.themeMin)} each.</p>
+        <p>Lamplit Cabinet, Cathedral Glass &amp; more, included in All-Access.</p>
       </section>
       <p class="free-path">Free forever: every daily game, streaks, sharing and every accessibility setting.</p>
       <div class="pay-actions">

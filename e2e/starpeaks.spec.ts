@@ -88,6 +88,9 @@ test("the daily solution clears the constellation", async ({ page }) => {
   }
   await expect(page.locator("[data-result='win']")).toBeVisible();
   await expect(page.locator(".share-card")).toContainText("Tonight:");
+  await expect(page.locator(".share-card")).toContainText("best streak");
+  await expect(page.locator(".sp-tray")).toHaveCount(0);
+  await page.waitForTimeout(320);
   await shot(page, "starpeaks-results-390");
 });
 

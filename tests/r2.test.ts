@@ -46,7 +46,9 @@ describe("stuck sheet affordability", () => {
       rewindSub: "Free · 2 of 2 left this level",
       showStarter: true,
     });
-    expect(planStuck({ ...base, coins: 420, tokens: 2, lives: 3, freeRewinds: 0, added: true })).toMatchObject({ state: "E", primary: "none", vialNote: "Vial already added" });
+    const ended = planStuck({ ...base, coins: 420, tokens: 2, lives: 3, freeRewinds: 0, added: true });
+    expect(ended).toMatchObject({ state: "E", primary: "none", vialNote: "Vial already added", adLabel: null });
+    expect(ended.rewindTitle).toBe("Rewind to before the stuck pour");
     expect(planStuck({ ...base, coins: 420, tokens: 2, lives: 0, freeRewinds: 0, added: false })).toMatchObject({
       state: "F",
       restartDisabled: true,

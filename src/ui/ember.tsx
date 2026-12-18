@@ -153,8 +153,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
         <div class="ember-stats" style={desktop ? { width: emberSpan(cell) } : undefined}>
           <div>
             <span>Target</span>
-            <strong>{run.target}</strong>
-            {run.target != null && <span class="ember-ghost" aria-hidden="true">{run.target}</span>}
+            <strong class="target-line">{run.target}{run.target != null && <GhostTile value={run.target} />}</strong>
           </div>
           <div><span>Moves</span><strong>{run.moves}</strong></div>
           <div><span>Par</span><strong>{run.par}</strong></div>
@@ -209,16 +208,19 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
         <button class="play-btn ghost ad-hook" type="button" data-hit data-hook="rewarded-ad" onClick={() => showToast("The store build plays the ad.")}>Watch an ad</button>
       </div>
       {run.won && !run.afterglow && !run.over && (
-        <div class="scrim" role="presentation">
-          <div class="sheet" role="dialog" aria-labelledby="ember-clear">
+        <div class="scrim solid" role="presentation" data-sheet="target">
+          <div class="sheet result-enter" role="dialog" aria-labelledby="ember-clear">
             <h2 id="ember-clear">Target reached</h2>
             <p class="help">{run.clearMoves} moves · par {run.par}. The daily result is locked.</p>
-            <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "ember-result", mode: props.mode })}>Finish</button>
-            <button class="play-btn wide ghost" type="button" data-hit onClick={() => updateSave((draft) => {
-              const next = keepGlowing({ account: draft.account, hub: draft.hub }, props.mode);
-              draft.account = next.account;
-              draft.hub = next.hub;
-            })}>Keep glowing</button>
+            {!reducedMotion(save) && <Particles />}
+            <div class="result-actions" data-actions>
+              <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "ember-result", mode: props.mode })}>Finish</button>
+              <button class="play-btn wide ghost" type="button" data-hit onClick={() => updateSave((draft) => {
+                const next = keepGlowing({ account: draft.account, hub: draft.hub }, props.mode);
+                draft.account = next.account;
+                draft.hub = next.hub;
+              })}>Keep glowing</button>
+            </div>
           </div>
         </div>
       )}
@@ -260,6 +262,7 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
       {props.run.pure && props.run.won && <p class="pure-badge">✦ Pure</p>}
       {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
       {seals > 0 && <p class="seal-row celebrate" aria-label={`${seals} seals`}><SealMarks count={seals} /></p>}
+      <Celebration />
       <pre class="share-card">{share}</pre>
       <div class="result-actions result-enter" data-actions>
         <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
@@ -278,6 +281,34 @@ function shareText(run: EmberRun, moves: number, seals = sealCount(moves, run.pa
   const pure = run.pure ? "✦ Pure" : `↶ ${run.clearUndos || 1} Undo`;
   const lines = [0, 1, 2, 3].map((row) => valuesOf(run.board).slice(row * 4, row * 4 + 4).map(glyph).join(""));
   return [`Ember 2048 #${number} · 🔥${run.target}`, `${moves} moves (par ${run.par}) · ${pure}`, "🕯".repeat(seals), ...lines, "cinderlamp.app/e"].join("\n");
+}
+
+function reducedMotion(save: { settings: { reducedMotion: "system" | "on" | "off" } }): boolean {
+  if (save.settings.reducedMotion === "on") return true;
+  if (save.settings.reducedMotion === "off") return false;
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function Particles(): JSX.Element {
+  return (
+    <div class="particles" aria-hidden="true">
+      {Array.from({ length: 14 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}
+    </div>
+  );
+}
+
+function Celebration(): JSX.Element {
+  const { save } = useSnap();
+  if (reducedMotion(save)) return <></>;
+  return <Particles />;
+}
+
+function GhostTile(props: { value: number }): JSX.Element {
+  return (
+    <span class="ember-ghost" data-value={props.value} aria-hidden="true">
+      <svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.2 7.2 4.6H10.8L7.9 6.7 9 10.2 6 8.1 3 10.2 4.1 6.7 1.2 4.6H4.8Z" fill="#FFF8EE" /></svg>
+    </span>
+  );
 }
 
 function TileMotif(props: { value: number }): JSX.Element {

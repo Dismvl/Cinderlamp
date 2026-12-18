@@ -225,12 +225,12 @@ export function Toast(): JSX.Element | null {
       if (!node) return;
       const toastBox = node.getBoundingClientRect();
       let top = window.innerHeight;
-      for (const el of document.querySelectorAll("button")) {
+      for (const el of document.querySelectorAll("[data-actions], .share-card")) {
         if (!(el instanceof HTMLElement) || node.contains(el)) continue;
         const style = getComputedStyle(el);
-        if (style.display === "none" || style.visibility === "hidden" || style.pointerEvents === "none") continue;
+        if (style.display === "none" || style.visibility === "hidden") continue;
         const rect = el.getBoundingClientRect();
-        if (rect.width < 8 || rect.height < 8 || rect.bottom < 100 || rect.top > window.innerHeight - 4) continue;
+        if (rect.width < 8 || rect.height < 8 || rect.bottom < 0 || rect.top > window.innerHeight) continue;
         if (rect.top < top) top = rect.top;
       }
       const lift = Math.max(12, window.innerHeight - top + toastBox.height + 12);

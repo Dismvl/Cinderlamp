@@ -27,6 +27,7 @@ export function AlmanacScreen(): JSX.Element {
   const today = view.today;
   const run = currentAlmanac(save.hub);
   const [flash, setFlash] = useState(false);
+  const [adOffer, setAdOffer] = useState(false);
   const [nextReady, setNextReady] = useState(false);
   const skin = activeEntry(save.account, "almanac", "book-skin")?.id ?? "";
 
@@ -99,6 +100,11 @@ export function AlmanacScreen(): JSX.Element {
   };
 
   const hint = () => {
+    const member = isAdFree(save.account, "almanac");
+    if (run && !member && run.hintsFreeLeft <= 0 && run.hintsPaid < 2 && run.clues[run.clueIndex]?.phase === "play") {
+      setAdOffer(true);
+      return;
+    }
     const outcome = { status: "none" as "free" | "paid" | "broke" | "none" | "plans" };
     updateSave((draft) => {
       const next = hintAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString());
@@ -207,9 +213,18 @@ export function AlmanacScreen(): JSX.Element {
           draft.hub = next.hub;
         })}>⌫</button>
         <button class="play-btn ghost" type="button" data-hit disabled={clue.phase !== "play"} onClick={hint}>{hintLabel}</button>
-        <button class="play-btn ghost ad-hook" type="button" data-hit data-hook="rewarded-ad" onClick={() => showToast("The store build plays the ad.")}>Watch an ad</button>
         <button class="play-btn" type="button" data-hit disabled={clue.phase !== "play" || !filled(clue)} onClick={light}>Light</button>
       </div>
+      {adOffer && !isAdFree(save.account, "almanac") && (
+        <div class="scrim solid" role="presentation">
+          <div class="sheet" role="dialog" aria-labelledby="almanac-ad" data-hook="rewarded-ad">
+            <h2 id="almanac-ad">Spark Hint</h2>
+            <p>Watch an ad for one Spark Hint. Ads are not playing in this build.</p>
+            <button class="play-btn wide" type="button" data-hit data-hook="rewarded-ad" onClick={() => { showToast("The store build plays the ad."); setAdOffer(false); }}>Watch an ad</button>
+            <button class="play-btn wide ghost" type="button" data-hit onClick={() => setAdOffer(false)}>Not now</button>
+          </div>
+        </div>
+      )}
       {clue.phase === "fact" && (
         <div class="scrim" role="presentation">
           <div class="sheet" role="dialog" aria-labelledby="almanac-fact">

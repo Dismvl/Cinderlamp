@@ -259,7 +259,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         </div>
         </div>
       </div>
-      <div class="sp-tray">
+      {!(run.won || run.over) && <div class="sp-tray">
         <button class={`sp-pile ${run.pulse === "stock" ? "pulse" : ""}`} type="button" data-hit aria-label="Draw" disabled={run.drawn >= run.stock.length || run.won} onClick={() => act({ kind: "draw" })}>
           <span class={`sp-mini ${back}`} />
           <span class="sp-count">{stars}</span>
@@ -274,9 +274,9 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         <button class="play-btn ghost" type="button" data-hit disabled={!run.undo || run.over} onClick={undo}>{run.undosUsed < freeUndo ? "Undo" : "Undo · 50"}</button>
         <button class="play-btn ghost" type="button" data-hit onClick={hint}>Hint</button>
         {props.mode !== "daily" && <button class="play-btn ghost" type="button" data-hit disabled={run.won} onClick={rescue}>+3 stars · 75</button>}
-      </div>
+      </div>}
       {(run.won || run.over) && (
-        <div class="scrim" role="presentation">
+        <div class="scrim solid" role="presentation">
           <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
             <h2 id="sp-end">{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
             {run.won ? (
@@ -406,7 +406,7 @@ function shareText(run: SpRun, name: string): string {
   const bar = `${"✨".repeat(cells)}${"⬛".repeat(Math.max(0, 10 - cells))}`;
   const clean = run.seals === 3 ? " · Clean" : "";
   const retry = run.attempt > 1 ? ` · try ${run.attempt}` : "";
-  return [`Starpeaks #${number} · Tonight: ${name}`, `✦${left} stars left (par ${run.par}) · streak ${run.maxStreak}${retry}${clean}`, "🌕".repeat(run.seals), bar, "cinderlamp.app/s"].join("\n");
+  return [`Starpeaks #${number} · Tonight: ${name}`, `✦${left} stars left (par ${run.par}) · best streak ${run.maxStreak}${retry}${clean}`, "🌕".repeat(run.seals), bar, "cinderlamp.app/s"].join("\n");
 }
 
 function cover(save: SaveV2, today: string): Set<string> {

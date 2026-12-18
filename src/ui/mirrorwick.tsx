@@ -122,24 +122,28 @@ export function MirrorwickScreen(): JSX.Element {
             : "One pour moves the room and the reflection."}
         {run.par != null ? <span>{" "}Par&nbsp;{run.par}.</span> : null}
       </p>
-      <Board title="The room" board={run.room} capacity={run.C} sorted={counts.room} total={counts.total} skin={skin} selected={selected} onPick={pour} side="room" />
-      <Board title="The reflection" board={run.mirror} capacity={run.C} sorted={counts.mirror} total={counts.total} skin={skin} selected={selected} onPick={pour} side="mirror" />
-      <div class="mw-tools">
-        <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("rewind")}>
-          {run.freeRewinds > 0 ? `Rewind · ${run.freeRewinds}` : "Rewind"}
-        </button>
-        <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("restart")}>
-          Restart
-        </button>
-      </div>
-      {run.won && (
+      {!run.won && (
         <>
+          <Board title="The room" board={run.room} capacity={run.C} sorted={counts.room} total={counts.total} skin={skin} selected={selected} onPick={pour} side="room" />
+          <Board title="The reflection" board={run.mirror} capacity={run.C} sorted={counts.mirror} total={counts.total} skin={skin} selected={selected} onPick={pour} side="mirror" />
+          <div class="mw-tools">
+            <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("rewind")}>
+              {run.freeRewinds > 0 ? `Rewind · ${run.freeRewinds}` : "Rewind"}
+            </button>
+            <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("restart")}>
+              Restart
+            </button>
+          </div>
+        </>
+      )}
+      {run.won && (
+        <div class="result-stack result-enter">
           <pre class="share-card" aria-label={mirrorwickFallback(run)}>{mirrorwickShare(run)}</pre>
-          <div class="result-actions result-enter" data-actions>
+          <div class="result-actions" data-actions>
             <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>
             <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
           </div>
-        </>
+        </div>
       )}
       {showSheet && (
         <Stuck
@@ -164,7 +168,8 @@ export function MirrorwickScreen(): JSX.Element {
 function mirrorwickShare(run: MwRun): string {
   const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : run.tutorial + 1;
   const par = run.par != null ? ` · par ${run.par}` : "";
-  return [`Mirrorwick #${number} · Both sides sorted${par}`, `${run.moves} pours`, "cinderlamp.app/m"].join("\n");
+  const pours = run.moves === 1 ? "1 pour" : `${run.moves} pours`;
+  return [`Mirrorwick #${number} · Both sides sorted${par}`, pours, "cinderlamp.app/m"].join("\n");
 }
 
 function mirrorwickFallback(run: MwRun): string {
@@ -220,6 +225,17 @@ function Board(props: {
       </div>
     </section>
   );
+}
+
+function WalletIcon(props: { kind: "coin" | "token" | "life" }): JSX.Element {
+  const ink = "#AFC4C4";
+  if (props.kind === "coin") {
+    return <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="none" stroke={ink} stroke-width="1.6" /><circle cx="12" cy="12" r="3" fill="none" stroke={ink} stroke-width="1.4" /></svg>;
+  }
+  if (props.kind === "token") {
+    return <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 7a5 5 0 1 0 1.5 7.5M8 6l1.2 4 4-1.2" fill="none" stroke={ink} stroke-width="1.6" stroke-linecap="round" /></svg>;
+  }
+  return <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 19s-6-3.6-6-7.6a3.2 3.2 0 0 1 6-1.4 3.2 3.2 0 0 1 6 1.4C18 15.4 12 19 12 19z" fill={ink} /></svg>;
 }
 
 function watchAd(): void {
@@ -298,10 +314,10 @@ function Stuck(props: { run: MwRun; coins: number; onClose: () => void }): JSX.E
     <div class="scrim" role="presentation">
       <div class="sheet stuck-sheet" role="dialog" aria-labelledby="stuck-title" data-sheet="stuck" data-stuck-state={plan.state} data-primary={plan.primary}>
         <div class="stuck-top">
-          <p class="stuck-wallet" aria-label={`You have ${props.coins} Coins, ${tokens} tokens, ${lives} lives`}>
-            <span>{props.coins}</span>
-            <span>{tokens}</span>
-            <span>{lives}</span>
+          <p class="stuck-wallet" aria-label={`You have ${props.coins} Coins, ${tokens} Step-Backs, ${lives} lives`}>
+            <span><WalletIcon kind="coin" />{props.coins}</span>
+            <span><WalletIcon kind="token" />{tokens}</span>
+            <span><WalletIcon kind="life" />{lives}</span>
           </p>
           <button class="icon-btn stuck-close" type="button" data-hit aria-label="Close" onClick={props.onClose}>×</button>
         </div>
@@ -309,9 +325,6 @@ function Stuck(props: { run: MwRun; coins: number; onClose: () => void }): JSX.E
         <p class="help">No sequence of pours from here can sort both sides. The solver checked every path.</p>
         <p class="coin-line">You have {props.coins} Coins</p>
         {plan.vialNote && <p class="stuck-note">{plan.vialNote}</p>}
-        {plan.primary === "none" && (
-          <button class="stuck-pill ad-row" type="button" data-hit data-hook="rewarded-ad" onClick={watchAd}>Watch an ad</button>
-        )}
         {plan.primary !== "none" && (
           <div class="stuck-primary">
             <strong>+1 vial to both sides</strong>

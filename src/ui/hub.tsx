@@ -201,13 +201,16 @@ export function SlotArt(props: { art: { file: string; alt: string; focal: { x: n
   if (!failed) {
     return (
       <span class={`avenue-art ${props.fallback}`}>
+        <img class="avenue-blur" src={`${base}@1x.webp`} alt="" aria-hidden="true" />
         <picture>
           <source type="image/avif" srcSet={`${base}@1x.avif 1x, ${base}@2x.avif 2x, ${base}@3x.avif 3x`} />
           <source type="image/webp" srcSet={`${base}@1x.webp 1x, ${base}@2x.webp 2x, ${base}@3x.webp 3x`} />
           <img
             src={`${base}@2x.webp`}
             alt={props.art.alt}
+            class="avenue-photo"
             style={{ objectPosition: `${props.art.focal.x * 100}% ${props.art.focal.y * 100}%` }}
+            onLoad={(event) => event.currentTarget.classList.add("in")}
             onError={() => setFailed(true)}
           />
         </picture>

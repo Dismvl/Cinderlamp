@@ -94,7 +94,7 @@ function StatusChip(props: { on: boolean; label: string; price: number | null; q
 
 const BACKS: Record<string, { fill: string; ink: string; mark: string }> = {
   "starpeaks_card_back.starlit_default": { fill: "#23305C", ink: "#8FA0D8", mark: "★" },
-  "starpeaks_card_back.astral_brass": { fill: "#6E4B24", ink: "#F2C879", mark: "✦" },
+  "starpeaks_card_back.astral_brass": { fill: "#6E4B24", ink: "#E6CFA0", mark: "✦" },
   "starpeaks_card_back.pressed_fern": { fill: "#1E3A2F", ink: "#9BD3A5", mark: "❧" },
   "starpeaks_card_back.silver_crescent": { fill: "#243044", ink: "#E7EEF6", mark: "☾" },
 };

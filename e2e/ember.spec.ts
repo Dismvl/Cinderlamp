@@ -136,6 +136,7 @@ test("ember results show the moves, the par, and a pure clear", async ({ page })
   await page.goto("/");
   await page.getByRole("button", { name: /Ember 2048/ }).click();
   await expect(page.locator("[data-screen='ember-result']")).toBeVisible();
+  await page.waitForTimeout(320);
   await expect(page.locator(".ember-result-score")).toHaveText(String(moveFloor(date)));
   await expect(page.locator(".share-card")).toContainText(`${moveFloor(date)} moves`);
   await expect(page.locator(".pure-badge")).toHaveText("✦ Pure");

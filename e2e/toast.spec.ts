@@ -80,6 +80,50 @@ test("ember results toast clears the buttons", async ({ page }) => {
   await toastClearsButtons(page);
 });
 
+test("ember target sheet toast clears Keep glowing under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const date = puzzleDateFrom(new Date());
+  const game = newDaily(date);
+  const tile = Math.log2(targetValue(date)) - 1;
+  await page.addInitScript((saved) => localStorage.setItem("cinderlamp.v1", saved), JSON.stringify({
+    version: 3,
+    howToSeen: true,
+    settings: { theme: "mistlit-garden", reducedMotion: "on" },
+    hub: {
+      ember: {
+        best: 0, pureClears: 0, endless: null,
+        daily: {
+          ...game,
+          board: [tile, tile, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          mode: "daily", date, runSeed: null,
+          target: targetValue(date), par: parMoves(date), attempt: 1,
+          won: false, over: false, pure: true, credited: false,
+          clearMoves: null, clearUndos: 0, seals: 0, afterglow: false, afterglowMax: 128,
+          moves: moveFloor(date) - 1,
+        },
+      },
+    },
+  }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Ember 2048/ }).click();
+  await expect(page.locator("[data-screen='ember']")).toBeVisible();
+  const before = await page.locator("[data-moves]").getAttribute("data-moves");
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(150);
+  if (await page.locator("[data-moves]").getAttribute("data-moves") === before) await page.keyboard.press("ArrowLeft");
+  const glowing = page.getByRole("button", { name: "Keep glowing" });
+  await expect(glowing).toBeVisible();
+  await expect(page.getByRole("status")).toBeVisible();
+  await page.waitForTimeout(150);
+  const toastBox = await page.getByRole("status").boundingBox();
+  const box = await glowing.boundingBox();
+  expect(toastBox && box).toBeTruthy();
+  const overlaps = toastBox!.x < box!.x + box!.width && toastBox!.x + toastBox!.width > box!.x
+    && toastBox!.y < box!.y + box!.height && toastBox!.y + toastBox!.height > box!.y;
+  expect(overlaps).toBe(false);
+});
+
 test("mirrorwick results toast clears the buttons", async ({ page }) => {
   const date = puzzleDateFrom(new Date());
   const board = [[1], [1], [2, 2]];
