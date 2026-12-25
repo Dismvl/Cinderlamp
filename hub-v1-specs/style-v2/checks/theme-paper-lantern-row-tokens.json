@@ -1,0 +1,39 @@
+{
+ "themes": {
+  "paper-lantern-row": {
+   "panes": {
+    "glyphInk": "#2B2118",
+    "tiles": {
+     "t2": "#F9F4EC",
+     "t4": "#DBB070",
+     "t8": "#FEF2E7",
+     "t16": "#EFAD6C",
+     "t32": "#B25900",
+     "t64": "#F89A72",
+     "t128": "#B4552D",
+     "t256": "#571A00",
+     "t512": "#92634F",
+     "t1024": "#521E34",
+     "t2048": "#654790",
+     "t4096": "#1E1830"
+    },
+    "tileInk": {
+     "t2": "#2B2118",
+     "t4": "#2B2118",
+     "t8": "#2B2118",
+     "t16": "#2B2118",
+     "t32": "#FFF8EE",
+     "t64": "#1E140D",
+     "t128": "#FFF8EE",
+     "t256": "#FFF8EE",
+     "t512": "#FFF3DA",
+     "t1024": "#FFE9B8",
+     "t2048": "#FFE9B8",
+     "t4096": "#FFE9B8"
+    }
+   },
+   "cvd_safe_verified": true,
+   "cvdRule": "2048-adjacent (studio lead ruling: numbers plus tier motifs are the colourblind coding). glyphInk is the general-gate input only; per-tile numeral ink is tileInk."
+  }
+ }
+}

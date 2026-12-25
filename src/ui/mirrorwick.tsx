@@ -5,7 +5,7 @@ import { TUTORIALS } from "../games/mirrorwick/daily";
 import type { SaveV2 } from "../core/persist";
 import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { planStuck, VIAL_COIN_COST, LIFE_REFILL_COST } from "../games/mirrorwick/stuck";
-import { go, showToast, updateSave, useSnap } from "../game/store";
+import { getSave, go, showToast, updateSave, useSnap } from "../game/store";
 import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
@@ -27,6 +27,7 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
   const [tutorial, setTutorial] = useState(props.mode === "story" ? (props.level ?? 6) : 0);
   const [selected, setSelected] = useState<number | null>(null);
   const [hiddenFor, setHiddenFor] = useState<string | null>(null);
+  const [holdBoard, setHoldBoard] = useState(false);
   const today = view.today;
   const run = currentMw(save.hub);
   const skin = activeEntry(save.account, "mirrorwick", "vial-style")?.id ?? "mirrorwick_vial_style.mirrorwick_default";
@@ -72,10 +73,16 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
       buzz(save.settings.haptics !== false, "quietNudge");
     } else {
       const reduced = motionReduced(save.settings.reducedMotion);
-      if (source && target) fly({ from: source.getBoundingClientRect(), to: target.getBoundingClientRect(), className: "mw-pour-ghost", ms: 600, reduced });
-      if (mirrorSource && mirrorTarget) fly({ from: mirrorSource.getBoundingClientRect(), to: mirrorTarget.getBoundingClientRect(), className: "mw-pour-ghost", ms: 600, delay: 90, reduced });
+      const wax = source instanceof HTMLElement ? getComputedStyle(source).getPropertyValue("--wax") || "#5C80D2" : "#5C80D2";
+      const pourHtml = `<span class="mw-liquid" style="background:${wax}"></span><span class="mw-stream" style="background:${wax}"></span>`;
+      if (source && target) fly({ from: source.getBoundingClientRect(), to: target.getBoundingClientRect(), className: "mw-pour-ghost", html: pourHtml, tiltDeg: 62, ms: 600, landMs: 300, reduced });
+      if (mirrorSource && mirrorTarget) fly({ from: mirrorSource.getBoundingClientRect(), to: mirrorTarget.getBoundingClientRect(), className: "mw-pour-ghost upright", html: pourHtml, ms: 600, delay: 90, landMs: 300, reduced });
       buzz(save.settings.haptics !== false, "softLand");
-      if (currentMw(save.hub)?.won) buzz(save.settings.haptics !== false, "success");
+      if (currentMw(getSave().hub)?.won) {
+        buzz(save.settings.haptics !== false, "success");
+        setHoldBoard(true);
+        window.setTimeout(() => setHoldBoard(false), reduced ? 200 : 900);
+      }
     }
   };
 
@@ -112,7 +119,7 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
     setSelected(null);
   };
   return (
-    <main class="screen mw-play" data-screen="mirrorwick" data-mode={mode} data-moves={run.moves} data-stuck={stuck ? "yes" : "no"}>
+    <main class="screen mw-play" data-theme-skin={skin.endsWith("willow_lanterns") ? "willow" : "default"} data-screen="mirrorwick" data-mode={mode} data-moves={run.moves} data-stuck={stuck ? "yes" : "no"}>
       <TopBar title={AVENUE_NAME.mirrorwick} onBack={() => go({ name: "home" })} trailing={<span class="moves-label">Moves {run.moves}</span>} />
       <div class="segmented" role="radiogroup" aria-label="Mirrorwick mode">
         <button type="button" role="radio" data-hit aria-checked={mode === "daily"} class={mode === "daily" ? "on" : ""} onClick={() => setMode("daily")}>
@@ -139,7 +146,7 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
             : "One pour moves the room and the reflection."}
         {run.par != null ? <span>{" "}Par&nbsp;{run.par}.</span> : null}
       </p>
-      {!run.won && (
+      {(!run.won || holdBoard) && (
         <>
           <Board title="The room" board={run.room} capacity={run.C} sorted={counts.room} total={counts.total} skin={skin} selected={selected} onPick={pour} side="room" />
           <Board title="The reflection" board={run.mirror} capacity={run.C} sorted={counts.mirror} total={counts.total} skin={skin} selected={selected} onPick={pour} side="mirror" />
@@ -153,7 +160,7 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
           </div>
         </>
       )}
-      {run.won && (
+      {run.won && !holdBoard && (
         <div class="result-stack result-enter">
           {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
           <span class="motes" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
@@ -258,7 +265,7 @@ function WalletIcon(props: { kind: "coin" | "token" | "life" }): JSX.Element {
 }
 
 function watchAd(): void {
-  showToast("The store build plays the ad.");
+  /* Ad playback stays in the store build. Player view stays quiet. */
 }
 
 function payPlaceholder(): void {

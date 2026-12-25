@@ -49,17 +49,17 @@ Unchanged from v2.0 except the block card: title "Fyrn" (Fraunces 560, 18 px) an
 |---|---|---|---|
 | Mirrorwick | Willow Lanterns | PASS, lowest 24.2 | true |
 | Starpeaks | Snowberry Night | PASS, lowest 20.1 (moon/star, tritanopia) | true |
-| Ember 2048 | Paper Lantern Row | FAIL, lowest 5.9 (8/16, deuteranopia) | false |
+| Ember 2048 | Paper Lantern Row | 2048-adjacent rule PASS (general every-pair gate FAIL, expected for a 12-tile ladder); lowest adjacent pair 21.4 normal, 20.7 deut, 20.8 prot, 20.6 trit | true |
 | Almanac | Fern Ink | PASS, stone vs slot 87.5 | true |
 | Fyrn | Kindled Coal Bed (was "Warm Stone Basin") | PASS, lowest 24.2 | true |
 
 Snowberry Night suits recoloured: sun #B44818 (4.69:1 on face), moon #3C3C78 (8.64:1), star #24786C (4.58:1). Shapes unchanged.
-Paper Lantern Row stays unverified: searching all hues (exact maximum on a coarse grid, heuristic search on finer grids), at most 10 fills can be pairwise ≥ 20 CIEDE2000 under every CVD type while keeping number ink ≥ 4.5:1, so no 12-tile ladder can pass. Numbers and corner motifs carry the tier. Brass rim 1.5 px #E0C99C on 128+ kept.
+Paper Lantern Row is now **cvd_safe_verified: true** under the 2048-adjacent rule. Studio lead ruling: in 2048 the numbers are the primary code, so numbers plus tier motifs count as the colourblind coding. Check: `python3 checks/theme_checks.py 2048-adjacent`. Criteria: (a) adjacent tiers n/2n ≥ 20 CIEDE2000 under normal, deut, prot and trit; (b) numeral ink ≥ 4.5:1 on its own tile (min 4.61, tile 32); (c) tier motifs spark 2–64, ember 128, flame 256–512, lantern 1024+, all present and distinct; 1.5 px #E0C99C brass rim on 128+ (rim vs board 10.27:1) covers the dark tiles; tiles 2–64 ≥ 3.41:1 vs board; (d) no red fills, no colour-only states. Fills recoloured within the paper-lantern gamut (light/deeper alternation, since a monotonic 12-step ramp cannot fit 11 steps of 20): 2 #F8F4EC→#F9F4EC, 4 #EED9B8→#DBB070, 8 #F0C38E→#FEF2E7, 16 #EFA66A→#EFAD6C, 32 #E5884E→#B25900 (ink #1E140D→#FFF8EE), 64 #D4683A→#F89A72, 128 #B9502F→#B4552D, 256 #9A3D2C→#571A00, 512 #7A2F33→#92634F, 1024 #592843→#521E34, 2048 #33204A→#654790, 4096 #1C1830→#1E1830. Trade-off: non-adjacent tiles can look alike (2 and 8 are both pale paper); the number and corner motif tell them apart.
 
 ## Open questions
 1. Combo wording: blockgame.md §10/§16.4 says "Smoldering combo ×N" with N = combo count, multiplier shown separately. The mocks label the multiplier, as asked later. Which ships?
 2. Resolved: Alley named the block game Fyrn.
 3. Share card: 1080 × 1080 as requested, but the shipped chat card is 1080 × 1350. Should a 1080 × 1350 version be added?
-4. Paper Lantern Row can't meet the 12-tile pair gate; accept number/motif coding, or change the gate for ladders?
+4. Resolved: studio lead ruling accepts numbers plus tier motifs for 2048; Paper Lantern Row passes the 2048-adjacent rule.
 5. Should the block game get its own Wardrobe slot (`block_piece_style`)?
 6. Should the hearth card get a painterly pass to match the shipped cards?

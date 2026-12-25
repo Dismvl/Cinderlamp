@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
 import { addDays, formatLongDate, greetingFor, isoWeekDates } from "../core/time";
 import { streakStage } from "../feel/tokens";
-import { go, updateSave, useSnap } from "../game/store";
+import { go, now, updateSave, useSnap } from "../game/store";
 import { costFor } from "../hub/account";
 import { AVENUES, type AvenueId } from "../hub/avenues";
 import { heldDayFor } from "../hub/hold";
@@ -31,7 +31,13 @@ function WeekRow(props: { today: string; cleared: Record<string, readonly string
         const played = (props.cleared[date] ?? []).length > 0;
         const held = date === props.heldDay;
         const state = played ? "cleared" : date > props.today || held ? "later" : props.covered.has(date) ? "covered" : date < props.today ? "missed" : "open";
-        return <li key={date} data-day={state} aria-label={`${date}, ${state}`}>{state === "missed" ? "–" : state === "covered" ? "leaf" : state === "cleared" ? "●" : ""}</li>;
+        const letter = ["M", "T", "W", "T", "F", "S", "S"][days.indexOf(date)] ?? "";
+        return (
+          <li key={date} data-day={state} data-today={date === props.today ? "yes" : "no"} aria-label={`${letter}, ${date}, ${state}`}>
+            <span class="week-mark">{state === "missed" ? "–" : state === "covered" ? "leaf" : state === "cleared" ? "●" : ""}</span>
+            <span class="week-letter">{letter}</span>
+          </li>
+        );
       })}
     </ol>
   );
@@ -54,7 +60,17 @@ function Motes(props: { count: number }): JSX.Element {
   const n = Math.min(16, props.count);
   return (
     <span class="motes" aria-hidden="true">
-      {Array.from({ length: n }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}
+      {Array.from({ length: n }, (_, index) => (
+        <i
+          key={index}
+          style={{
+            ["--i" as string]: String(index),
+            ["--dx" as string]: `${((index * 5) % 17) - 8}px`,
+            ["--rise" as string]: `${20 + (index % 9)}px`,
+            ["--life" as string]: `${900 + (index % 6) * 80}ms`,
+          }}
+        />
+      ))}
     </span>
   );
 }
@@ -91,7 +107,7 @@ export function Home(): JSX.Element {
   const { save, view } = useSnap();
   const [momentClosed, setMomentClosed] = useState(false);
   const model = homeModel(save, view.today);
-  const hour = new Date().getHours();
+  const hour = now().getHours();
   const done = new Set(save.hub.cleared[view.today] ?? []);
   const lineup = AVENUES.filter((avenue) => avenue.id !== "blockgame" || BLOCKGAME_ENABLED);
   const readyLeft = lineup.filter((avenue) => avenue.ready && !done.has(avenue.id));
@@ -128,17 +144,21 @@ export function Home(): JSX.Element {
           <span class="pill" data-flame={streakStage(model.streaks[model.primary].current).id}>{model.streaks[model.primary].current}-day streak · {streakStage(model.streaks[model.primary].current).name}</span>
         )}
       </section>
-      {model.light.litToday && !momentClosed && (
-        <section class="panel hub-moment" data-moment={model.light.fullToday ? "full" : "light"}>
-          <p>{model.light.fullToday ? "Every light is on" : "Today is lit"}</p>
-          <p class="help">{model.light.fullToday ? "Two daily activities cleared today." : "One daily activity done. 1 of 2 for Full Lantern."}</p>
-          <Motes count={model.light.fullToday ? 12 : 6} />
-          {model.light.fullToday && (
-            <div class="row-actions">
-              <button class="play-btn" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText("Cinderlamp · Full Lantern · every light is on."); }}>Share Full Lantern</button>
-              <button class="play-btn ghost" type="button" data-hit onClick={() => { setMomentClosed(true); updateSave((draft) => { draft.hub.handoffDismissedOn = view.today; }); }}>Close</button>
-            </div>
-          )}
+      {model.light.fullToday && !momentClosed && (
+        <section class="hub-moment hub-moment-compact" data-moment="full">
+          <p>Full Lantern</p>
+          <Motes count={8} />
+          <div class="row-actions">
+            <button class="play-btn" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText("Cinderlamp · Full Lantern · every light is on."); }}>Share</button>
+            <button class="play-btn ghost" type="button" data-hit onClick={() => { setMomentClosed(true); updateSave((draft) => { draft.hub.handoffDismissedOn = view.today; }); }}>Close</button>
+          </div>
+        </section>
+      )}
+      {model.light.litToday && !model.light.fullToday && (
+        <section class="panel hub-moment" data-moment="light">
+          <p>Today is lit</p>
+          <p class="help">One daily activity done. 1 of 2 for Full Lantern.</p>
+          <Motes count={6} />
         </section>
       )}
       <WeekRow today={view.today} cleared={save.hub.cleared} covered={homeCovered(save, view.today)} heldDay={heldDayFor(save.hub)} />
@@ -195,6 +215,19 @@ export function Home(): JSX.Element {
           const lit = done.has(avenue.id);
           const played = model.streaks[avenue.id].best > 0;
           const status = !avenue.ready ? "Coming soon" : lit ? "Cleared" : "Play";
+          if (avenue.id === "blockgame") {
+            return (
+              <button key={avenue.id} type="button" class="avenue avenue-wide" data-avenue={avenue.id} onClick={() => openAvenue(avenue.id)}>
+                <SlotArt art={avenue.art} glyph={avenue.glyph} fallback={avenue.fallback} />
+                <span class="avenue-copy">
+                  <span class="avenue-name">{AVENUE_NAME[avenue.id]}</span>
+                  <span class="avenue-hook">{avenue.hook}</span>
+                  <span class="status">{status} ›</span>
+                </span>
+                {played && <span class="streak-pill">{model.streaks[avenue.id].current}</span>}
+              </button>
+            );
+          }
           return (
             <button key={avenue.id} type="button" class="avenue" data-avenue={avenue.id} onClick={() => openAvenue(avenue.id)}>
               <SlotArt art={avenue.art} glyph={avenue.glyph} fallback={avenue.fallback} />

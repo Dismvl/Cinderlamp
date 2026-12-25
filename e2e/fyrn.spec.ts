@@ -157,6 +157,24 @@ test("Fyrn line clear, kindled banner, and results stills", async ({ page }) => 
   await openDaily(page);
   await expect(page.locator("[data-results='yes']")).toBeVisible();
   await expect(page.getByText("Blazing starts at 660")).toBeVisible();
+  await expect(page.locator("canvas[data-share-size='1080x1350']")).toHaveAttribute("data-share-ready", "yes");
+  const leaked = await page.evaluate(() => {
+    const nodes = [...document.querySelectorAll("[data-share-card], .share-card, .fyrn-share, canvas[data-share-size]")];
+    return nodes.filter((node) => {
+      const box = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      const shown = style.display !== "none" && style.visibility !== "hidden" && Number(style.opacity) > 0;
+      const inView = box.width > 1 && box.height > 1 && box.bottom > 0 && box.top < window.innerHeight && box.right > 0 && box.left < window.innerWidth;
+      return shown && inView;
+    }).map((node) => (node.textContent ?? "").trim());
+  });
+  expect(leaked).toEqual([]);
+  for (const selector of ["[data-share-card='text']", "[data-share-card='fyrn']"]) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box === null || box.x + box.width < 0 || box.y + box.height < 0).toBe(true);
+  }
+  const baselines = await page.locator(".bg-flames li > span:not(.help)").evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().bottom)));
+  expect(new Set(baselines).size).toBe(1);
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, "fyrn-daily-results-390");
 
@@ -174,4 +192,44 @@ test("Fyrn line clear, kindled banner, and results stills", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Rekindle · 75 Coins" })).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await shot(page, "fyrn-endless-results-390");
+});
+
+test("Fyrn share cards capture each daily stage at full size", async ({ page }) => {
+  const today = puzzleDateFrom(new Date());
+  const full = [0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff];
+  const stages = [
+    { name: "kindled", score: 320 },
+    { name: "glowing", score: 642 },
+    { name: "blazing", score: 720 },
+  ] as const;
+  for (const stage of stages) {
+    await page.addInitScript((saved) => localStorage.setItem("cinderlamp.v1", saved), dailySave(today, {
+      board: full,
+      dew: [9, 18, 27, 36],
+      tray: [4, 5, 6],
+      score: stage.score,
+      targetReached: true,
+      maxCombo: 2,
+      linesTotal: 17,
+      blooms: 10,
+    }));
+    await openDaily(page);
+    await expect(page.locator("[data-results='yes']")).toBeVisible();
+    await expect(page.locator("canvas[data-share-size='1080x1350']")).toHaveAttribute("data-share-ready", "yes");
+    for (const size of ["1080x1350", "1080x1080"] as const) {
+      const data = await page.locator(`canvas[data-share-size='${size}']`).evaluate((node) => (node as HTMLCanvasElement).toDataURL("image/png"));
+      const raw = Buffer.from(data.split(",")[1] ?? "", "base64");
+      expect(raw.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
+      const width = raw.readUInt32BE(16);
+      const height = raw.readUInt32BE(20);
+      const [wantW, wantH] = size.split("x").map(Number);
+      expect(width).toBe(wantW);
+      expect(height).toBe(wantH);
+      for (const root of [...roots, "/opt/cursor/artifacts"]) {
+        mkdirSync(root, { recursive: true });
+        const { writeFileSync } = await import("node:fs");
+        writeFileSync(`${root}/fyrn-share-card-${stage.name}-${size}.png`, raw);
+      }
+    }
+  }
 });

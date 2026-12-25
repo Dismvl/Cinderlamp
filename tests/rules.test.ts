@@ -51,6 +51,8 @@ describe("calendar", () => {
     expect(puzzleDateFrom(new Date(2026, 10, 4, 3, 0))).toBe("2026-11-04");
     expect(greetingFor(9)).toBe("Good morning");
     expect(greetingFor(13)).toBe("Good afternoon");
+    expect(greetingFor(17)).toBe("Good afternoon");
+    expect(greetingFor(18)).toBe("Good evening");
     expect(greetingFor(19)).toBe("Good evening");
     expect(localSeed("panes", "2026-12-17")).toBe(localSeed("panes", "2026-12-17"));
     expect(localSeed("panes", "2026-12-17")).not.toBe(localSeed("lanterns", "2026-12-17"));

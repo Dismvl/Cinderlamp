@@ -43,7 +43,7 @@ describe("customization catalog", () => {
   it("keeps the four themes and their catalog names", () => {
     expect(themes().map((item) => item.name)).toEqual(["Mistlit Garden", "Lamplit Cabinet", "Dusk Almanac", "Cathedral Glass"]);
     for (const item of CATALOG) expect(item.name.length).toBeGreaterThan(0);
-    expect(CATALOG).toHaveLength(20);
+    expect(CATALOG).toHaveLength(26);
   });
 
   it("unlocks defaults, owned items, and the whole catalog for All-Access", () => {

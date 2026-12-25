@@ -442,11 +442,9 @@
     "ember2048": {
       "name": "Paper Lantern Row",
       "slot": "ember2048_tile_skin",
-      "cvd_safe_verified": false,
-      "checkPalette": "FAIL",
-      "lowestPairCIEDE2000": 5.9,
-      "lowestPair": "t8/t16, deuteranopia",
-      "why": "Left unverified: a search over all hues (exact maximum on a coarse grid, heuristic search on finer grids) found at most 10 fills that are pairwise >= 20 CIEDE2000 under normal, deut, prot and trit while keeping number ink >= 4.5:1, so no 12-tile ladder can meet the gate. Numbers and corner motifs carry the tier. Brass rim 1.5 px #E0C99C on 128+ kept.",
+      "cvd_safe_verified": true,
+      "checkPalette": "FAIL (general every-pair gate; expected for a 12-tile ladder)",
+      "why": "Verified under the 2048-adjacent rule (studio lead ruling: in 2048 the numbers are the primary code, so numbers plus tier motifs count as the colourblind coding). Adjacent tiers n/2n are all >= 20 CIEDE2000 under normal, deut, prot and trit. The general every-pair gate still fails, which is expected because no 12-tile ladder can keep every pair 20 apart. Brass rim 1.5 px #E0C99C on 128+ kept.",
       "colours": {
         "bg": "#1A1622",
         "surface": "#241F2E",
@@ -458,49 +456,116 @@
         "board": "#211C2B",
         "empty": "#2C2636"
       },
-      "tiles": "default Ember ladder unchanged",
+      "tiles": {
+        "t2": "#F9F4EC",
+        "t4": "#DBB070",
+        "t8": "#FEF2E7",
+        "t16": "#EFAD6C",
+        "t32": "#B25900",
+        "t64": "#F89A72",
+        "t128": "#B4552D",
+        "t256": "#571A00",
+        "t512": "#92634F",
+        "t1024": "#521E34",
+        "t2048": "#654790",
+        "t4096": "#1E1830"
+      },
       "contrast": {
-        "lowestPair": [
-          5.9,
-          "t8/t16 deut"
-        ],
         "tilesVsBoard": {
-          "t2": 15.12,
-          "t4": 12.05,
-          "t8": 10.19,
-          "t16": 8.16,
-          "t32": 6.29,
-          "t64": 4.61,
-          "t128": 3.36,
-          "t256": 2.43,
-          "t512": 1.8,
-          "t1024": 1.43,
-          "t2048": 1.14,
-          "t4096": 1.04
+          "t2": 15.15,
+          "t4": 8.26,
+          "t8": 15.07,
+          "t16": 8.58,
+          "t32": 3.41,
+          "t64": 7.79,
+          "t128": 3.38,
+          "t256": 1.23,
+          "t512": 3.26,
+          "t1024": 1.26,
+          "t2048": 2.26,
+          "t4096": 1.03
         },
         "inkOnTile": {
-          "t2": 14.36,
-          "t4": 11.44,
-          "t8": 9.68,
-          "t16": 7.75,
-          "t32": 6.86,
-          "t64": 5.03,
-          "t128": 4.68,
-          "t256": 6.47,
-          "t512": 8.36,
-          "t1024": 9.73,
-          "t2048": 12.17,
-          "t4096": 14.39
+          "t2": 14.38,
+          "t4": 7.84,
+          "t8": 14.3,
+          "t16": 8.15,
+          "t32": 4.61,
+          "t64": 8.49,
+          "t128": 4.65,
+          "t256": 12.82,
+          "t512": 4.63,
+          "t1024": 11.04,
+          "t2048": 6.16,
+          "t4096": 14.33
         },
         "rimVsBoard": 10.27,
         "text": {
           "text/bg": 15.51,
           "muted/bg": 10.02
+        },
+        "lowestAdjacentPerView": {
+          "normal": [
+            21.4,
+            "t4/t8"
+          ],
+          "deut": [
+            20.7,
+            "t4/t8"
+          ],
+          "prot": [
+            20.8,
+            "t1024/t2048"
+          ],
+          "trit": [
+            20.6,
+            "t4/t8"
+          ]
         }
       },
       "preview": "themes/theme-ember2048-preview-390.png",
       "swatch": "themes/theme-ember2048-swatch.png",
-      "status": "proposal for the Wardrobe; prices not set"
+      "status": "proposal for the Wardrobe; prices not set",
+      "cvdRule": "2048-adjacent",
+      "adjacent2048": {
+        "result": "PASS",
+        "lowestAdjacentPerView": {
+          "normal": [
+            21.4,
+            "t4/t8"
+          ],
+          "deut": [
+            20.7,
+            "t4/t8"
+          ],
+          "prot": [
+            20.8,
+            "t1024/t2048"
+          ],
+          "trit": [
+            20.6,
+            "t4/t8"
+          ]
+        },
+        "minNumeralInk": 4.61
+      },
+      "tileInk": {
+        "t2": "#2B2118",
+        "t4": "#2B2118",
+        "t8": "#2B2118",
+        "t16": "#2B2118",
+        "t32": "#FFF8EE",
+        "t64": "#1E140D",
+        "t128": "#FFF8EE",
+        "t256": "#FFF8EE",
+        "t512": "#FFF3DA",
+        "t1024": "#FFE9B8",
+        "t2048": "#FFE9B8",
+        "t4096": "#FFE9B8"
+      },
+      "tilesPrevious": "default Ember ladder",
+      "previousLowestPairCIEDE2000_defaultLadder": 5.9,
+      "previousLowestPair_defaultLadder": "t8/t16, deuteranopia"
     },
     "almanac": {
       "name": "Fern Ink",

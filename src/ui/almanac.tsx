@@ -96,6 +96,21 @@ export function AlmanacScreen(): JSX.Element {
         draft.account = next.books.account;
         draft.hub = next.books.hub;
       });
+      if (placed) {
+        const stone = [...document.querySelectorAll(".stone")].find((node) => node.textContent === event.key.toUpperCase());
+        const blank = document.querySelector(".almanac-blanks .blank:not(.locked)");
+        if (stone && blank) {
+          fly({
+            from: stone.getBoundingClientRect(),
+            to: blank.getBoundingClientRect(),
+            className: "stone-flight",
+            ms: 180,
+            landMs: 140,
+            label: event.key.toUpperCase(),
+            reduced: motionReduced(save.settings.reducedMotion),
+          });
+        }
+      }
       if (!placed) {
         setFlash(true);
         window.setTimeout(() => setFlash(false), 220);
@@ -140,17 +155,23 @@ export function AlmanacScreen(): JSX.Element {
   const bank = source.letter_bank;
   const columns = bank.length <= 10 ? 5 : 6;
   const step = clue.ladder ?? 0;
-  const hintLabel = step >= 2
-    ? (save.account.coins < 60 ? `Reveal · 60 · ${save.account.coins}` : "Reveal · 60")
-    : step === 1 ? "Hint · light the stones" : "Hint · first letter";
+  const hintSpent = clue.phase !== "play";
+  const hintLabel = hintSpent
+    ? "Light · used"
+    : step >= 2
+      ? (save.account.coins < 60 ? `Reveal · 60 · ${save.account.coins}` : "Reveal · 60")
+      : step === 1 ? "Hint · light the stones" : "Hint · first letter";
   const lit = new Set<number>();
   if (clue.lit) {
     const need = new Map<string, number>();
     for (const letter of source.answer) need.set(letter, (need.get(letter) ?? 0) + 1);
     bank.forEach((letter, index) => {
       const left = need.get(letter) ?? 0;
-      if (left > 0) {
+      const lockedOrPlaced = clue.placed.includes(index);
+      if (left > 0 && !lockedOrPlaced) {
         lit.add(index);
+        need.set(letter, left - 1);
+      } else if (left > 0) {
         need.set(letter, left - 1);
       }
     });
@@ -223,6 +244,7 @@ export function AlmanacScreen(): JSX.Element {
                     to: blank.getBoundingClientRect(),
                     className: "stone-flight",
                     ms: 180,
+                    landMs: 140,
                     label: letter,
                     reduced: motionReduced(save.settings.reducedMotion),
                   });
@@ -242,7 +264,7 @@ export function AlmanacScreen(): JSX.Element {
           draft.account = next.account;
           draft.hub = next.hub;
         })}>⌫</button>
-        <button class="play-btn ghost" type="button" data-hit data-hint-step={step + 1} disabled={clue.phase !== "play" || (step >= 2 && save.account.coins < 60)} onClick={() => { if (step >= 2) setRevealOffer(true); else hint(); }}>{hintLabel}</button>
+        <button class={`play-btn ghost ${hintSpent ? "hint-used" : ""}`} type="button" data-hit data-hint-step={step + 1} disabled={hintSpent || (step >= 2 && save.account.coins < 60)} aria-disabled={hintSpent || (step >= 2 && save.account.coins < 60)} aria-label={hintSpent ? "Light · used" : hintLabel} onClick={() => { if (step >= 2) setRevealOffer(true); else hint(); }}>{hintLabel}</button>
         <button class="play-btn" type="button" data-hit disabled={clue.phase !== "play" || !filled(clue)} onClick={light}>Light</button>
       </div>
       {revealOffer && (
@@ -259,8 +281,8 @@ export function AlmanacScreen(): JSX.Element {
         <div class="scrim solid" role="presentation">
           <div class="sheet" role="dialog" aria-labelledby="almanac-ad" data-hook="rewarded-ad">
             <h2 id="almanac-ad">Hint</h2>
-            <p>Watch an ad for one hint step. Ads are not playing in this build.</p>
-            <button class="play-btn wide" type="button" data-hit data-hook="rewarded-ad" onClick={() => { hint(true); showToast("The store build plays the ad."); setAdOffer(false); }}>Watch an ad</button>
+            <p>Watch an ad for one hint step.</p>
+            <button class="play-btn wide" type="button" data-hit data-hook="rewarded-ad" onClick={() => { hint(true); setAdOffer(false); }}>Watch an ad</button>
             <button class="play-btn wide ghost" type="button" data-hit onClick={() => setAdOffer(false)}>Not now</button>
           </div>
         </div>
