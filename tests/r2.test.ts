@@ -7,12 +7,12 @@ import { QUIET_SLOT, shipsInRelease, slotNeedsQuietLine, visibleItems } from "..
 describe("wardrobe release gate", () => {
   it("shows signed-off items and hides the rest until debug", () => {
     const release = visibleItems("tile-skin", "ember", false).map((item) => item.name);
-    expect(release).toEqual(["Ember (default)"]);
+    expect(release).toEqual(["Ember (default)", "Paper Lantern Row"]);
     expect(release).not.toContain("Terracotta Hearth");
     const debug = visibleItems("tile-skin", "ember", true).map((item) => item.name);
     expect(debug).toContain("Terracotta Hearth");
     const vials = visibleItems("vial-style", "mirrorwick", false).map((item) => item.id);
-    expect(vials).toEqual(["mirrorwick_vial_style.mirrorwick_default"]);
+    expect(vials).toEqual(["mirrorwick_vial_style.mirrorwick_default", "mirrorwick_vial_style.willow_lanterns"]);
     expect(visibleItems("vial-style", "mirrorwick", true).map((item) => item.id)).toContain("mirrorwick_vial_style.quiet_house");
     expect(visibleItems("theme", "hub", false).map((item) => item.name)).toEqual([
       "Mistlit Garden",
@@ -22,8 +22,8 @@ describe("wardrobe release gate", () => {
     expect(visibleItems("theme", "hub", true).map((item) => item.name)).toContain("Dusk Almanac");
     expect(visibleItems("book-skin", "almanac", false).map((item) => item.name)).toContain("Gilded Herbarium");
     expect(visibleItems("book-skin", "almanac", false).map((item) => item.name)).not.toContain("Linen Folio");
-    expect(slotNeedsQuietLine("tile-skin", "ember")).toBe(true);
-    expect(slotNeedsQuietLine("vial-style", "mirrorwick")).toBe(true);
+    expect(slotNeedsQuietLine("tile-skin", "ember")).toBe(false);
+    expect(slotNeedsQuietLine("vial-style", "mirrorwick")).toBe(false);
     expect(slotNeedsQuietLine("theme", "hub")).toBe(false);
     expect(slotNeedsQuietLine("card-back", "starpeaks")).toBe(false);
     expect(QUIET_SLOT).toBe("More styles are on the way");

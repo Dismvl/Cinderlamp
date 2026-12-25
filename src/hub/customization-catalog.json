@@ -54,6 +54,12 @@
         "almanac"
       ],
       "default_item": "almanac_book_skin.almanac_default"
+    },
+    {
+      "slot": "block_piece_style",
+      "name": "Fyrn piece style",
+      "applies_to": ["blockgame"],
+      "default_item": "block_piece_style.hearth_default"
     }
   ],
   "items": [
@@ -319,6 +325,84 @@
       "affects_gameplay": false,
       "release_version": "1.0",
       "sort_order": 4
+    },
+    {
+      "id": "mirrorwick_vial_style.willow_lanterns",
+      "slot": "mirrorwick_vial_style",
+      "name": "Willow Lanterns",
+      "description": "Willow leaves over a green night well. Wax identities stay.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 10
+    },
+    {
+      "id": "starpeaks_card_back.snowberry_night",
+      "slot": "starpeaks_card_back",
+      "name": "Snowberry Night",
+      "description": "Snowberry sprig card back with recoloured suits.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 2.49,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 10
+    },
+    {
+      "id": "ember2048_tile_skin.paper_lantern_row",
+      "slot": "ember2048_tile_skin",
+      "name": "Paper Lantern Row",
+      "description": "Paper lantern fills. Numbers and tier motifs carry the rank.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 2.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 10
+    },
+    {
+      "id": "almanac_book_skin.fern_ink",
+      "slot": "almanac_book_skin",
+      "name": "Fern Ink",
+      "description": "Fern ink stones on a deep green page.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 10
+    },
+    {
+      "id": "block_piece_style.hearth_default",
+      "slot": "block_piece_style",
+      "name": "Hearth (default)",
+      "description": "Default Fyrn coal bed.",
+      "unlock": "free",
+      "price_usd": null,
+      "is_default": true,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 1
+    },
+    {
+      "id": "block_piece_style.kindled_coal_bed",
+      "slot": "block_piece_style",
+      "name": "Kindled Coal Bed",
+      "description": "Warmer well and ash for the Fyrn hearth.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 2.49,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 2
     }
   ]
 }

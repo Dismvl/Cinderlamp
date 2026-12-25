@@ -21,7 +21,7 @@ import {
 import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
-import { go, showToast, updateSave, useSnap } from "../game/store";
+import { getSave, go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
 import { AVENUE_NAME } from "./names";
@@ -36,6 +36,7 @@ const BACK: Record<string, string> = {
   "starpeaks_card_back.astral_brass": "back-brass",
   "starpeaks_card_back.pressed_fern": "back-fern",
   "starpeaks_card_back.silver_crescent": "back-crescent",
+  "starpeaks_card_back.snowberry_night": "back-snowberry",
 };
 
 export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }): JSX.Element {
@@ -44,10 +45,13 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
   const run = currentRun(save.hub, props.mode);
   const [classic, setClassic] = useState(false);
   const [shake, setShake] = useState<number | null>(null);
+  const [holdBoard, setHoldBoard] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
   const [desktop, setDesktop] = useState(false);
-  const back = BACK[activeEntry(save.account, "starpeaks", "card-back")?.id ?? ""] ?? "back-starlit";
+  const backId = activeEntry(save.account, "starpeaks", "card-back")?.id ?? "";
+  const back = BACK[backId] ?? "back-starlit";
+  const snowberry = backId.endsWith("snowberry_night");
 
   useEffect(() => {
     updateSave((draft) => {
@@ -130,9 +134,16 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
           from: cardNode.getBoundingClientRect(),
           to: discard.getBoundingClientRect(),
           className: "sp-flight",
+          html: cardNode.innerHTML,
+          rotateDeg: 6,
           ms: 220,
+          landMs: 160,
           reduced: motionReduced(save.settings.reducedMotion),
         });
+      }
+      if (currentRun(getSave().hub, props.mode)?.won) {
+        setHoldBoard(true);
+        window.setTimeout(() => setHoldBoard(false), motionReduced(save.settings.reducedMotion) ? 200 : 380);
       }
     }
     if (outcome.status === "illegal" && action.kind !== "draw" && action.id != null) {
@@ -217,7 +228,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
   const perk = isAdFree(save.account, "starpeaks");
   const freeUndo = props.mode === "daily" ? 1 : perk ? 3 : 1;
   return (
-    <main class="screen sp-play" data-screen="starpeaks" data-mode={props.mode} data-layout={run.layout} data-top={run.topRank} data-stars={stars} data-removed={run.removed.join(",")} data-won={run.won ? "yes" : "no"}>
+    <main class="screen sp-play" data-theme-skin={snowberry ? "snowberry" : "default"} data-screen="starpeaks" data-mode={props.mode} data-layout={run.layout} data-top={run.topRank} data-stars={stars} data-removed={run.removed.join(",")} data-won={run.won ? "yes" : "no"}>
       <TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />
       <div class="segmented" role="radiogroup" aria-label="Starpeaks mode">
         <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "daily" })}>Daily</button>
@@ -276,13 +287,13 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         </div>
         </div>
       </div>
-      {!(run.won || run.over) && <div class="sp-tray">
+      {(!(run.won || run.over) || holdBoard) && <div class="sp-tray">
         <button class={`sp-pile ${run.pulse === "stock" ? "pulse" : ""}`} type="button" data-hit aria-label="Draw" disabled={run.drawn >= run.stock.length || run.won} onClick={() => act({ kind: "draw" })}>
           <span class={`sp-mini ${back}`} />
           <span class="sp-count">{stars}</span>
         </button>
         <div class="sp-discard" aria-label={`Discard ${RANKS[run.topRank]}`}>
-          <MiniCard rank={run.topRank} suit={run.topSuit} classic={classic} />
+          <MiniCard rank={run.topRank} suit={run.topSuit} classic={classic} snowberry={snowberry} />
         </div>
         <button class={`sp-moon ${run.wild ? "ready" : ""} ${run.armed ? "armed" : ""}`} type="button" data-hit aria-label={run.wild ? "Moon Wild" : `Moon gauge ${run.gauge}`} style={{ ["--gauge" as string]: `${(run.gauge / 5) * 100}%` }} disabled={!run.wild} onClick={moon}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 3.2a8 8 0 1 0 5.6 12.4A7 7 0 0 1 15 3.2z" fill="#F3A97A" /></svg>
@@ -292,7 +303,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         <button class="play-btn ghost" type="button" data-hit onClick={hint}>Hint</button>
         {props.mode !== "daily" && <button class="play-btn ghost" type="button" data-hit disabled={run.won} onClick={rescue}>+3 stars · 75</button>}
       </div>}
-      {(run.won || run.over) && (
+      {(run.won || run.over) && !holdBoard && (
         <div class="scrim solid" role="presentation">
           <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
             <h2 id="sp-end" data-headline>{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
@@ -401,13 +412,14 @@ function CardFace(props: {
         if (props.open) props.onPlay();
       }}
     >
-      {props.open && <MiniCard rank={face[0]} suit={face[1]} classic={props.classic} />}
+      {props.open && <MiniCard rank={face[0]} suit={face[1]} classic={props.classic} snowberry={props.back === "back-snowberry"} />}
     </button>
   );
 }
 
-function MiniCard(props: { rank: number; suit: number; classic: boolean }): JSX.Element {
-  const ink = INK[props.suit] ?? INK[0];
+function MiniCard(props: { rank: number; suit: number; classic: boolean; snowberry?: boolean }): JSX.Element {
+  const snow = ["#1F2A44", "#B44818", "#3C3C78", "#24786C"];
+  const ink = (props.snowberry ? snow[props.suit] : INK[props.suit]) ?? INK[0];
   const pip = props.classic ? CLASSIC[props.suit] : SUIT[props.suit];
   return (
     <span class="sp-face" style={{ color: ink }}>

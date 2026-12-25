@@ -71,8 +71,24 @@ function clamp(value: number): number {
   return Math.max(0, Math.min(255, value));
 }
 
+const PAPER: readonly TileTier[] = [
+  { exp: 1, value: 2, stage: "Spark", fill: "#F9F4EC", ink: "#2B2118" },
+  { exp: 2, value: 4, stage: "Spark", fill: "#DBB070", ink: "#2B2118" },
+  { exp: 3, value: 8, stage: "Spark", fill: "#FEF2E7", ink: "#2B2118" },
+  { exp: 4, value: 16, stage: "Spark", fill: "#EFAD6C", ink: "#2B2118" },
+  { exp: 5, value: 32, stage: "Spark", fill: "#B25900", ink: "#FFF8EE" },
+  { exp: 6, value: 64, stage: "Spark", fill: "#F89A72", ink: "#1E140D" },
+  { exp: 7, value: 128, stage: "Ember", fill: "#B4552D", ink: "#FFF8EE", rim: "#E0C99C" },
+  { exp: 8, value: 256, stage: "Flame", fill: "#571A00", ink: "#FFF8EE", rim: "#E0C99C" },
+  { exp: 9, value: 512, stage: "Flame", fill: "#92634F", ink: "#FFF3DA", rim: "#E0C99C" },
+  { exp: 10, value: 1024, stage: "Lantern", fill: "#521E34", ink: "#FFE9B8", rim: "#E0C99C" },
+  { exp: 11, value: 2048, stage: "Lantern", fill: "#654790", ink: "#FFE9B8", rim: "#E0C99C" },
+  { exp: 12, value: 4096, stage: "Lantern", fill: "#1E1830", ink: "#FFE9B8", rim: "#E0C99C" },
+];
+
 const SKINS: Record<string, readonly TileTier[]> = {
   "ember2048_tile_skin.ember_default": GLOW,
+  "ember2048_tile_skin.paper_lantern_row": PAPER,
   "ember2048_tile_skin.terracotta_hearth": HEARTH,
   "ember2048_tile_skin.frosted_glass": FROST,
   "ember2048_tile_skin.brass_sconce": BRASS,
@@ -88,6 +104,9 @@ export function tierFor(assetRef: string, value: number): TileTier {
   let chosen = tiers[0]!;
   for (const tier of tiers) {
     if (value >= tier.value) chosen = tier;
+  }
+  if (assetRef === "ember2048_tile_skin.paper_lantern_row") {
+    return chosen.value >= 128 ? { ...chosen, rim: "#E0C99C" } : chosen;
   }
   const rim = emberRim(chosen.value);
   return rim ? { ...chosen, rim } : chosen;

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { motionReduced } from "../feel/flight";
+import { activeEntry } from "../hub/account";
 import {
   CONTINUE_COST,
   DAILY_TARGET,
@@ -29,11 +30,12 @@ import {
   retryDaily,
   shareCard,
 } from "../games/blockgame/session";
+import { FyrnShareCard } from "./fyrnshare";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
 const TONE = ["rose", "iris", "marigold", "seafoam"] as const;
-const GLYPH = ["◆", "●", "▲", "■"] as const;
+const GLYPH = ["diamond", "circle", "triangle", "square"] as const;
 const STAGE_FILE = ["kindled", "glowing", "blazing"] as const;
 
 export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Element {
@@ -44,6 +46,7 @@ export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Eleme
   const [clearing, setClearing] = useState<{ cells: Set<string>; lines: number; bloom: number; paint: number[] } | null>(null);
   const today = view.today;
   const reduced = motionReduced(save.settings.reducedMotion);
+  const pieceStyle = activeEntry(save.account, "blockgame", "piece-style")?.id ?? "";
 
   useEffect(() => {
     updateSave((draft) => {
@@ -128,7 +131,7 @@ export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Eleme
   const moteCount = clearing ? Math.min(16, 10 + (clearing.bloom > 0 ? 3 : 0)) : 0;
 
   return (
-    <main class="screen blockgame" data-screen="blockgame" data-mode={props.mode}>
+    <main class="screen blockgame" data-screen="blockgame" data-mode={props.mode} data-theme-skin={pieceStyle.endsWith("kindled_coal_bed") ? "coal" : "default"}>
       {header}
       <p class="bg-kicker">{props.mode === "daily" ? "DAILY · TARGET 200" : "ENDLESS"}</p>
       <div class="bg-stats">
@@ -204,7 +207,7 @@ export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Eleme
                   onPointerEnter={() => setHover({ row, col })}
                   onClick={() => placeAt(row, col)}
                 >
-                  {filled && <span class="bg-coal" data-tone={TONE[toneIndex] ?? "rose"}>{GLYPH[toneIndex] ?? "◆"}</span>}
+                  {filled && <Coal tone={TONE[toneIndex] ?? "rose"} glyph={GLYPH[toneIndex] ?? "diamond"} />}
                   {dew && !filled && <Dew kind="unlit" />}
                   {covered && <Dew kind="covered" />}
                   {lit && cell === "*" && <Dew kind="kindled" />}
@@ -272,8 +275,8 @@ function FyrnResults(props: { mode: "daily" | "endless"; run: NonNullable<Return
     <main class="screen blockgame" data-screen="blockgame" data-mode={props.mode} data-results="yes">
       {props.header}
       <p class="bg-kicker">{props.mode === "daily" ? "DAILY · TARGET 200" : "ENDLESS"}</p>
-      <h1 class="greeting">No more room</h1>
-      <p class="help">{props.mode === "daily" ? (tier >= 1 ? "Daily complete · Kindled" : "The hearth is full.") : "The hearth is full. Your embers keep their glow."}</p>
+      <h1 class="greeting">{tier === 3 ? "Blazing!" : tier === 2 ? "Glowing!" : tier === 1 ? "Kindled" : "The coals cooled"}</h1>
+      <p class="help">Board filled</p>
       <section class="bg-result-card">
         <p class="bg-stat-label">{props.mode === "daily" ? "FINAL SCORE" : "SCORE"}</p>
         <p class="bg-stat-value">{run.score.toLocaleString("en-US")}</p>
@@ -307,9 +310,7 @@ function FyrnResults(props: { mode: "daily" | "endless"; run: NonNullable<Return
           <p class="help">{Math.min(30, earned)} of 30 today</p>
         </section>
       )}
-      {props.mode === "daily" && (
-        <img class="bg-share-art" src="/art/v1/share/share-fyrn-daily-glowing-1080x1350.png" alt={`${AVENUE_NAME.blockgame} Daily share card`} />
-      )}
+      {props.mode === "daily" && <FyrnShareCard run={run} dailyNumber={puzzleNumber(view.today, HUB_V1_EPOCH)} />}
       <pre class="share-card" aria-label={share}>{share}</pre>
       {props.mode === "endless" && run.continuesUsed < 1 && (
         <>
@@ -345,7 +346,10 @@ function Keepsake(props: { run: NonNullable<ReturnType<typeof currentRun>> }): J
   const rows = boardRows(props.run.board, props.run.dew);
   return (
     <span class="bg-keepsake" aria-hidden="true">
-      {rows.map((line, row) => [...line].map((cell, col) => <i key={`${row}-${col}`} data-cell={cell} />))}
+      {rows.map((line, row) => [...line].map((cell, col) => {
+        const tone = props.run.paint?.[row * 8 + col] ?? 0;
+        return <i key={`${row}-${col}`} data-cell={cell} data-tone={cell === "#" || cell === "*" ? ["rose", "iris", "marigold", "seafoam"][tone] ?? "rose" : undefined} />;
+      }))}
     </span>
   );
 }
@@ -356,10 +360,30 @@ function PieceMark(props: { piece: number }): JSX.Element {
   return (
     <span class="bg-piece" data-tone={TONE[tone]} aria-hidden="true">
       {piece.cells.map(([r, c]) => (
-        <span key={`${r}-${c}`} class="bg-coal mini" data-tone={TONE[tone]} style={{ gridRow: r + 1, gridColumn: c + 1 }}>{GLYPH[tone]}</span>
+        <span key={`${r}-${c}`} style={{ gridRow: r + 1, gridColumn: c + 1 }}><Coal tone={TONE[tone] ?? "rose"} glyph={GLYPH[tone] ?? "diamond"} mini /></span>
       ))}
     </span>
   );
+}
+
+function Coal(props: { tone: string; glyph: string; mini?: boolean }): JSX.Element {
+  return (
+    <span class={`bg-coal ${props.mini ? "mini" : ""}`} data-tone={props.tone}>
+      <svg class="bg-crack" viewBox="0 0 40 40" aria-hidden="true">
+        <path d="M8 12c3 1 4 4 3 7" fill="none" stroke="#3B281E" stroke-width="1.5" stroke-linecap="round" opacity="0.38" />
+        <path d="M30 28c-2 2-5 2-7 0" fill="none" stroke="#3B281E" stroke-width="1.5" stroke-linecap="round" opacity="0.38" />
+      </svg>
+      <WaxGlyph name={props.glyph} />
+    </span>
+  );
+}
+
+function WaxGlyph(props: { name: string }): JSX.Element {
+  const stroke = { fill: "none", stroke: "#17111F", strokeWidth: 2.25 };
+  if (props.name === "circle") return <svg class="bg-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5.2" {...stroke} /></svg>;
+  if (props.name === "triangle") return <svg class="bg-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M9 3.4 15 14.2H3Z" {...stroke} /></svg>;
+  if (props.name === "square") return <svg class="bg-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="10" height="10" {...stroke} /></svg>;
+  return <svg class="bg-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M9 2.8 15.2 9 9 15.2 2.8 9Z" {...stroke} /></svg>;
 }
 
 function Dew(props: { kind: "unlit" | "covered" | "kindled" }): JSX.Element {

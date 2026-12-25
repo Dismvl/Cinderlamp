@@ -1,0 +1,343 @@
+{
+ "mirrorwick": {
+  "check": "PASS",
+  "lowestPair": [
+   24.2,
+   "iris/seafoam trit"
+  ],
+  "input": "/workspace/cinderlamp-hub-art/style-v2/checks/theme-willow-lanterns-tokens.json",
+  "piecesVsGround": {
+   "rose": 4.98,
+   "iris": 4.44,
+   "marigold": 12.5,
+   "seafoam": 11.55
+  },
+  "piecesVsVialInside": {
+   "rose": 5.31,
+   "iris": 4.74,
+   "marigold": 13.33,
+   "seafoam": 12.31
+  },
+  "glyphInkOnPieces": {
+   "rose": 5.4,
+   "iris": 4.82,
+   "marigold": 13.56,
+   "seafoam": 12.52
+  },
+  "text": {
+   "text/bg": 15.28,
+   "muted/bg": 10.38
+  },
+  "vialRimVsBg": 8.72,
+  "vialRimVsInside": 9.29
+ },
+ "starpeaks": {
+  "check": "PASS",
+  "lowestPair": [
+   20.1,
+   "moon/star trit"
+  ],
+  "input": "/workspace/cinderlamp-hub-art/style-v2/checks/theme-snowberry-night-tokens.json",
+  "suitsVsFace": {
+   "sun": 4.69,
+   "moon": 8.64,
+   "star": 4.58
+  },
+  "suitsVsBg": {
+   "sun": 3.38,
+   "moon": 1.84,
+   "star": 3.46
+  },
+  "defaultSuitsLowestPair": [
+   7.6,
+   "moon/star trit"
+  ],
+  "faceVsBg": 15.85,
+  "backVsBg": 1.4,
+  "backEdgeVsBack": 8.01,
+  "backEdgeVsBg": 11.22,
+  "text": {
+   "text/bg": 15.98,
+   "muted/bg": 9.95
+  }
+ },
+ "ember2048": {
+  "check": "FAIL paper-lantern-row t2/t8 normal dE=3.1\nFAIL paper-lantern-row t2/t8 deut dE=2.1\nFAIL paper-lantern-row t2/t8 prot dE=1.8\nFAIL paper-lantern-row t2/t8 trit dE=2.4\nFAIL paper-lantern-row t4/t16 normal dE=6.2\nFAIL paper-lantern-row t4/t16 deut dE=2.2\nFAIL paper-lantern-row t4/t16 prot dE=0.8\nFAIL paper-lantern-row t4/t16 trit dE=4.4\nFAIL paper-lantern-row t4/t64 normal dE=16.3\nFAIL paper-lantern-row t4/t64 deut dE=0.4\nFAIL paper-lantern-row t4/t64 prot dE=4.6\nFAIL paper-lantern-row t4/t64 trit dE=8.1\nFAIL paper-lantern-row t16/t64 normal dE=11.2\nFAIL paper-lantern-row t16/t64 deut dE=2.5\nFAIL paper-lantern-row t16/t64 prot dE=5.2\nFAIL paper-lantern-row t16/t64 trit dE=4.9\nFAIL paper-lantern-row t32/t128 normal dE=8.6\nFAIL paper-lantern-row t32/t128 deut dE=4.1\nFAIL paper-lantern-row t32/t128 prot dE=5.1\nFAIL paper-lantern-row t32/t128 trit dE=0.9\nFAIL paper-lantern-row t32/t512 normal dE=14.4\nFAIL paper-lantern-row t32/t512 deut dE=13.4\nFAIL paper-lantern-row t32/t512 prot dE=13.5\nFAIL paper-lantern-row t32/t512 trit dE=9.8\nFAIL paper-lantern-row t128/t512 normal dE=10.5\nFAIL paper-lantern-row t128/t512 deut dE=9.6\nFAIL paper-lantern-row t128/t512 prot dE=8.8\nFAIL paper-lantern-row t128/t512 trit dE=9.9\nFAIL paper-lantern-row t256/t1024 normal dE=19.7\nFAIL paper-lantern-row t256/t1024 deut dE=17.3\nFAIL paper-lantern-row t256/t1024 trit dE=6.5\nFAIL paper-lantern-row t512/t2048 trit dE=19.5\nFAIL paper-lantern-row t1024/t4096 normal dE=16.1\nFAIL paper-lantern-row t1024/t4096 deut dE=14.5\nFAIL paper-lantern-row t1024/t4096 prot dE=6.9\nFAIL paper-lantern-row glyph ink on t256 1.16:1\nFAIL paper-lantern-row glyph ink on t1024 1.20:1\nFAIL paper-lantern-row glyph ink on t2048 2.14:1\nFAIL paper-lantern-row glyph ink on t4096 1.09:1\nFAILED",
+  "lowestPair": [
+   0.4,
+   "t4/t64 deut"
+  ],
+  "input": "/workspace/cinderlamp-hub-art/style-v2/checks/theme-paper-lantern-row-tokens.json",
+  "tilesVsBoard": {
+   "t2": 15.15,
+   "t4": 8.26,
+   "t8": 15.07,
+   "t16": 8.58,
+   "t32": 3.41,
+   "t64": 7.79,
+   "t128": 3.38,
+   "t256": 1.23,
+   "t512": 3.26,
+   "t1024": 1.26,
+   "t2048": 2.26,
+   "t4096": 1.03
+  },
+  "inkOnTile": {
+   "t2": 14.38,
+   "t4": 7.84,
+   "t8": 14.3,
+   "t16": 8.15,
+   "t32": 4.61,
+   "t64": 8.49,
+   "t128": 4.65,
+   "t256": 12.82,
+   "t512": 4.63,
+   "t1024": 11.04,
+   "t2048": 6.16,
+   "t4096": 14.33
+  },
+  "rimVsBoard": 10.27,
+  "text": {
+   "text/bg": 15.51,
+   "muted/bg": 10.02
+  },
+  "adjacent2048": {
+   "mode": "2048-adjacent",
+   "ruling": "Studio lead: in 2048 the numbers are the primary code; numbers plus tier motifs count as the colourblind coding. Adjacent tiers n/2n need >= 20 CIEDE2000 under normal, deut, prot and trit.",
+   "adjacentPairs": {
+    "t2/t4": {
+     "normal": 22.9,
+     "deut": 22.0,
+     "prot": 23.6,
+     "trit": 22.4
+    },
+    "t4/t8": {
+     "normal": 21.4,
+     "deut": 20.7,
+     "prot": 22.2,
+     "trit": 20.6
+    },
+    "t8/t16": {
+     "normal": 22.3,
+     "deut": 21.0,
+     "prot": 22.7,
+     "trit": 22.6
+    },
+    "t16/t32": {
+     "normal": 25.0,
+     "deut": 22.7,
+     "prot": 27.1,
+     "trit": 24.4
+    },
+    "t32/t64": {
+     "normal": 23.5,
+     "deut": 21.5,
+     "prot": 24.7,
+     "trit": 20.7
+    },
+    "t64/t128": {
+     "normal": 22.0,
+     "deut": 20.9,
+     "prot": 24.3,
+     "trit": 21.0
+    },
+    "t128/t256": {
+     "normal": 23.4,
+     "deut": 25.0,
+     "prot": 21.4,
+     "trit": 23.2
+    },
+    "t256/t512": {
+     "normal": 22.7,
+     "deut": 22.3,
+     "prot": 22.4,
+     "trit": 22.5
+    },
+    "t512/t1024": {
+     "normal": 27.3,
+     "deut": 25.5,
+     "prot": 28.8,
+     "trit": 21.2
+    },
+    "t1024/t2048": {
+     "normal": 21.7,
+     "deut": 23.8,
+     "prot": 20.8,
+     "trit": 22.0
+    },
+    "t2048/t4096": {
+     "normal": 22.1,
+     "deut": 21.6,
+     "prot": 21.5,
+     "trit": 21.2
+    }
+   },
+   "lowestAdjacentPerView": {
+    "normal": [
+     21.4,
+     "t4/t8"
+    ],
+    "deut": [
+     20.7,
+     "t4/t8"
+    ],
+    "prot": [
+     20.8,
+     "t1024/t2048"
+    ],
+    "trit": [
+     20.6,
+     "t4/t8"
+    ]
+   },
+   "generalGateLowestPair_info": [
+    0.4,
+    "t4/t64 deut"
+   ],
+   "inkOnTile": {
+    "t2": 14.38,
+    "t4": 7.84,
+    "t8": 14.3,
+    "t16": 8.15,
+    "t32": 4.61,
+    "t64": 8.49,
+    "t128": 4.65,
+    "t256": 12.82,
+    "t512": 4.63,
+    "t1024": 11.04,
+    "t2048": 6.16,
+    "t4096": 14.33
+   },
+   "inks": {
+    "t2": "#2B2118",
+    "t4": "#2B2118",
+    "t8": "#2B2118",
+    "t16": "#2B2118",
+    "t32": "#FFF8EE",
+    "t64": "#1E140D",
+    "t128": "#FFF8EE",
+    "t256": "#FFF8EE",
+    "t512": "#FFF3DA",
+    "t1024": "#FFE9B8",
+    "t2048": "#FFE9B8",
+    "t4096": "#FFE9B8"
+   },
+   "minInk": 4.61,
+   "tilesVsBoard": {
+    "t2": 15.15,
+    "t4": 8.26,
+    "t8": 15.07,
+    "t16": 8.58,
+    "t32": 3.41,
+    "t64": 7.79,
+    "t128": 3.38,
+    "t256": 1.23,
+    "t512": 3.26,
+    "t1024": 1.26,
+    "t2048": 2.26,
+    "t4096": 1.03
+   },
+   "rimVsBoard": 10.27,
+   "rim": "1.5 px #E0C99C on 128+",
+   "motifs": {
+    "t2": "spark",
+    "t4": "spark",
+    "t8": "spark",
+    "t16": "spark",
+    "t32": "spark",
+    "t64": "spark",
+    "t128": "ember",
+    "t256": "flame",
+    "t512": "flame",
+    "t1024": "lantern",
+    "t2048": "lantern",
+    "t4096": "lantern"
+   },
+   "motifFamiliesAsSpec": true,
+   "motifDrawingsDistinct": true,
+   "redFills": [],
+   "colourOnlyStates": false,
+   "tiles": {
+    "t2": "#F9F4EC",
+    "t4": "#DBB070",
+    "t8": "#FEF2E7",
+    "t16": "#EFAD6C",
+    "t32": "#B25900",
+    "t64": "#F89A72",
+    "t128": "#B4552D",
+    "t256": "#571A00",
+    "t512": "#92634F",
+    "t1024": "#521E34",
+    "t2048": "#654790",
+    "t4096": "#1E1830"
+   },
+   "fails": [],
+   "result": "PASS",
+   "previousLadder": {
+    "t2": "#F8F4EC",
+    "t4": "#EED9B8",
+    "t8": "#F0C38E",
+    "t16": "#EFA66A",
+    "t32": "#E5884E",
+    "t64": "#D4683A",
+    "t128": "#B9502F",
+    "t256": "#9A3D2C",
+    "t512": "#7A2F33",
+    "t1024": "#592843",
+    "t2048": "#33204A",
+    "t4096": "#1C1830"
+   },
+   "generalGate_check_palette": "FAILED"
+  },
+  "cvd_safe_verified": true,
+  "lowestPairNote": "General every-pair gate on the recoloured ladder; non-adjacent pairs may be close, which the 2048-adjacent rule allows. See adjacent2048."
+ },
+ "almanac": {
+  "check": "PASS",
+  "lowestPair": [
+   87.5,
+   "stone/slot prot"
+  ],
+  "input": "/workspace/cinderlamp-hub-art/style-v2/checks/theme-fern-ink-tokens.json",
+  "letterInkOnStone": 13.06,
+  "stoneVsSurface": 13.16,
+  "stoneEdgeVsSurface": 7.66,
+  "slotVsSurface": 1.21,
+  "slotOutlineVsSurface": 4.78,
+  "slotOutlineVsSlot": 5.8,
+  "text": {
+   "text/bg": 15.68,
+   "muted/surface": 8.9
+  }
+ },
+ "block": {
+  "check": "PASS",
+  "lowestPair": [
+   24.2,
+   "iris/seafoam trit"
+  ],
+  "input": "/workspace/cinderlamp-hub-art/style-v2/checks/theme-kindled-coal-bed-tokens.json",
+  "piecesVsAsh": {
+   "rose": 4.01,
+   "iris": 3.58,
+   "marigold": 10.07,
+   "seafoam": 9.3
+  },
+  "piecesVsWell": {
+   "rose": 4.92,
+   "iris": 4.39,
+   "marigold": 12.35,
+   "seafoam": 11.4
+  },
+  "glyphInkOnPieces": {
+   "rose": 5.4,
+   "iris": 4.82,
+   "marigold": 13.56,
+   "seafoam": 12.52
+  },
+  "text": {
+   "text/bg": 15.47,
+   "muted/bg": 10.21
+  }
+ }
+}

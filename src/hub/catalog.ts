@@ -1,7 +1,7 @@
 import raw from "./customization-catalog.json";
 import type { ThemeId } from "../core/themes";
 
-export type CustomizationKind = "theme" | "card-back" | "tile-skin" | "vial-style" | "book-skin";
+export type CustomizationKind = "theme" | "card-back" | "tile-skin" | "vial-style" | "book-skin" | "piece-style";
 export type UnlockKind = "free" | "purchase" | "all_access_or_purchase" | "no_ads_mirrorwick";
 export type CustomizationGate = "owned" | "members" | "pack" | "purchase";
 
@@ -33,6 +33,7 @@ const SLOT_META: Record<string, { kind: CustomizationKind; gameId: string }> = {
   ember2048_tile_skin: { kind: "tile-skin", gameId: "ember" },
   mirrorwick_vial_style: { kind: "vial-style", gameId: "mirrorwick" },
   almanac_book_skin: { kind: "book-skin", gameId: "almanac" },
+  block_piece_style: { kind: "piece-style", gameId: "blockgame" },
 };
 
 const THEME_IDS: Record<string, ThemeId> = {

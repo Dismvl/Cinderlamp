@@ -221,6 +221,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
                 data-digits={digits}
                 style={{ background: tier.fill, color: tier.ink, fontSize: font, boxShadow: tier.rim ? `inset 0 0 0 1.5px ${tier.rim}` : undefined }}
                 data-rim={tier.rim ? "brass" : undefined}
+                data-motif={tile.value <= 64 ? "spark" : tile.value === 128 ? "ember" : tile.value <= 512 ? "flame" : "lantern"}
               >
                 <TileMotif value={tile.value} />
                 {tile.value}
@@ -231,7 +232,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       </div>
       <div class="ember-actions" style={desktop ? { width: emberSpan(cell) } : undefined}>
         <button class="play-btn ghost" type="button" data-hit disabled={!run.undo} onClick={undo}>{undoLabel}</button>
-        <button class="play-btn ghost ad-hook" type="button" data-hit data-hook="rewarded-ad" onClick={() => showToast("The store build plays the ad.")}>Watch an ad</button>
+        <button class="play-btn ghost ad-hook" type="button" data-hit data-hook="rewarded-ad" onClick={() => undefined}>Watch an ad</button>
       </div>
       {run.won && !run.afterglow && !run.over && (
         <div class="scrim solid" role="presentation" data-sheet="target">
@@ -295,7 +296,7 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
       <CoinCount credited={props.run.credited} />
       {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
       {seals > 0 && <p class="seal-row celebrate" aria-label={`${seals} seals`}><SealMarks count={seals} /></p>}
-      <Celebration />
+      {!(props.run.pure && props.run.won) && <Celebration />}
       <pre class="share-card">{share}</pre>
       <div class="result-actions result-enter" data-actions>
         <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
@@ -314,7 +315,7 @@ function PureRun(props: { tile: number; haptics: boolean }): JSX.Element {
   return (
     <section class={`pure-run ${skip ? "settled" : ""}`} data-pure-run="yes" onClick={() => setSkip(true)}>
       <span class="best-lantern-tile pure-rise" data-rim={props.tile >= 128 ? "brass" : undefined}>{props.tile}</span>
-      <span class="motes" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
+      <span class="motes ember-burst" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
       <span class="pure-marks" aria-hidden="true"><i /><i /><i /></span>
       <p class="pure-badge pure-ring" data-pure="yes">✦ Pure run</p>
       <p class="help">Cleared with no undo.</p>

@@ -13,6 +13,7 @@ const GROUPS: { kind: CustomizationKind; title: string; gameId: string }[] = [
   { kind: "tile-skin", title: "Tile skins", gameId: "ember" },
   { kind: "vial-style", title: "Vial styles", gameId: "mirrorwick" },
   { kind: "book-skin", title: "Book skins", gameId: "almanac" },
+  { kind: "piece-style", title: "Fyrn hearth", gameId: "blockgame" },
 ];
 
 export function Customize(): JSX.Element {
@@ -72,6 +73,15 @@ export function Customize(): JSX.Element {
                   {!on && label !== "locked" && (item.default || label === "yours" || label === "included") && (
                     <button type="button" class="equip-link" data-hit onClick={() => chooseCustomization(item.id)}>Equip</button>
                   )}
+                  {on && !item.default && (
+                    <button type="button" class="equip-link" data-hit onClick={() => {
+                      const fallback = items.find((row) => row.default);
+                      if (fallback) chooseCustomization(fallback.id);
+                    }}>Unequip</button>
+                  )}
+                  {!on && (label === "pack" || label === "members") && item.priceUsd != null && (
+                    <button type="button" class="equip-link" data-hit disabled>Buy</button>
+                  )}
                 </article>
               );
             })}
@@ -97,6 +107,7 @@ const BACKS: Record<string, { fill: string; ink: string; mark: string }> = {
   "starpeaks_card_back.astral_brass": { fill: "#6E4B24", ink: "#E6CFA0", mark: "✦" },
   "starpeaks_card_back.pressed_fern": { fill: "#1E3A2F", ink: "#9BD3A5", mark: "❧" },
   "starpeaks_card_back.silver_crescent": { fill: "#243044", ink: "#E7EEF6", mark: "☾" },
+  "starpeaks_card_back.snowberry_night": { fill: "#3A2A4A", ink: "#D9C3E6", mark: "❄" },
 };
 
 function Preview(props: { item: Customization }): JSX.Element | null {
@@ -133,13 +144,18 @@ function Preview(props: { item: Customization }): JSX.Element | null {
     );
   }
   if (item.kind === "vial-style") {
+    const willow = item.id.endsWith("willow_lanterns");
     return (
-      <span class="wardrobe-swatch vial-preview" aria-hidden="true">
+      <span class="wardrobe-swatch vial-preview" aria-hidden="true" style={willow ? { background: "#0F1F1B" } : undefined}>
         <i style={{ background: "#D66975" }} />
         <i style={{ background: "#5C80D2" }} />
         <i style={{ background: "#F9DC58" }} />
       </span>
     );
+  }
+  if (item.kind === "piece-style") {
+    const coal = item.id.endsWith("kindled_coal_bed");
+    return <span class="wardrobe-swatch" aria-hidden="true" style={{ background: coal ? "#221C18" : "#1A1614", color: "#F3A97A" }}>◆</span>;
   }
   if (item.kind === "book-skin") {
     const book = item.id.endsWith("gilded_herbarium")
@@ -148,9 +164,11 @@ function Preview(props: { item: Customization }): JSX.Element | null {
         ? { fill: "#1B2440", ink: "#F6F0E4", letter: "N" }
         : item.id.endsWith("linen_folio")
           ? { fill: "#E7DCC8", ink: "#3A2E24", letter: "L" }
-          : item.id.endsWith("almanac_default")
+            : item.id.endsWith("almanac_default")
             ? { fill: "#F3EBDD", ink: "#2B2118", letter: "A" }
-            : null;
+            : item.id.endsWith("fern_ink")
+              ? { fill: "#182A22", ink: "#EEF1E4", letter: "F" }
+              : null;
     if (!book) return null;
     return (
       <span class="wardrobe-swatch book-preview" aria-hidden="true" style={{ background: book.fill, color: book.ink }}>{book.letter}</span>

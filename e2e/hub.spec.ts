@@ -110,7 +110,9 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Wardrobe" })).toBeVisible();
   await expect(page.getByText("Mistlit Garden")).toBeVisible();
   await expect(page.getByText("Terracotta Hearth")).toHaveCount(0);
-  await expect(page.getByText("More styles are on the way").first()).toBeVisible();
+  await expect(page.getByText("Paper Lantern Row")).toBeVisible();
+  await expect(page.getByText("Willow Lanterns")).toBeVisible();
+  await expect(page.getByText("Kindled Coal Bed")).toBeVisible();
   await expect(page.locator("[data-item='hub_theme.cathedral_glass']")).toContainText("$2.99");
   await shot(page, "customize-390");
   for (const root of roots) {
