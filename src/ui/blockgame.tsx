@@ -1,0 +1,386 @@
+import type { JSX } from "preact";
+import { useEffect, useMemo, useState } from "preact/hooks";
+import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
+import { go, showToast, updateSave, useSnap } from "../game/store";
+import { motionReduced } from "../feel/flight";
+import {
+  CONTINUE_COST,
+  DAILY_TARGET,
+  Game,
+  N,
+  PIECES,
+  SWAP_COST,
+  TIER_NAMES,
+  TIER_SCORES,
+  boardRows,
+  comboLabel,
+  comboMult,
+  dailyCoinsEarned,
+  dailyTier,
+  fits,
+} from "../games/blockgame/engine";
+import {
+  beginRun,
+  currentRun,
+  playContinue,
+  playPlace,
+  playSwap,
+  resumeOrBegin,
+  retryDaily,
+  shareCard,
+} from "../games/blockgame/session";
+import { AVENUE_NAME } from "./names";
+import { TopBar } from "./shell";
+
+const TONE = ["rose", "iris", "marigold", "seafoam"] as const;
+const GLYPH = ["◆", "●", "▲", "■"] as const;
+const STAGE_FILE = ["kindled", "glowing", "blazing"] as const;
+
+export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Element {
+  const { save, view } = useSnap();
+  const [slot, setSlot] = useState<number | null>(null);
+  const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
+  const [banner, setBanner] = useState(false);
+  const [clearing, setClearing] = useState<{ cells: Set<string>; lines: number; bloom: number; paint: number[] } | null>(null);
+  const today = view.today;
+  const reduced = motionReduced(save.settings.reducedMotion);
+
+  useEffect(() => {
+    updateSave((draft) => {
+      const next = resumeOrBegin({ account: draft.account, hub: draft.hub }, props.mode, today);
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+  }, [props.mode, today]);
+
+  const run = currentRun(save.hub, props.mode);
+  const game = run ? Game.fromState(run) : null;
+  const rows = game ? boardRows(game.board, game.dew) : [];
+  const over = game?.over() ?? false;
+  const piece = slot != null && game ? game.tray[slot] : null;
+  const paint = run?.paint ?? [];
+
+  const preview = useMemo(() => {
+    if (piece == null || !hover || !game) return null;
+    const ok = fits(game.board, piece, hover.row, hover.col);
+    const cells = new Set(PIECES[piece]!.cells.map(([dr, dc]) => `${hover.row + dr},${hover.col + dc}`));
+    return { ok, cells };
+  }, [piece, hover, game]);
+
+  useEffect(() => {
+    if (!run?.targetReached || over || props.mode !== "daily") return;
+    setBanner(true);
+    const hold = reduced ? 2000 : 2400;
+    const fade = window.setTimeout(() => setBanner(false), hold);
+    return () => window.clearTimeout(fade);
+  }, [run?.targetReached, over, props.mode, reduced]);
+
+  function placeAt(row: number, col: number): void {
+    if (slot == null || !game || !run) return;
+    const pieceIndex = game.tray[slot];
+    if (pieceIndex == null || !fits(game.board, pieceIndex, row, col)) return;
+    const probe = Game.fromState(run);
+    const beforePaint = paint.slice();
+    const result = probe.place(slot, row, col);
+    if (result && result.lines > 0) {
+      const cells = new Set<string>();
+      for (const rr of result.rows) for (let cc = 0; cc < N; cc++) cells.add(`${rr},${cc}`);
+      for (const cc of result.cols) for (let rr = 0; rr < N; rr++) cells.add(`${rr},${cc}`);
+      const shown = beforePaint.slice();
+      for (const [dr, dc] of PIECES[pieceIndex]!.cells) shown[(row + dr) * N + col + dc] = pieceIndex % 4;
+      setClearing({ cells, lines: result.lines, bloom: result.bloom, paint: shown });
+      window.setTimeout(() => setClearing(null), reduced ? 200 : 420);
+    }
+    updateSave((draft) => {
+      const next = playPlace({ account: draft.account, hub: draft.hub }, props.mode, slot, row, col, new Date().toISOString(), new Set());
+      draft.account = next.account;
+      draft.hub = next.hub;
+    });
+    setSlot(null);
+    setHover(null);
+  }
+
+  const header = (
+    <TopBar
+      title={AVENUE_NAME.blockgame}
+      mark={<img class="fyrn-wordmark" src="/art/v1/wordmark/wordmark-fyrn-transparent.svg" alt={AVENUE_NAME.blockgame} />}
+      onBack={() => go({ name: "home" })}
+      trailing={
+        <button class="icon-btn" data-hit type="button" aria-label="Settings" onClick={() => go({ name: "settings" })}>
+          ⚙
+        </button>
+      }
+    />
+  );
+
+  if (!run || !game) {
+    return (
+      <main class="screen" data-screen="blockgame">
+        {header}
+      </main>
+    );
+  }
+
+  if (over) return <FyrnResults mode={props.mode} run={run} header={header} />;
+
+  const best = props.mode === "endless" ? save.hub.blockgame.endlessBestScore : save.hub.blockgame.dailyBestScore;
+  const fill = Math.min(100, (run.score / 660) * 100);
+  const moteCount = clearing ? Math.min(16, 10 + (clearing.bloom > 0 ? 3 : 0)) : 0;
+
+  return (
+    <main class="screen blockgame" data-screen="blockgame" data-mode={props.mode}>
+      {header}
+      <p class="bg-kicker">{props.mode === "daily" ? "DAILY · TARGET 200" : "ENDLESS"}</p>
+      <div class="bg-stats">
+        <div>
+          <p class="bg-stat-label">SCORE</p>
+          <p class="bg-stat-value">{run.score}</p>
+        </div>
+        <div class="bg-stat-right">
+          {props.mode === "daily" ? (
+            <>
+              <p class="bg-stat-label">Daily clear 200</p>
+              <p class="bg-stat-side">{run.score >= DAILY_TARGET ? `${TIER_NAMES[dailyTier(run.score)] ?? "Kindled"} · Daily complete` : `${run.score} / 200`}</p>
+            </>
+          ) : (
+            <>
+              <p class="bg-stat-label">BEST</p>
+              <p class="bg-stat-side">{best}</p>
+            </>
+          )}
+        </div>
+      </div>
+      {props.mode === "daily" && (
+        <div class="bg-meter" aria-label={`Score ${run.score} of 660`}>
+          <span class="bg-meter-fill" style={{ width: `${fill}%` }} />
+          {TIER_SCORES.map((mark) => (
+            <i key={mark} class={`bg-mark ${run.score >= mark ? "on" : ""}`} style={{ left: `${(mark / 660) * 100}%` }} data-mark={mark} />
+          ))}
+        </div>
+      )}
+      <div class="bg-combo">
+        <span data-combo={run.combo}>{comboLabel(run.combo)}</span>
+        <span class="bg-embers" aria-hidden="true">
+          {Array.from({ length: 7 }, (_, index) => <i key={index} class={index < Math.min(7, run.combo) ? "on" : ""} />)}
+        </span>
+      </div>
+      <div class="bg-well">
+        {banner && props.mode === "daily" && (
+          <p class={`bg-banner ${reduced ? "reduced" : ""}`} data-banner="kindled">
+            <img src="/art/v2/flame-stages/flame-kindled-lit.svg" alt="" width="22" height="22" />
+            Kindled · Daily complete
+          </p>
+        )}
+        {clearing && !reduced && (
+          <span class="bg-motes" aria-hidden="true">
+            {Array.from({ length: moteCount }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}
+          </span>
+        )}
+        {clearing && (
+          <p class="bg-clear-label">
+            {clearing.lines === 1 ? "Kindled" : `${clearing.lines} lines kindled`}
+            {clearing.bloom > 0 ? ` · ${clearing.bloom === 1 ? "Dewdrop kindled · +25" : `${clearing.bloom} dewdrops kindled · +${clearing.bloom * 25}`}` : ""}
+          </p>
+        )}
+        <div class="bg-board" role="grid" aria-label="Hearth" onPointerLeave={() => setHover(null)}>
+          {rows.map((line, row) =>
+            [...line].map((cell, col) => {
+              const key = `${row},${col}`;
+              const idx = row * N + col;
+              const mark = preview?.cells.has(key) ? (preview.ok ? "ghost" : "blocked") : "";
+              const lit = clearing?.cells.has(key) ?? false;
+              const toneIndex = lit ? (clearing?.paint[idx] ?? 0) : (paint[idx] ?? 0);
+              const filled = lit || cell === "#" || cell === "*";
+              const dew = cell === "o" || cell === "*" || (lit && (cell === "o" || cell === "*"));
+              const covered = filled && (cell === "*" || (lit && cell === "*"));
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  class={`bg-cell ${filled ? "filled" : ""} ${dew && !filled ? "dew" : ""} ${covered ? "covered" : ""} ${lit ? "kindling" : ""} ${mark}`}
+                  data-cell={cell}
+                  data-tone={filled ? TONE[toneIndex] ?? "rose" : undefined}
+                  aria-label={`Row ${row + 1}, column ${col + 1}`}
+                  onPointerEnter={() => setHover({ row, col })}
+                  onClick={() => placeAt(row, col)}
+                >
+                  {filled && <span class="bg-coal" data-tone={TONE[toneIndex] ?? "rose"}>{GLYPH[toneIndex] ?? "◆"}</span>}
+                  {dew && !filled && <Dew kind="unlit" />}
+                  {covered && <Dew kind="covered" />}
+                  {lit && cell === "*" && <Dew kind="kindled" />}
+                </button>
+              );
+            }),
+          )}
+        </div>
+      </div>
+      <div class="bg-tray" aria-label="Tray">
+        {game.tray.map((pieceIndex, index) => (
+          <button
+            key={index}
+            type="button"
+            class={`bg-slot ${slot === index ? "on" : ""}`}
+            data-slot={index}
+            disabled={pieceIndex == null}
+            aria-pressed={slot === index}
+            aria-label={pieceIndex == null ? "Empty slot" : PIECES[pieceIndex]!.id}
+            onClick={() => setSlot(index)}
+          >
+            {pieceIndex != null && <PieceMark piece={pieceIndex} />}
+          </button>
+        ))}
+      </div>
+      <div class="bg-actions">
+        {props.mode === "endless" && (
+          <button
+            class="play-btn ghost"
+            type="button"
+            data-hit
+            disabled={slot == null}
+            onClick={() => {
+              if (slot == null) return;
+              updateSave((draft) => {
+                const result = playSwap({ account: draft.account, hub: draft.hub }, slot, new Date().toISOString(), `swap-${run.swapsUsed}-${slot}`);
+                draft.account = result.books.account;
+                draft.hub = result.books.hub;
+                if (!result.ok) showToast("Not enough Coins");
+              });
+            }}
+          >
+            Swap · {SWAP_COST}
+          </button>
+        )}
+        {props.mode === "daily" && (
+          <button class="play-btn ghost" type="button" data-hit onClick={() => go({ name: "blockgame", mode: "endless" })}>Endless</button>
+        )}
+        <button class="play-btn ghost" type="button" data-hit onClick={() => go({ name: "settings" })}>Settings</button>
+        <button class="play-btn ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+      </div>
+    </main>
+  );
+}
+
+function FyrnResults(props: { mode: "daily" | "endless"; run: NonNullable<ReturnType<typeof currentRun>>; header: JSX.Element }): JSX.Element {
+  const { save, view } = useSnap();
+  const run = props.run;
+  const tier = dailyTier(run.score);
+  const share = shareCard(run, puzzleNumber(view.today, HUB_V1_EPOCH));
+  const coins = dailyCoinsEarned(tier);
+  const earned = save.hub.coinDay?.earned ?? coins;
+  const best = save.hub.blockgame.endlessBestScore;
+  return (
+    <main class="screen blockgame" data-screen="blockgame" data-mode={props.mode} data-results="yes">
+      {props.header}
+      <p class="bg-kicker">{props.mode === "daily" ? "DAILY · TARGET 200" : "ENDLESS"}</p>
+      <h1 class="greeting">No more room</h1>
+      <p class="help">{props.mode === "daily" ? (tier >= 1 ? "Daily complete · Kindled" : "The hearth is full.") : "The hearth is full. Your embers keep their glow."}</p>
+      <section class="bg-result-card">
+        <p class="bg-stat-label">{props.mode === "daily" ? "FINAL SCORE" : "SCORE"}</p>
+        <p class="bg-stat-value">{run.score.toLocaleString("en-US")}</p>
+        {props.mode === "endless" && run.score >= best && <p class="bg-new-best">New best</p>}
+        <p class="help">Best combo ×{comboMult(run.maxCombo).toFixed(1)} · {run.linesTotal} lines kindled</p>
+        {props.mode === "daily" && <p class="help">{run.blooms} dewdrops kindled</p>}
+        {props.mode === "endless" && <p class="help">Previous best {best.toLocaleString("en-US")}</p>}
+        <Keepsake run={run} />
+        {props.mode === "daily" && (
+          <ol class="bg-flames" aria-label="Daily flame stages">
+            {TIER_SCORES.map((score, index) => {
+              const stage = index + 1;
+              const lit = tier >= stage;
+              const name = TIER_NAMES[stage]!;
+              const file = STAGE_FILE[index]!;
+              return (
+                <li key={score} data-stage={lit ? "lit" : "outline"} data-flame={name}>
+                  <img src={`/art/v2/flame-stages/flame-${file}-${lit ? "lit" : "unreached"}.svg`} alt="" width="64" height="64" />
+                  <span>{name}</span>
+                  <span class="help">{lit ? "Reached" : `${name} starts at ${score}`}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+      {props.mode === "daily" && coins > 0 && (
+        <section class="panel">
+          <p>+{coins} Coins</p>
+          <p class="help">Daily clear +10{tier >= 2 ? " · Glowing +3" : ""}{tier >= 3 ? " · Blazing +5" : ""}</p>
+          <p class="help">{Math.min(30, earned)} of 30 today</p>
+        </section>
+      )}
+      {props.mode === "daily" && (
+        <img class="bg-share-art" src="/art/v1/share/share-fyrn-daily-glowing-1080x1350.png" alt={`${AVENUE_NAME.blockgame} Daily share card`} />
+      )}
+      <pre class="share-card" aria-label={share}>{share}</pre>
+      {props.mode === "endless" && run.continuesUsed < 1 && (
+        <>
+          <button class="play-btn" type="button" data-hit onClick={() => updateSave((draft) => {
+            const result = playContinue({ account: draft.account, hub: draft.hub }, new Date().toISOString(), `continue-${run.runSeed}`);
+            draft.account = result.books.account;
+            draft.hub = result.books.hub;
+            if (!result.ok) showToast("Not enough Coins");
+          })}>Rekindle · {CONTINUE_COST} Coins</button>
+          <p class="help">Continue once per run: clears the 3 fullest rows.</p>
+        </>
+      )}
+      <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
+      {props.mode === "daily" ? (
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => updateSave((draft) => {
+          const next = retryDaily({ account: draft.account, hub: draft.hub }, view.today);
+          draft.account = next.account;
+          draft.hub = next.hub;
+        })}>Try again</button>
+      ) : (
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => updateSave((draft) => {
+          const next = beginRun({ account: draft.account, hub: draft.hub }, "endless", view.today);
+          draft.account = next.account;
+          draft.hub = next.hub;
+        })}>New run</button>
+      )}
+      <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+    </main>
+  );
+}
+
+function Keepsake(props: { run: NonNullable<ReturnType<typeof currentRun>> }): JSX.Element {
+  const rows = boardRows(props.run.board, props.run.dew);
+  return (
+    <span class="bg-keepsake" aria-hidden="true">
+      {rows.map((line, row) => [...line].map((cell, col) => <i key={`${row}-${col}`} data-cell={cell} />))}
+    </span>
+  );
+}
+
+function PieceMark(props: { piece: number }): JSX.Element {
+  const piece = PIECES[props.piece]!;
+  const tone = props.piece % 4;
+  return (
+    <span class="bg-piece" data-tone={TONE[tone]} aria-hidden="true">
+      {piece.cells.map(([r, c]) => (
+        <span key={`${r}-${c}`} class="bg-coal mini" data-tone={TONE[tone]} style={{ gridRow: r + 1, gridColumn: c + 1 }}>{GLYPH[tone]}</span>
+      ))}
+    </span>
+  );
+}
+
+function Dew(props: { kind: "unlit" | "covered" | "kindled" }): JSX.Element {
+  if (props.kind === "unlit") {
+    return (
+      <svg class="bg-dew unlit" viewBox="0 0 12 16" width="12" height="16" aria-hidden="true">
+        <path d="M6 1.4 C6 1.4 1.6 7.2 1.6 10.2 A4.4 4.4 0 0 0 10.4 10.2 C10.4 7.2 6 1.4 6 1.4 Z" fill="none" stroke="#FFE3CE" stroke-width="2" />
+      </svg>
+    );
+  }
+  if (props.kind === "covered") {
+    return (
+      <svg class="bg-dew covered" viewBox="0 0 12 16" width="9" height="12" aria-hidden="true">
+        <path d="M6 1.4 C6 1.4 1.6 7.2 1.6 10.2 A4.4 4.4 0 0 0 10.4 10.2 C10.4 7.2 6 1.4 6 1.4 Z" fill="#17111F" stroke="#FFE3CE" stroke-width="1.6" />
+      </svg>
+    );
+  }
+  return (
+    <svg class="bg-dew kindled" viewBox="0 0 14 20" width="14" height="20" aria-hidden="true">
+      <path d="M7 1.2 C8.4 3.4 11.4 5.2 11.4 8.2" fill="none" stroke="#FFF3E0" stroke-width="1.4" />
+      <path d="M7 3.2 C7 3.2 2 9.2 2 12.4 A5 5 0 0 0 12 12.4 C12 9.2 7 3.2 7 3.2 Z" fill="#F3A97A" stroke="#FFF3E0" stroke-width="1.2" />
+    </svg>
+  );
+}

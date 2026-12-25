@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "release_version": "1.0",
+  "currency": "coins",
+  "metrics_note": "metric is a named counter or max-value exposed by the hub or a game adapter; an achievement unlocks when metric >= target.",
+  "addon_for": "achievements-v1.json",
+  "addon_note": "3 achievements for Fyrn (avenue_id blockgame). Adds 200 Coins to the starter pool. Merge into achievements[] at integration.",
+  "achievements": [
+    {
+      "id": "bg_first_target",
+      "scope": "blockgame",
+      "title": "First Kindling",
+      "description": "Reach your first Daily Target.",
+      "metric": "blockgame.daily_targets_reached_total",
+      "target": 1,
+      "reward_coins": 25,
+      "tier": "bronze",
+      "hidden": false,
+      "release_version": "1.0"
+    },
+    {
+      "id": "bg_combo_5",
+      "scope": "blockgame",
+      "title": "Smoldering Streak",
+      "description": "Reach a smoldering combo of 5 in any run.",
+      "metric": "blockgame.max_combo",
+      "target": 5,
+      "reward_coins": 75,
+      "tier": "silver",
+      "hidden": false,
+      "release_version": "1.0"
+    },
+    {
+      "id": "bg_seven_targets",
+      "scope": "blockgame",
+      "title": "Seven Embers",
+      "description": "Reach the Daily Target on 7 different days.",
+      "metric": "blockgame.daily_targets_reached_total",
+      "target": 7,
+      "reward_coins": 100,
+      "tier": "gold",
+      "hidden": false,
+      "release_version": "1.0"
+    }
+  ]
+}

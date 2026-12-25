@@ -1,0 +1,40 @@
+{
+  "product": "Cinderlamp",
+  "productStatus": "approved by Alley (2026-12-05)",
+  "panes": "Pondstones",
+  "lanterns": "Wispfind",
+  "candles": "Lily Lights",
+  "districts": "Wingplots",
+  "mirrorwick": "Mirrorwick",
+  "starpeaks": "Starpeaks",
+  "ember": "Ember 2048",
+  "almanac": "Almanac",
+  "blockgame": "Fyrn",
+  "customizations": {
+    "theme.mistlit-garden": "Mistlit Garden",
+    "theme.lamplit-cabinet": "Lamplit Cabinet",
+    "theme.dusk-almanac": "Dusk Almanac",
+    "theme.cathedral-glass": "Cathedral Glass",
+    "skin.ember-glow": "Lantern glow",
+    "skin.ember-hearth": "Hearth tiles",
+    "skin.mw-classic": "Classic vials",
+    "skin.mw-ink": "Ink vials",
+    "skin.sp-night": "Night backs",
+    "skin.sp-gilded": "Gilded backs"
+  },
+  "achievements": {
+    "first-light": { "name": "First light", "detail": "Finish any daily and light the hub." },
+    "full-lantern": { "name": "Full lantern", "detail": "Finish two dailies on the same day." },
+    "three-nights": { "name": "Three nights", "detail": "Keep Hub Light for three days." },
+    "first-merge": { "name": "First merge", "detail": "Merge two lanterns in Ember 2048." },
+    "ten-merges": { "name": "Ten merges", "detail": "Merge ten times in Ember 2048." },
+    "lantern-128": { "name": "Bright 128", "detail": "Reach the 128 lantern." },
+    "lantern-2048": { "name": "The 2048 lantern", "detail": "Reach the 2048 lantern." },
+    "pure-run": { "name": "Pure Run", "detail": "Clear a daily without undoing." },
+    "first-reflection": { "name": "First reflection", "detail": "Sort a Mirrorwick level." },
+    "five-still": { "name": "Five still waters", "detail": "Sort five Mirrorwick levels." }
+  },
+  "puzzleNamesStatus": "Hub lineup names set for v1. Parked puzzle names stay as proposed.",
+  "puzzleNameBackups": { "panes": "Fenstones", "lanterns": "Wispwatch", "candles": "Hourflames", "districts": "Fogbanks" },
+  "note": "Display names only. Code uses codenames. Hub games: mirrorwick, starpeaks, ember, almanac, blockgame. Customization and achievement names resolve through the keys in this file."
+}

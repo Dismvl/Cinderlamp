@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "catalog_version": "1.0.0",
+  "currency_note": "Paid items are one-time real-money purchases; cosmetics are never sold for Coins in v1.",
+  "unlock_types": {
+    "free": "Owned by everyone.",
+    "purchase": "Individual one-time purchase at price_usd; permanent; survives subscription lapse. Also usable while All-Access is active.",
+    "all_access_or_purchase": "Usable while All-Access is active, or permanently after an individual one-time purchase at price_usd.",
+    "no_ads_mirrorwick": "Granted permanently by Mirrorwick No Ads ($3.99); also usable while All-Access is active."
+  },
+  "all_access_rule": "Active All-Access may equip every item. On lapse, an equipped item that is not owned falls back to the slot's last owned equipped item, else the slot default. Progress and purchases are never lost.",
+  "cvd_gate": "An item may ship only when cvd_safe_verified is true (Prism CVD-safe contrast and legibility gate). Starter values are false until Prism verifies each item.",
+  "slots": [
+    {
+      "slot": "hub_theme",
+      "name": "Hub theme",
+      "applies_to": [
+        "hub",
+        "mirrorwick",
+        "starpeaks",
+        "ember2048",
+        "almanac"
+      ],
+      "default_item": "hub_theme.mistlit_garden"
+    },
+    {
+      "slot": "starpeaks_card_back",
+      "name": "Starpeaks card back",
+      "applies_to": [
+        "starpeaks"
+      ],
+      "default_item": "starpeaks_card_back.starlit_default"
+    },
+    {
+      "slot": "ember2048_tile_skin",
+      "name": "Ember 2048 tile skin",
+      "applies_to": [
+        "ember2048"
+      ],
+      "default_item": "ember2048_tile_skin.ember_default"
+    },
+    {
+      "slot": "mirrorwick_vial_style",
+      "name": "Mirrorwick vial style / mirror frame",
+      "applies_to": [
+        "mirrorwick"
+      ],
+      "default_item": "mirrorwick_vial_style.mirrorwick_default"
+    },
+    {
+      "slot": "almanac_book_skin",
+      "name": "Almanac book skin",
+      "applies_to": [
+        "almanac"
+      ],
+      "default_item": "almanac_book_skin.almanac_default"
+    }
+  ],
+  "items": [
+    {
+      "id": "hub_theme.mistlit_garden",
+      "slot": "hub_theme",
+      "name": "Mistlit Garden",
+      "description": "Default Hub theme: soft mist, moss and lantern light.",
+      "unlock": "free",
+      "price_usd": null,
+      "is_default": true,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 1
+    },
+    {
+      "id": "hub_theme.lamplit_cabinet",
+      "slot": "hub_theme",
+      "name": "Lamplit Cabinet",
+      "description": "Warm walnut cabinet lit by brass lamps.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 2
+    },
+    {
+      "id": "hub_theme.dusk_almanac",
+      "slot": "hub_theme",
+      "name": "Dusk Almanac",
+      "description": "Dusk-blue almanac pages with gilt edges.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 3
+    },
+    {
+      "id": "hub_theme.cathedral_glass",
+      "slot": "hub_theme",
+      "name": "Cathedral Glass",
+      "description": "Jewel-toned stained glass.",
+      "unlock": "purchase",
+      "price_usd": 2.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 4
+    },
+    {
+      "id": "starpeaks_card_back.starlit_default",
+      "slot": "starpeaks_card_back",
+      "name": "Starlit (default)",
+      "description": "Default Starpeaks card back.",
+      "unlock": "free",
+      "price_usd": null,
+      "is_default": true,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 1
+    },
+    {
+      "id": "starpeaks_card_back.astral_brass",
+      "slot": "starpeaks_card_back",
+      "name": "Astral Brass",
+      "description": "Brass astrolabe engraving.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 2
+    },
+    {
+      "id": "starpeaks_card_back.pressed_fern",
+      "slot": "starpeaks_card_back",
+      "name": "Pressed Fern",
+      "description": "Pressed fern fronds on deep green.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 3
+    },
+    {
+      "id": "starpeaks_card_back.silver_crescent",
+      "slot": "starpeaks_card_back",
+      "name": "Silver Crescent",
+      "description": "Silver crescent and stars on midnight.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 2.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 4
+    },
+    {
+      "id": "ember2048_tile_skin.ember_default",
+      "slot": "ember2048_tile_skin",
+      "name": "Ember (default)",
+      "description": "Default Ember 2048 tile glow stages.",
+      "unlock": "free",
+      "price_usd": null,
+      "is_default": true,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 1
+    },
+    {
+      "id": "ember2048_tile_skin.brass_sconce",
+      "slot": "ember2048_tile_skin",
+      "name": "Brass Sconce",
+      "description": "Brass-rimmed lantern tiles.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 2
+    },
+    {
+      "id": "ember2048_tile_skin.frosted_glass",
+      "slot": "ember2048_tile_skin",
+      "name": "Frosted Glass",
+      "description": "Frosted glass panes with cool inner glow.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 3
+    },
+    {
+      "id": "ember2048_tile_skin.terracotta_hearth",
+      "slot": "ember2048_tile_skin",
+      "name": "Terracotta Hearth",
+      "description": "Warm terracotta hearth tiles.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 2.99,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 4
+    },
+    {
+      "id": "mirrorwick_vial_style.mirrorwick_default",
+      "slot": "mirrorwick_vial_style",
+      "name": "Mirrorwick (default)",
+      "description": "Default Mirrorwick vials and mirror frame.",
+      "unlock": "free",
+      "price_usd": null,
+      "is_default": true,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 1
+    },
+    {
+      "id": "mirrorwick_vial_style.apothecary_cut_glass",
+      "slot": "mirrorwick_vial_style",
+      "name": "Apothecary Cut-Glass",
+      "description": "Faceted apothecary glass vials.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 2
+    },
+    {
+      "id": "mirrorwick_vial_style.moonlit_filigree",
+      "slot": "mirrorwick_vial_style",
+      "name": "Moonlit Filigree",
+      "description": "Silver filigree frame and vial caps.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 2.99,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 3
+    },
+    {
+      "id": "mirrorwick_vial_style.quiet_house",
+      "slot": "mirrorwick_vial_style",
+      "name": "Quiet House",
+      "description": "Quiet House mirror frame, included with Mirrorwick No Ads ($3.99) and All-Access.",
+      "unlock": "no_ads_mirrorwick",
+      "price_usd": null,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 4,
+      "also_granted_by": [
+        "all_access"
+      ]
+    },
+    {
+      "id": "almanac_book_skin.almanac_default",
+      "slot": "almanac_book_skin",
+      "name": "Almanac Page (default)",
+      "description": "Default almanac page with pressed-flower margins.",
+      "unlock": "free",
+      "price_usd": null,
+      "is_default": true,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 1
+    },
+    {
+      "id": "almanac_book_skin.linen_folio",
+      "slot": "almanac_book_skin",
+      "name": "Linen Folio",
+      "description": "Natural linen cover with stitched spine.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": false,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 2
+    },
+    {
+      "id": "almanac_book_skin.gilded_herbarium",
+      "slot": "almanac_book_skin",
+      "name": "Gilded Herbarium",
+      "description": "Gilded herbarium binding with botanical stamps.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 2.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 3
+    },
+    {
+      "id": "almanac_book_skin.night_sky_ledger",
+      "slot": "almanac_book_skin",
+      "name": "Night-Sky Ledger",
+      "description": "Midnight ledger with silver constellations.",
+      "unlock": "all_access_or_purchase",
+      "price_usd": 1.99,
+      "is_default": false,
+      "cvd_safe_verified": true,
+      "affects_gameplay": false,
+      "release_version": "1.0",
+      "sort_order": 4
+    }
+  ]
+}

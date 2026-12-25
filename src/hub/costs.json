@@ -1,0 +1,12 @@
+{
+  "dailyClear": 10,
+  "dailyCap": 30,
+  "ledgerCap": 24,
+  "games": {
+    "ember": { "life": 0, "retry": 0, "rewind": 60, "hint": 0 },
+    "mirrorwick": { "life": 300, "retry": 0, "rewind": 150, "hint": 150 },
+    "starpeaks": { "life": 75, "retry": 0, "rewind": 50, "hint": 40 },
+    "almanac": { "life": 0, "retry": 0, "rewind": 0, "hint": 40 },
+    "hub": { "life": 0, "retry": 0, "rewind": 0, "hint": 0 }
+  }
+}

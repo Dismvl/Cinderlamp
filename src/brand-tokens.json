@@ -1,0 +1,30 @@
+{
+  "name": "Cinderlamp",
+  "tagline_placeholder": "Daily logic puzzles by lantern light",
+  "colour": {
+    "bg": "#12202A",
+    "bgGradientEnd": "#1B3340",
+    "surface1": "#1B2F3B",
+    "fog": "#EEF4EF",
+    "text2": "#AFC4C4",
+    "ember": "#F3A97A",
+    "emberHighlight": "#FFE3CE",
+    "ripple": "#7FA1AE",
+    "paper": "#F6EFE6",
+    "ink": "#12202A",
+    "emberDeep": "#B84E1C",
+    "emberDeepHighlight": "#F9C49F",
+    "lanternGlassLight": "#FFF7EE"
+  },
+  "wordmark": {
+    "font": "Fraunces (SIL OFL 1.1), outlined to paths",
+    "axes": { "opsz": 72, "wght": 560, "SOFT": 100, "WONK": 0 },
+    "trackingEm": 0.012,
+    "extraAdvanceAfterCEm": 0.03,
+    "tittle": "dotless i (U+0131) plus a peach ember drop, 0.21em wide, 0.36em tall, 0.085em above the x-height"
+  },
+  "web": {
+    "themeColor": "#12202A",
+    "backgroundColor": "#12202A"
+  }
+}

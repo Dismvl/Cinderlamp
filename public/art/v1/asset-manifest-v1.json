@@ -1,0 +1,2267 @@
+{
+  "project": "Cinderlamp main hub",
+  "version": "v1 locked slate",
+  "updated": "2026-12-17 PT",
+  "lineup": [
+    "Mirrorwick",
+    "Starpeaks",
+    "Ember 2048",
+    "Almanac",
+    "Fyrn"
+  ],
+  "queued": {
+    "Glade Search": "v1.1, shown as a quiet Coming soon row only"
+  },
+  "pricing": {
+    "all_access": {
+      "monthly": 4.99,
+      "annual": 39.99,
+      "annual_preselected": true,
+      "trial_days": 7,
+      "founding_first_year": 24.99
+    },
+    "no_ads": {
+      "Mirrorwick": 3.99,
+      "Starpeaks": 2.99,
+      "Ember 2048": 2.99,
+      "Almanac": 2.99
+    },
+    "theme_packs": {
+      "min": 1.99,
+      "max": 2.99
+    },
+    "removed": "Daily Trio only tier is not part of the lock and is not shown."
+  },
+  "progression": {
+    "hub_light": "any 1 daily hub activity",
+    "full_lantern": "any 2 daily hub activities"
+  },
+  "formats": "Art: PNG master + WebP primary, AVIF and JPG fallbacks at 1x/2x (/3x cards). UI mocks and sheets: SVG source + PNG @1x/@2x. Glyphs: SVG, currentColor stroke.",
+  "assets": {
+    "hero_desktop": {
+      "alt": "A glowing lantern on a lily pad in a misty moonlit garden pond, with soft wisps of light drifting above the water.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "hero/hero-desktop-2400x900@1x.avif",
+          "px": [
+            1200,
+            450
+          ],
+          "bytes": 25230
+        },
+        {
+          "file": "hero/hero-desktop-2400x900@1x.jpg",
+          "px": [
+            1200,
+            450
+          ],
+          "bytes": 55642
+        },
+        {
+          "file": "hero/hero-desktop-2400x900@1x.webp",
+          "px": [
+            1200,
+            450
+          ],
+          "bytes": 26586
+        },
+        {
+          "file": "hero/hero-desktop-2400x900@2x.avif",
+          "px": [
+            2400,
+            900
+          ],
+          "bytes": 53624
+        },
+        {
+          "file": "hero/hero-desktop-2400x900@2x.jpg",
+          "px": [
+            2400,
+            900
+          ],
+          "bytes": 178537
+        },
+        {
+          "file": "hero/hero-desktop-2400x900@2x.webp",
+          "px": [
+            2400,
+            900
+          ],
+          "bytes": 66742
+        },
+        {
+          "file": "hero/hero-desktop-master-2400x900.png",
+          "px": [
+            2400,
+            900
+          ],
+          "bytes": 2391482
+        }
+      ],
+      "focal_point": {
+        "x": 0.72,
+        "y": 0.58
+      },
+      "note": "Desktop 8:3, 2400x900 master. Left ~45% is the text-safe zone."
+    },
+    "hero_mobile": {
+      "alt": "A glowing lantern on a lily pad in a misty moonlit garden pond, with the night sky and wisps above.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "hero/hero-mobile-1170x1100@1x.avif",
+          "px": [
+            390,
+            367
+          ],
+          "bytes": 7832
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@1x.jpg",
+          "px": [
+            390,
+            367
+          ],
+          "bytes": 14948
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@1x.webp",
+          "px": [
+            390,
+            367
+          ],
+          "bytes": 7536
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@2x.avif",
+          "px": [
+            780,
+            733
+          ],
+          "bytes": 23165
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@2x.jpg",
+          "px": [
+            780,
+            733
+          ],
+          "bytes": 51618
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@2x.webp",
+          "px": [
+            780,
+            733
+          ],
+          "bytes": 23520
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@3x.avif",
+          "px": [
+            1170,
+            1100
+          ],
+          "bytes": 37840
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@3x.jpg",
+          "px": [
+            1170,
+            1100
+          ],
+          "bytes": 109413
+        },
+        {
+          "file": "hero/hero-mobile-1170x1100@3x.webp",
+          "px": [
+            1170,
+            1100
+          ],
+          "bytes": 41438
+        },
+        {
+          "file": "hero/hero-mobile-master-1170x1100.png",
+          "px": [
+            1170,
+            1100
+          ],
+          "bytes": 1402749
+        }
+      ],
+      "focal_point": {
+        "x": 0.68,
+        "y": 0.62
+      },
+      "note": "Mobile crop 1170x1100 master, exported 1x/2x/3x. Top-left is the text-safe zone."
+    },
+    "card_mirrorwick": {
+      "alt": "Mirrorwick: twin rows of glowing glass vials reflected in a misty pond at night.",
+      "decorative": false,
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "files": [
+        {
+          "file": "v1/cards/card-mirrorwick-160-check.png",
+          "px": [
+            160,
+            160
+          ],
+          "bytes": 37080
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-master-960.png",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 1378475
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-wide-960x540.png",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 928550
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-wide@1x.avif",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 12151
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-wide@1x.jpg",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 27980
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-wide@1x.webp",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 21156
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-wide@2x.avif",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 51399
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-wide@2x.jpg",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 113237
+        },
+        {
+          "file": "v1/cards/card-mirrorwick-wide@2x.webp",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 86602
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@1x.avif",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 7069
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@1x.jpg",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 16911
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@1x.webp",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 10378
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@2x.avif",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 28251
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@2x.jpg",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 66236
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@2x.webp",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 45982
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@3x.avif",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 61439
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@3x.jpg",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 147237
+        },
+        {
+          "file": "v1/cards/card-mirrorwick@3x.webp",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 100208
+        }
+      ],
+      "usage": "Square 1:1 at 320/640/960 (1x/2x/3x); wide 16:9 crop at 480/960. Serve WebP, then AVIF, then JPG. No text in the art; titles are real type."
+    },
+    "card_starpeaks": {
+      "alt": "Starpeaks: a TriPeaks tableau of cards beneath a twilight constellation sky, with a crescent moon card.",
+      "decorative": false,
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.42
+      },
+      "files": [
+        {
+          "file": "v1/cards/card-starpeaks-160-check.png",
+          "px": [
+            160,
+            160
+          ],
+          "bytes": 40781
+        },
+        {
+          "file": "v1/cards/card-starpeaks-master-960.png",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 1501610
+        },
+        {
+          "file": "v1/cards/card-starpeaks-wide-960x540.png",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 902417
+        },
+        {
+          "file": "v1/cards/card-starpeaks-wide@1x.avif",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 11588
+        },
+        {
+          "file": "v1/cards/card-starpeaks-wide@1x.jpg",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 28862
+        },
+        {
+          "file": "v1/cards/card-starpeaks-wide@1x.webp",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 20310
+        },
+        {
+          "file": "v1/cards/card-starpeaks-wide@2x.avif",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 43799
+        },
+        {
+          "file": "v1/cards/card-starpeaks-wide@2x.jpg",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 109992
+        },
+        {
+          "file": "v1/cards/card-starpeaks-wide@2x.webp",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 75146
+        },
+        {
+          "file": "v1/cards/card-starpeaks@1x.avif",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 8153
+        },
+        {
+          "file": "v1/cards/card-starpeaks@1x.jpg",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 20032
+        },
+        {
+          "file": "v1/cards/card-starpeaks@1x.webp",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 12916
+        },
+        {
+          "file": "v1/cards/card-starpeaks@2x.avif",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 30373
+        },
+        {
+          "file": "v1/cards/card-starpeaks@2x.jpg",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 76531
+        },
+        {
+          "file": "v1/cards/card-starpeaks@2x.webp",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 50352
+        },
+        {
+          "file": "v1/cards/card-starpeaks@3x.avif",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 66996
+        },
+        {
+          "file": "v1/cards/card-starpeaks@3x.jpg",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 168394
+        },
+        {
+          "file": "v1/cards/card-starpeaks@3x.webp",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 110606
+        }
+      ],
+      "usage": "Square 1:1 at 320/640/960 (1x/2x/3x); wide 16:9 crop at 480/960. Serve WebP, then AVIF, then JPG. No text in the art; titles are real type."
+    },
+    "card_ember2048": {
+      "alt": "Ember 2048: terraced glowing lantern tiles rising to a sunburst-gold tile at the top.",
+      "decorative": false,
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.45
+      },
+      "files": [
+        {
+          "file": "v1/cards/card-ember2048-160-check.png",
+          "px": [
+            160,
+            160
+          ],
+          "bytes": 38826
+        },
+        {
+          "file": "v1/cards/card-ember2048-master-960.png",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 1347093
+        },
+        {
+          "file": "v1/cards/card-ember2048-wide-960x540.png",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 883489
+        },
+        {
+          "file": "v1/cards/card-ember2048-wide@1x.avif",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 11546
+        },
+        {
+          "file": "v1/cards/card-ember2048-wide@1x.jpg",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 26437
+        },
+        {
+          "file": "v1/cards/card-ember2048-wide@1x.webp",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 19102
+        },
+        {
+          "file": "v1/cards/card-ember2048-wide@2x.avif",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 44865
+        },
+        {
+          "file": "v1/cards/card-ember2048-wide@2x.jpg",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 100775
+        },
+        {
+          "file": "v1/cards/card-ember2048-wide@2x.webp",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 72634
+        },
+        {
+          "file": "v1/cards/card-ember2048@1x.avif",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 6909
+        },
+        {
+          "file": "v1/cards/card-ember2048@1x.jpg",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 16618
+        },
+        {
+          "file": "v1/cards/card-ember2048@1x.webp",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 10062
+        },
+        {
+          "file": "v1/cards/card-ember2048@2x.avif",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 26809
+        },
+        {
+          "file": "v1/cards/card-ember2048@2x.jpg",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 63630
+        },
+        {
+          "file": "v1/cards/card-ember2048@2x.webp",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 41286
+        },
+        {
+          "file": "v1/cards/card-ember2048@3x.avif",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 56827
+        },
+        {
+          "file": "v1/cards/card-ember2048@3x.jpg",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 136566
+        },
+        {
+          "file": "v1/cards/card-ember2048@3x.webp",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 84716
+        }
+      ],
+      "usage": "Square 1:1 at 320/640/960 (1x/2x/3x); wide 16:9 crop at 480/960. Serve WebP, then AVIF, then JPG. No text in the art; titles are real type."
+    },
+    "card_almanac": {
+      "alt": "Almanac: an open botanical field book lit by starlight beside carved letter stones.",
+      "decorative": false,
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "files": [
+        {
+          "file": "v1/cards/card-almanac-160-check.png",
+          "px": [
+            160,
+            160
+          ],
+          "bytes": 39170
+        },
+        {
+          "file": "v1/cards/card-almanac-master-960.png",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 1488211
+        },
+        {
+          "file": "v1/cards/card-almanac-wide-960x540.png",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 980747
+        },
+        {
+          "file": "v1/cards/card-almanac-wide@1x.avif",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 12460
+        },
+        {
+          "file": "v1/cards/card-almanac-wide@1x.jpg",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 29303
+        },
+        {
+          "file": "v1/cards/card-almanac-wide@1x.webp",
+          "px": [
+            480,
+            270
+          ],
+          "bytes": 22474
+        },
+        {
+          "file": "v1/cards/card-almanac-wide@2x.avif",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 53131
+        },
+        {
+          "file": "v1/cards/card-almanac-wide@2x.jpg",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 121385
+        },
+        {
+          "file": "v1/cards/card-almanac-wide@2x.webp",
+          "px": [
+            960,
+            540
+          ],
+          "bytes": 97746
+        },
+        {
+          "file": "v1/cards/card-almanac@1x.avif",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 7019
+        },
+        {
+          "file": "v1/cards/card-almanac@1x.jpg",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 17613
+        },
+        {
+          "file": "v1/cards/card-almanac@1x.webp",
+          "px": [
+            320,
+            320
+          ],
+          "bytes": 11394
+        },
+        {
+          "file": "v1/cards/card-almanac@2x.avif",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 29886
+        },
+        {
+          "file": "v1/cards/card-almanac@2x.jpg",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 71993
+        },
+        {
+          "file": "v1/cards/card-almanac@2x.webp",
+          "px": [
+            640,
+            640
+          ],
+          "bytes": 50948
+        },
+        {
+          "file": "v1/cards/card-almanac@3x.avif",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 67483
+        },
+        {
+          "file": "v1/cards/card-almanac@3x.jpg",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 163263
+        },
+        {
+          "file": "v1/cards/card-almanac@3x.webp",
+          "px": [
+            960,
+            960
+          ],
+          "bytes": 114530
+        }
+      ],
+      "usage": "Square 1:1 at 320/640/960 (1x/2x/3x); wide 16:9 crop at 480/960. Serve WebP, then AVIF, then JPG. No text in the art; titles are real type."
+    },
+    "card_contact_sheet": {
+      "alt": "Contact sheet of the four v1 game cards with a 160 px readability check.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/cards/card-contact-sheet.png",
+          "px": [
+            1400,
+            640
+          ],
+          "bytes": 1068078
+        },
+        {
+          "file": "v1/cards/card-contact-sheet.svg",
+          "px": null,
+          "bytes": 3208378
+        }
+      ]
+    },
+    "glyphs": {
+      "alt": "Cinderlamp glyph set.",
+      "items": [
+        {
+          "name": "achievements",
+          "file": "v1/glyphs/glyph-achievements.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "all",
+          "file": "v1/glyphs/glyph-all.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "almanac",
+          "file": "v1/glyphs/glyph-almanac.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "cardback",
+          "file": "v1/glyphs/glyph-cardback.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "coins",
+          "file": "v1/glyphs/glyph-coins.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "ember2048",
+          "file": "v1/glyphs/glyph-ember2048.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "glade",
+          "file": "v1/glyphs/glyph-glade.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "hint",
+          "file": "v1/glyphs/glyph-hint.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "lanternskin",
+          "file": "v1/glyphs/glyph-lanternskin.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "life",
+          "file": "v1/glyphs/glyph-life.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "mirrorwick",
+          "file": "v1/glyphs/glyph-mirrorwick.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "profile",
+          "file": "v1/glyphs/glyph-profile.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "retry",
+          "file": "v1/glyphs/glyph-retry.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "starpeaks",
+          "file": "v1/glyphs/glyph-starpeaks.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "stonebook",
+          "file": "v1/glyphs/glyph-stonebook.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "theme",
+          "file": "v1/glyphs/glyph-theme.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "vial",
+          "file": "v1/glyphs/glyph-vial.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        },
+        {
+          "name": "wardrobe",
+          "file": "v1/glyphs/glyph-wardrobe.svg",
+          "viewBox": "0 0 24 24",
+          "stroke": "currentColor"
+        }
+      ],
+      "sheet": "v1/glyphs/glyph-set-v1.png",
+      "new_in_this_pass": [
+        "coins",
+        "wardrobe",
+        "achievements",
+        "profile",
+        "theme",
+        "cardback",
+        "lanternskin",
+        "vial",
+        "stonebook",
+        "hint",
+        "retry",
+        "life"
+      ],
+      "note": "Single colour, distinguished by shape. Hub Light indicator and Full Lantern mark are separate components (see glyphs-progress sheet)."
+    },
+    "hub_390": {
+      "alt": "Cinderlamp hub at 390 px with the v1 header (Coins pill, Hub Light, profile), four game cards, Wardrobe entry; default, unseen-unlock dot and Full Lantern states.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/hub/hub-390-claimable.png",
+          "px": [
+            390,
+            1436
+          ],
+          "bytes": 469047
+        },
+        {
+          "file": "v1/hub/hub-390-claimable.svg",
+          "px": null,
+          "bytes": 2611783
+        },
+        {
+          "file": "v1/hub/hub-390-claimable@2x.png",
+          "px": [
+            780,
+            2872
+          ],
+          "bytes": 1512958
+        },
+        {
+          "file": "v1/hub/hub-390-claimable@3x.png",
+          "px": [
+            1170,
+            4308
+          ],
+          "bytes": 2978931
+        },
+        {
+          "file": "v1/hub/hub-390-default.png",
+          "px": [
+            390,
+            1436
+          ],
+          "bytes": 469068
+        },
+        {
+          "file": "v1/hub/hub-390-default.svg",
+          "px": null,
+          "bytes": 2611712
+        },
+        {
+          "file": "v1/hub/hub-390-default@2x.png",
+          "px": [
+            780,
+            2872
+          ],
+          "bytes": 1512982
+        },
+        {
+          "file": "v1/hub/hub-390-default@3x.png",
+          "px": [
+            1170,
+            4308
+          ],
+          "bytes": 2978879
+        },
+        {
+          "file": "v1/hub/hub-390-full.png",
+          "px": [
+            390,
+            1648
+          ],
+          "bytes": 492428
+        },
+        {
+          "file": "v1/hub/hub-390-full.svg",
+          "px": null,
+          "bytes": 2366542
+        },
+        {
+          "file": "v1/hub/hub-390-full@2x.png",
+          "px": [
+            780,
+            3296
+          ],
+          "bytes": 1554497
+        },
+        {
+          "file": "v1/hub/hub-390-full@3x.png",
+          "px": [
+            1170,
+            4944
+          ],
+          "bytes": 3037771
+        }
+      ]
+    },
+    "hub_1440": {
+      "alt": "Cinderlamp hub at 1440 px; default, unseen-unlock dot and Full Lantern states.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/hub/hub-1440-claimable.png",
+          "px": [
+            1440,
+            1098
+          ],
+          "bytes": 1264063
+        },
+        {
+          "file": "v1/hub/hub-1440-claimable.svg",
+          "px": null,
+          "bytes": 2470100
+        },
+        {
+          "file": "v1/hub/hub-1440-claimable@2x.png",
+          "px": [
+            2880,
+            2196
+          ],
+          "bytes": 3876741
+        },
+        {
+          "file": "v1/hub/hub-1440-default.png",
+          "px": [
+            1440,
+            1098
+          ],
+          "bytes": 1263970
+        },
+        {
+          "file": "v1/hub/hub-1440-default.svg",
+          "px": null,
+          "bytes": 2470046
+        },
+        {
+          "file": "v1/hub/hub-1440-default@2x.png",
+          "px": [
+            2880,
+            2196
+          ],
+          "bytes": 3876544
+        },
+        {
+          "file": "v1/hub/hub-1440-full.png",
+          "px": [
+            1440,
+            1460
+          ],
+          "bytes": 1311156
+        },
+        {
+          "file": "v1/hub/hub-1440-full.svg",
+          "px": null,
+          "bytes": 2559898
+        },
+        {
+          "file": "v1/hub/hub-1440-full@2x.png",
+          "px": [
+            2880,
+            2920
+          ],
+          "bytes": 3983905
+        }
+      ]
+    },
+    "wardrobe": {
+      "alt": "Wardrobe (Customization Shelf) at 390 and 1440, plus the honest try-before-you-buy preview.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/wardrobe/wardrobe-1440.png",
+          "px": [
+            1440,
+            3296
+          ],
+          "bytes": 497504
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-1440.svg",
+          "px": null,
+          "bytes": 944315
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-1440@2x.png",
+          "px": [
+            2880,
+            6592
+          ],
+          "bytes": 1182999
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-390.png",
+          "px": [
+            390,
+            3014
+          ],
+          "bytes": 321501
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-390.svg",
+          "px": null,
+          "bytes": 772424
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-390@2x.png",
+          "px": [
+            780,
+            6028
+          ],
+          "bytes": 719599
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-1440.png",
+          "px": [
+            1440,
+            900
+          ],
+          "bytes": 138355
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-1440.svg",
+          "px": null,
+          "bytes": 129272
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-1440@2x.png",
+          "px": [
+            2880,
+            1800
+          ],
+          "bytes": 324463
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-390-included.png",
+          "px": [
+            390,
+            844
+          ],
+          "bytes": 85806
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-390-included.svg",
+          "px": null,
+          "bytes": 142654
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-390-included@2x.png",
+          "px": [
+            780,
+            1688
+          ],
+          "bytes": 195914
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-390-one-time.png",
+          "px": [
+            390,
+            844
+          ],
+          "bytes": 83686
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-390-one-time.svg",
+          "px": null,
+          "bytes": 142255
+        },
+        {
+          "file": "v1/wardrobe/wardrobe-try-390-one-time@2x.png",
+          "px": [
+            780,
+            1688
+          ],
+          "bytes": 192387
+        }
+      ]
+    },
+    "coins": {
+      "alt": "Coins explainer sheet opened from the header Coins pill: hints, retries and undos, lives, with exact Coin prices from the cross-game spend table.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/coins/coins-explainer-390-no-dot.png",
+          "px": [
+            390,
+            1000
+          ],
+          "bytes": 175481
+        },
+        {
+          "file": "v1/coins/coins-explainer-390-no-dot.svg",
+          "px": null,
+          "bytes": 2816187
+        },
+        {
+          "file": "v1/coins/coins-explainer-390-no-dot@2x.png",
+          "px": [
+            780,
+            2000
+          ],
+          "bytes": 501004
+        },
+        {
+          "file": "v1/coins/coins-explainer-390.png",
+          "px": [
+            390,
+            1000
+          ],
+          "bytes": 175500
+        },
+        {
+          "file": "v1/coins/coins-explainer-390.svg",
+          "px": null,
+          "bytes": 2816240
+        },
+        {
+          "file": "v1/coins/coins-explainer-390@2x.png",
+          "px": [
+            780,
+            2000
+          ],
+          "bytes": 500955
+        }
+      ]
+    },
+    "achievements": {
+      "alt": "Achievements grouped by Hub and game, with the 16 starter achievements from achievements-v1.json, progress rings, Coin rewards granted automatically, and unlock toast animation frames including reduced motion.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/achievements/achievements-1440.png",
+          "px": [
+            1440,
+            1382
+          ],
+          "bytes": 196827
+        },
+        {
+          "file": "v1/achievements/achievements-1440.svg",
+          "px": null,
+          "bytes": 747819
+        },
+        {
+          "file": "v1/achievements/achievements-1440@2x.png",
+          "px": [
+            2880,
+            2764
+          ],
+          "bytes": 446196
+        },
+        {
+          "file": "v1/achievements/achievements-390.png",
+          "px": [
+            390,
+            2009
+          ],
+          "bytes": 157051
+        },
+        {
+          "file": "v1/achievements/achievements-390.svg",
+          "px": null,
+          "bytes": 580461
+        },
+        {
+          "file": "v1/achievements/achievements-390@2x.png",
+          "px": [
+            780,
+            4018
+          ],
+          "bytes": 341743
+        },
+        {
+          "file": "v1/achievements/unlock-0ms.png",
+          "px": [
+            390,
+            300
+          ],
+          "bytes": 18354
+        },
+        {
+          "file": "v1/achievements/unlock-0ms.svg",
+          "px": null,
+          "bytes": 62658
+        },
+        {
+          "file": "v1/achievements/unlock-0ms@2x.png",
+          "px": [
+            780,
+            600
+          ],
+          "bytes": 39914
+        },
+        {
+          "file": "v1/achievements/unlock-180ms.png",
+          "px": [
+            390,
+            300
+          ],
+          "bytes": 19404
+        },
+        {
+          "file": "v1/achievements/unlock-180ms.svg",
+          "px": null,
+          "bytes": 62533
+        },
+        {
+          "file": "v1/achievements/unlock-180ms@2x.png",
+          "px": [
+            780,
+            600
+          ],
+          "bytes": 42125
+        },
+        {
+          "file": "v1/achievements/unlock-420ms.png",
+          "px": [
+            390,
+            300
+          ],
+          "bytes": 21086
+        },
+        {
+          "file": "v1/achievements/unlock-420ms.svg",
+          "px": null,
+          "bytes": 74783
+        },
+        {
+          "file": "v1/achievements/unlock-420ms@2x.png",
+          "px": [
+            780,
+            600
+          ],
+          "bytes": 45413
+        },
+        {
+          "file": "v1/achievements/unlock-before.png",
+          "px": [
+            390,
+            300
+          ],
+          "bytes": 14809
+        },
+        {
+          "file": "v1/achievements/unlock-before.svg",
+          "px": null,
+          "bytes": 49929
+        },
+        {
+          "file": "v1/achievements/unlock-before@2x.png",
+          "px": [
+            780,
+            600
+          ],
+          "bytes": 30833
+        },
+        {
+          "file": "v1/achievements/unlock-reduced-motion.png",
+          "px": [
+            390,
+            300
+          ],
+          "bytes": 22642
+        },
+        {
+          "file": "v1/achievements/unlock-reduced-motion.svg",
+          "px": null,
+          "bytes": 89362
+        },
+        {
+          "file": "v1/achievements/unlock-reduced-motion@2x.png",
+          "px": [
+            780,
+            600
+          ],
+          "bytes": 48018
+        }
+      ]
+    },
+    "plans": {
+      "alt": "Compare plans: Free and All-Access, plus per-game No Ads and theme one-off unlocks.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/plans/plans-compare-390.png",
+          "px": [
+            390,
+            1158
+          ],
+          "bytes": 81160
+        },
+        {
+          "file": "v1/plans/plans-compare-390.svg",
+          "px": null,
+          "bytes": 351848
+        },
+        {
+          "file": "v1/plans/plans-compare-390@2x.png",
+          "px": [
+            780,
+            2316
+          ],
+          "bytes": 179603
+        },
+        {
+          "file": "v1/plans/plans-compare-desktop.png",
+          "px": [
+            1040,
+            760
+          ],
+          "bytes": 80670
+        },
+        {
+          "file": "v1/plans/plans-compare-desktop.svg",
+          "px": null,
+          "bytes": 350405
+        },
+        {
+          "file": "v1/plans/plans-compare-desktop@2x.png",
+          "px": [
+            2080,
+            1520
+          ],
+          "bytes": 178188
+        }
+      ]
+    },
+    "ledger": {
+      "alt": "Seal Ledger month view with Hub Light and Full Lantern key.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/ledger/seal-ledger-390.png",
+          "px": [
+            390,
+            798
+          ],
+          "bytes": 74921
+        },
+        {
+          "file": "v1/ledger/seal-ledger-390.svg",
+          "px": null,
+          "bytes": 234142
+        },
+        {
+          "file": "v1/ledger/seal-ledger-390@2x.png",
+          "px": [
+            780,
+            1596
+          ],
+          "bytes": 167469
+        }
+      ]
+    },
+    "sheets": {
+      "alt": "Review sheets: hub states, wardrobe, Coins and achievements, unlock frames.",
+      "decorative": false,
+      "files": [
+        {
+          "file": "v1/sheets/coins-achievements-390.png",
+          "px": [
+            852,
+            2085
+          ],
+          "bytes": 357249
+        },
+        {
+          "file": "v1/sheets/full-lantern-celebration-sheet.png",
+          "px": [
+            1200,
+            920
+          ],
+          "bytes": 121919
+        },
+        {
+          "file": "v1/sheets/hub-1440-states.png",
+          "px": [
+            2952,
+            1536
+          ],
+          "bytes": 1736551
+        },
+        {
+          "file": "v1/sheets/hub-390-states.png",
+          "px": [
+            1266,
+            1724
+          ],
+          "bytes": 770332
+        },
+        {
+          "file": "v1/sheets/unlock-animation-frames.png",
+          "px": [
+            2094,
+            376
+          ],
+          "bytes": 55094
+        },
+        {
+          "file": "v1/sheets/wardrobe-390.png",
+          "px": [
+            1266,
+            3090
+          ],
+          "bytes": 518919
+        }
+      ]
+    },
+    "card_fyrn": {
+      "alt": "Fyrn: a stone hearth ring holding smouldering coal blocks in the four wax colours under a night sky.",
+      "decorative": false,
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "files": [
+        {
+          "file": "v1/cards/card-fyrn-160-check.png",
+          "bytes": 25850,
+          "px": [
+            160,
+            160
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-master-960.png",
+          "bytes": 288016,
+          "px": [
+            960,
+            960
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-master-960.svg",
+          "bytes": 143704,
+          "format": "svg"
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide-960x540.png",
+          "bytes": 235298,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@1x.avif",
+          "bytes": 7667,
+          "px": [
+            480,
+            270
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@1x.jpg",
+          "bytes": 18828,
+          "px": [
+            480,
+            270
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@1x.webp",
+          "bytes": 11668,
+          "px": [
+            480,
+            270
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@2x.avif",
+          "bytes": 16381,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@2x.jpg",
+          "bytes": 52530,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@2x.webp",
+          "bytes": 29790,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@1x.avif",
+          "bytes": 4957,
+          "px": [
+            320,
+            320
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@1x.jpg",
+          "bytes": 13075,
+          "px": [
+            320,
+            320
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@1x.webp",
+          "bytes": 7180,
+          "px": [
+            320,
+            320
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@2x.avif",
+          "bytes": 11542,
+          "px": [
+            640,
+            640
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@2x.jpg",
+          "bytes": 34621,
+          "px": [
+            640,
+            640
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@2x.webp",
+          "bytes": 19234,
+          "px": [
+            640,
+            640
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@3x.avif",
+          "bytes": 17848,
+          "px": [
+            960,
+            960
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@3x.jpg",
+          "bytes": 62012,
+          "px": [
+            960,
+            960
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@3x.webp",
+          "bytes": 33572,
+          "px": [
+            960,
+            960
+          ]
+        }
+      ],
+      "usage": "Square 1:1 at 320/640/960 (1x/2x/3x); wide 16:9 crop at 480/960. Serve WebP, then AVIF, then JPG. No text in the art; the title \"Fyrn\" is real type."
+    },
+    "wordmark_fyrn": {
+      "alt": "Fyrn wordmark in Fraunces with a small ember accent.",
+      "files": [
+        {
+          "file": "v1/wordmark/wordmark-fyrn-160-check.png",
+          "bytes": 13694,
+          "px": [
+            368,
+            103
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-dark.png",
+          "bytes": 6287,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-dark.svg",
+          "bytes": 5352,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-dark@2x.png",
+          "bytes": 14027,
+          "px": [
+            960,
+            320
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-dark.png",
+          "bytes": 3751,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-dark.svg",
+          "bytes": 4810,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-dark@2x.png",
+          "bytes": 8085,
+          "px": [
+            960,
+            320
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-transparent.png",
+          "bytes": 3810,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-transparent.svg",
+          "bytes": 4743,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-transparent@2x.png",
+          "bytes": 8085,
+          "px": [
+            960,
+            320
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-transparent.png",
+          "bytes": 7435,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-transparent.svg",
+          "bytes": 5285,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-transparent@2x.png",
+          "bytes": 15894,
+          "px": [
+            960,
+            320
+          ]
+        }
+      ],
+      "usage": "Fraunces 560, fog #EEF4EF, for dark grounds. Optional ember accent in <g id=\"ember-accent\">; name in <g id=\"title-layer\" data-swappable=\"game-name\">. Dark and transparent backgrounds."
+    },
+    "share_fyrn": {
+      "alt": "Fyrn Daily share card: Glowing, 642 points.",
+      "files": [
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1080.png",
+          "bytes": 139655,
+          "px": [
+            1080,
+            1080
+          ]
+        },
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1080.svg",
+          "bytes": 88530,
+          "format": "svg"
+        },
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1350.png",
+          "bytes": 151594,
+          "px": [
+            1080,
+            1350
+          ]
+        },
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1350.svg",
+          "bytes": 90804,
+          "format": "svg"
+        }
+      ],
+      "usage": "1080x1080 square and 1080x1350 to match the shipped chat card."
+    }
+  },
+  "economy": {
+    "currency": {
+      "key": "coins",
+      "display": "Coins"
+    },
+    "balance_shown_in_mocks": 420,
+    "earning": {
+      "per_daily_clear": 10,
+      "daily_cap": 30,
+      "note": "Cipher proposal in hub-progression.md \u00a79.3; Mirrorwick keeps its own earn loop"
+    },
+    "spends": [
+      {
+        "game": "Starpeaks",
+        "spend": "Extra Hint",
+        "coins": 40
+      },
+      {
+        "game": "Almanac",
+        "spend": "Extra Spark Hint",
+        "coins": 40
+      },
+      {
+        "game": "Mirrorwick",
+        "spend": "Clear Glass (hint)",
+        "coins": 150
+      },
+      {
+        "game": "Starpeaks",
+        "spend": "Extra Undo",
+        "coins": 50,
+        "where": "Journey only"
+      },
+      {
+        "game": "Ember 2048",
+        "spend": "Extra Gentle Undo",
+        "coins": 60,
+        "where": "Endless only"
+      },
+      {
+        "game": "Starpeaks",
+        "spend": "+3 Stock Rescue",
+        "coins": 75,
+        "where": "Journey only"
+      },
+      {
+        "game": "Mirrorwick",
+        "spend": "Step-Back tokens",
+        "coins": "3 for 150"
+      },
+      {
+        "game": "Mirrorwick",
+        "spend": "Full life refill (lives)",
+        "coins": 600
+      }
+    ],
+    "achievements": [
+      {
+        "id": "hub_first_light",
+        "scope": "hub",
+        "title": "First Light",
+        "reward_coins": 25,
+        "tier": "bronze"
+      },
+      {
+        "id": "hub_full_lantern",
+        "scope": "hub",
+        "title": "Full Lantern",
+        "reward_coins": 50,
+        "tier": "bronze"
+      },
+      {
+        "id": "hub_seven_lights",
+        "scope": "hub",
+        "title": "Seven Lights",
+        "reward_coins": 75,
+        "tier": "silver"
+      },
+      {
+        "id": "hub_garden_tour",
+        "scope": "hub",
+        "title": "Garden Tour",
+        "reward_coins": 125,
+        "tier": "gold"
+      },
+      {
+        "id": "mw_first_reflection",
+        "scope": "mirrorwick",
+        "title": "First Reflection",
+        "reward_coins": 25,
+        "tier": "bronze"
+      },
+      {
+        "id": "mw_story_25",
+        "scope": "mirrorwick",
+        "title": "Conservatory Steps",
+        "reward_coins": 75,
+        "tier": "silver"
+      },
+      {
+        "id": "mw_triple_glow",
+        "scope": "mirrorwick",
+        "title": "Triple Glow",
+        "reward_coins": 100,
+        "tier": "gold"
+      },
+      {
+        "id": "sp_first_constellation",
+        "scope": "starpeaks",
+        "title": "First Constellation",
+        "reward_coins": 25,
+        "tier": "bronze"
+      },
+      {
+        "id": "sp_journey_20",
+        "scope": "starpeaks",
+        "title": "Journey Walker",
+        "reward_coins": 75,
+        "tier": "silver"
+      },
+      {
+        "id": "sp_starlit_week",
+        "scope": "starpeaks",
+        "title": "Starlit Week",
+        "reward_coins": 100,
+        "tier": "gold"
+      },
+      {
+        "id": "e2_first_target",
+        "scope": "ember2048",
+        "title": "First Target",
+        "reward_coins": 25,
+        "tier": "bronze"
+      },
+      {
+        "id": "e2_reach_512",
+        "scope": "ember2048",
+        "title": "Warm Glow",
+        "reward_coins": 50,
+        "tier": "silver"
+      },
+      {
+        "id": "e2_reach_2048",
+        "scope": "ember2048",
+        "title": "Sunburst",
+        "reward_coins": 150,
+        "tier": "gold"
+      },
+      {
+        "id": "al_first_page",
+        "scope": "almanac",
+        "title": "First Page",
+        "reward_coins": 25,
+        "tier": "bronze"
+      },
+      {
+        "id": "al_clean_page",
+        "scope": "almanac",
+        "title": "Clean Page",
+        "reward_coins": 75,
+        "tier": "silver"
+      },
+      {
+        "id": "al_twenty_pages",
+        "scope": "almanac",
+        "title": "Curio Keeper",
+        "reward_coins": 100,
+        "tier": "gold"
+      }
+    ],
+    "achievements_total_coins": 1100,
+    "customization": [
+      {
+        "id": "hub_theme.mistlit_garden",
+        "slot": "hub_theme",
+        "name": "Mistlit Garden",
+        "unlock": "free",
+        "price_usd": null,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "hub_theme.lamplit_cabinet",
+        "slot": "hub_theme",
+        "name": "Lamplit Cabinet",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "hub_theme.dusk_almanac",
+        "slot": "hub_theme",
+        "name": "Dusk Almanac",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "hub_theme.cathedral_glass",
+        "slot": "hub_theme",
+        "name": "Cathedral Glass",
+        "unlock": "purchase",
+        "price_usd": 2.99,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "starpeaks_card_back.starlit_default",
+        "slot": "starpeaks_card_back",
+        "name": "Starlit (default)",
+        "unlock": "free",
+        "price_usd": null,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "starpeaks_card_back.astral_brass",
+        "slot": "starpeaks_card_back",
+        "name": "Astral Brass",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "starpeaks_card_back.pressed_fern",
+        "slot": "starpeaks_card_back",
+        "name": "Pressed Fern",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "starpeaks_card_back.silver_crescent",
+        "slot": "starpeaks_card_back",
+        "name": "Silver Crescent",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 2.99,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "ember2048_tile_skin.ember_default",
+        "slot": "ember2048_tile_skin",
+        "name": "Ember (default)",
+        "unlock": "free",
+        "price_usd": null,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "ember2048_tile_skin.brass_sconce",
+        "slot": "ember2048_tile_skin",
+        "name": "Brass Sconce",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "ember2048_tile_skin.frosted_glass",
+        "slot": "ember2048_tile_skin",
+        "name": "Frosted Glass",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "ember2048_tile_skin.terracotta_hearth",
+        "slot": "ember2048_tile_skin",
+        "name": "Terracotta Hearth",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 2.99,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "mirrorwick_vial_style.mirrorwick_default",
+        "slot": "mirrorwick_vial_style",
+        "name": "Mirrorwick (default)",
+        "unlock": "free",
+        "price_usd": null,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "mirrorwick_vial_style.apothecary_cut_glass",
+        "slot": "mirrorwick_vial_style",
+        "name": "Apothecary Cut-Glass",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "mirrorwick_vial_style.moonlit_filigree",
+        "slot": "mirrorwick_vial_style",
+        "name": "Moonlit Filigree",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 2.99,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "mirrorwick_vial_style.quiet_house",
+        "slot": "mirrorwick_vial_style",
+        "name": "Quiet House",
+        "unlock": "no_ads_mirrorwick",
+        "price_usd": null,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "almanac_book_skin.almanac_default",
+        "slot": "almanac_book_skin",
+        "name": "Almanac Page (default)",
+        "unlock": "free",
+        "price_usd": null,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "almanac_book_skin.linen_folio",
+        "slot": "almanac_book_skin",
+        "name": "Linen Folio",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": false
+      },
+      {
+        "id": "almanac_book_skin.gilded_herbarium",
+        "slot": "almanac_book_skin",
+        "name": "Gilded Herbarium",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 2.99,
+        "cvd_safe_verified": true
+      },
+      {
+        "id": "almanac_book_skin.night_sky_ledger",
+        "slot": "almanac_book_skin",
+        "name": "Night-Sky Ledger",
+        "unlock": "all_access_or_purchase",
+        "price_usd": 1.99,
+        "cvd_safe_verified": true
+      }
+    ],
+    "cvd_gate": {
+      "field": "cvd_safe_verified",
+      "owner": "Cipher added; Prism signs off",
+      "checklist": [
+        "CIEDE2000 >= 20 between every piece pair in normal, deuteranopia, protanopia and tritanopia via /workspace/mistlit-design-system/check_palette.py",
+        "No colour-only states",
+        "A glyph or pattern on each piece",
+        "Game pieces >= 3:1 contrast against their ground"
+      ]
+    },
+    "source_files": [
+      "/workspace/hub-v1-specs/achievements-v1.json",
+      "/workspace/hub-v1-specs/customization-catalog.json",
+      "/workspace/puzzle-design-docs/hub-progression.md \u00a79"
+    ]
+  },
+  "ui_components": {
+    "coins_pill": {
+      "visual_height": 32,
+      "hit_area": 44,
+      "glyph": "coins",
+      "accessibility_label": "Coins, {balance}",
+      "unseen_dot": "at most one 3.5 px peach dot on the pill, only while an automatic achievement unlock has not been seen",
+      "opens": "Coins explainer"
+    },
+    "header_390": "wordmark left; right cluster: Coins pill, Hub Light (24 px glyph, 44 px hit), profile (24 px glyph, 44 px hit); 12 px gaps",
+    "status_chips": {
+      "Equipped": "filled moss with check",
+      "Owned": "filled slate with check",
+      "price": "peach outline, $1.99-$2.99",
+      "Mirrorwick No Ads": "line outline with Mirrorwick glyph (Quiet House, granted by Mirrorwick No Ads $3.99 or All-Access)"
+    },
+    "status_note": "Priced items also carry a small lantern line \"Included with All-Access\" under the card.",
+    "unlock_animation": {
+      "trigger": "achievement unlocks; reward granted automatically (no Claim button)",
+      "toast": "Achievement: {title} \u00b7 +{reward} Coins",
+      "particles_max": 12,
+      "duration_ms": 420,
+      "reduced_motion": "toast crossfades in, balance counts up, no particles"
+    },
+    "wardrobe_preview_vignettes": "Vector live previews drawn per style; final skins should use the real in-game assets once produced."
+  },
+  "parked": {
+    "folder": "parked/",
+    "contents": "Shelved logic-trio and pivot-era art and mocks. Not for the hub."
+  },
+  "contrast_hero_text": {
+    "mobile wordmark": {
+      "worst": 2.49,
+      "p05": 10.14,
+      "median": 12.86
+    },
+    "mobile date": {
+      "worst": 5.04,
+      "p05": 5.44,
+      "median": 6.77
+    },
+    "desktop greeting": {
+      "worst": 1.0,
+      "p05": 10.21,
+      "median": 12.4
+    },
+    "desktop sub": {
+      "worst": 5.83,
+      "p05": 6.08,
+      "median": 7.09
+    }
+  },
+  "fyrn_export": {
+    "folder": "v1/cards, v1/wordmark, v1/share",
+    "readme": "fyrn-for-forge/README.md",
+    "tokens": "style-v2/style-v2-tokens.json"
+  }
+}

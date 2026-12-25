@@ -1,0 +1,771 @@
+{
+ "runs": 20,
+ "random_trials_per_run": 5,
+ "per_run": [
+  {
+   "run": 0,
+   "seed": "7fed661deeb31999467dd1ac64f1de3f",
+   "casual": {
+    "score": 891,
+    "placements": 49,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 22,
+    "blooms": 15,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 1043,
+    "placements": 53,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 24,
+    "blooms": 17,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    42,
+    34,
+    185,
+    187,
+    34
+   ]
+  },
+  {
+   "run": 1,
+   "seed": "55267e5b0314b1658264cfd8db1285a7",
+   "casual": {
+    "score": 223,
+    "placements": 23,
+    "max_combo": 2,
+    "max_lines_move": 1,
+    "lines": 7,
+    "blooms": 2,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 715,
+    "placements": 41,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 18,
+    "blooms": 11,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    45,
+    126,
+    140,
+    87,
+    35
+   ]
+  },
+  {
+   "run": 2,
+   "seed": "a36b917ea238a8deb3ad291273d2b154",
+   "casual": {
+    "score": 290,
+    "placements": 20,
+    "max_combo": 2,
+    "max_lines_move": 1,
+    "lines": 7,
+    "blooms": 5,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 2026,
+    "placements": 107,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 49,
+    "blooms": 37,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    21,
+    111,
+    92,
+    86,
+    65
+   ]
+  },
+  {
+   "run": 3,
+   "seed": "9059339e99f689c388954a724041ae55",
+   "casual": {
+    "score": 827,
+    "placements": 53,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 22,
+    "blooms": 13,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 1038,
+    "placements": 51,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 22,
+    "blooms": 20,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    40,
+    40,
+    79,
+    94,
+    139
+   ]
+  },
+  {
+   "run": 4,
+   "seed": "51931cac4f115dee13de74b2f3d92ad6",
+   "casual": {
+    "score": 391,
+    "placements": 23,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 9,
+    "blooms": 7,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 2033,
+    "placements": 91,
+    "max_combo": 3,
+    "max_lines_move": 3,
+    "lines": 44,
+    "blooms": 36,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    39,
+    43,
+    74,
+    39,
+    34
+   ]
+  },
+  {
+   "run": 5,
+   "seed": "a6f823d701294bccb92502aab0432d31",
+   "casual": {
+    "score": 1187,
+    "placements": 71,
+    "max_combo": 4,
+    "max_lines_move": 2,
+    "lines": 32,
+    "blooms": 19,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 5178,
+    "placements": 227,
+    "max_combo": 2,
+    "max_lines_move": 3,
+    "lines": 118,
+    "blooms": 96,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    79,
+    79,
+    79,
+    48,
+    40
+   ]
+  },
+  {
+   "run": 6,
+   "seed": "8d9d0a4a13bcb35f481110f5b25a7f43",
+   "casual": {
+    "score": 1985,
+    "placements": 117,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 56,
+    "blooms": 31,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 875,
+    "placements": 45,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 18,
+    "blooms": 17,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    107,
+    85,
+    29,
+    29,
+    149
+   ]
+  },
+  {
+   "run": 7,
+   "seed": "a6afd8982a462e65020819ec47f7f7f5",
+   "casual": {
+    "score": 1159,
+    "placements": 71,
+    "max_combo": 4,
+    "max_lines_move": 1,
+    "lines": 30,
+    "blooms": 20,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 2717,
+    "placements": 125,
+    "max_combo": 3,
+    "max_lines_move": 3,
+    "lines": 61,
+    "blooms": 51,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    83,
+    35,
+    40,
+    40,
+    40
+   ]
+  },
+  {
+   "run": 8,
+   "seed": "85f06fb07e945ccde1857d8e9defbc99",
+   "casual": {
+    "score": 445,
+    "placements": 31,
+    "max_combo": 3,
+    "max_lines_move": 1,
+    "lines": 12,
+    "blooms": 7,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 4211,
+    "placements": 191,
+    "max_combo": 3,
+    "max_lines_move": 3,
+    "lines": 94,
+    "blooms": 81,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    43,
+    30,
+    78,
+    38,
+    53
+   ]
+  },
+  {
+   "run": 9,
+   "seed": "047cad24e206d0548a61c6de422cad9c",
+   "casual": {
+    "score": 2196,
+    "placements": 104,
+    "max_combo": 5,
+    "max_lines_move": 2,
+    "lines": 50,
+    "blooms": 31,
+    "board_clears": 1,
+    "over": true
+   },
+   "strong": {
+    "score": 6192,
+    "placements": 290,
+    "max_combo": 4,
+    "max_lines_move": 3,
+    "lines": 145,
+    "blooms": 100,
+    "board_clears": 1,
+    "over": true
+   },
+   "random_scores": [
+    43,
+    157,
+    103,
+    77,
+    102
+   ]
+  },
+  {
+   "run": 10,
+   "seed": "82dedb065806fbd024667013c2b548af",
+   "casual": {
+    "score": 683,
+    "placements": 41,
+    "max_combo": 1,
+    "max_lines_move": 2,
+    "lines": 16,
+    "blooms": 14,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 8259,
+    "placements": 364,
+    "max_combo": 5,
+    "max_lines_move": 3,
+    "lines": 179,
+    "blooms": 151,
+    "board_clears": 1,
+    "over": true
+   },
+   "random_scores": [
+    83,
+    115,
+    59,
+    31,
+    58
+   ]
+  },
+  {
+   "run": 11,
+   "seed": "eed9a122b4d07ce408e6c55d7b5b4c60",
+   "casual": {
+    "score": 680,
+    "placements": 53,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 22,
+    "blooms": 7,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 1893,
+    "placements": 83,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 41,
+    "blooms": 35,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    98,
+    33,
+    34,
+    179,
+    41
+   ]
+  },
+  {
+   "run": 12,
+   "seed": "f21851340bd147a0411d16763f933782",
+   "casual": {
+    "score": 1368,
+    "placements": 85,
+    "max_combo": 5,
+    "max_lines_move": 1,
+    "lines": 40,
+    "blooms": 18,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 677,
+    "placements": 38,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 16,
+    "blooms": 13,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    29,
+    29,
+    29,
+    38,
+    29
+   ]
+  },
+  {
+   "run": 13,
+   "seed": "b3d51a0e9f658ba4ec4c68fdd88acb0c",
+   "casual": {
+    "score": 783,
+    "placements": 46,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 20,
+    "blooms": 13,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 1772,
+    "placements": 72,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 33,
+    "blooms": 28,
+    "board_clears": 1,
+    "over": true
+   },
+   "random_scores": [
+    122,
+    62,
+    62,
+    77,
+    62
+   ]
+  },
+  {
+   "run": 14,
+   "seed": "fb631081a3808a1b6607e51d16636b29",
+   "casual": {
+    "score": 1225,
+    "placements": 71,
+    "max_combo": 5,
+    "max_lines_move": 2,
+    "lines": 31,
+    "blooms": 20,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 4866,
+    "placements": 215,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 111,
+    "blooms": 87,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    85,
+    165,
+    37,
+    57,
+    57
+   ]
+  },
+  {
+   "run": 15,
+   "seed": "4fca02cfc3463801b5bf5fa3e75c8d8d",
+   "casual": {
+    "score": 617,
+    "placements": 44,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 18,
+    "blooms": 9,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 1939,
+    "placements": 86,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 39,
+    "blooms": 30,
+    "board_clears": 1,
+    "over": true
+   },
+   "random_scores": [
+    37,
+    77,
+    136,
+    42,
+    46
+   ]
+  },
+  {
+   "run": 16,
+   "seed": "78fa2bde34be6d3213b7915ea328b93c",
+   "casual": {
+    "score": 460,
+    "placements": 34,
+    "max_combo": 2,
+    "max_lines_move": 2,
+    "lines": 14,
+    "blooms": 4,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 715,
+    "placements": 32,
+    "max_combo": 2,
+    "max_lines_move": 3,
+    "lines": 14,
+    "blooms": 14,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    46,
+    60,
+    33,
+    82,
+    102
+   ]
+  },
+  {
+   "run": 17,
+   "seed": "ade870b9ddb05fbaac8152cb226fda92",
+   "casual": {
+    "score": 268,
+    "placements": 22,
+    "max_combo": 2,
+    "max_lines_move": 1,
+    "lines": 7,
+    "blooms": 4,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 1763,
+    "placements": 89,
+    "max_combo": 3,
+    "max_lines_move": 3,
+    "lines": 42,
+    "blooms": 30,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    55,
+    59,
+    36,
+    37,
+    166
+   ]
+  },
+  {
+   "run": 18,
+   "seed": "5c087f653dfb4e7a95fbc822de6386fe",
+   "casual": {
+    "score": 283,
+    "placements": 26,
+    "max_combo": 2,
+    "max_lines_move": 1,
+    "lines": 9,
+    "blooms": 3,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 1173,
+    "placements": 58,
+    "max_combo": 2,
+    "max_lines_move": 3,
+    "lines": 26,
+    "blooms": 20,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    39,
+    140,
+    39,
+    29,
+    53
+   ]
+  },
+  {
+   "run": 19,
+   "seed": "edf6bffc4c3ad8cde7f0f9a9c679b5bd",
+   "casual": {
+    "score": 920,
+    "placements": 50,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 22,
+    "blooms": 15,
+    "board_clears": 0,
+    "over": true
+   },
+   "strong": {
+    "score": 2433,
+    "placements": 104,
+    "max_combo": 3,
+    "max_lines_move": 2,
+    "lines": 50,
+    "blooms": 49,
+    "board_clears": 0,
+    "over": true
+   },
+   "random_scores": [
+    110,
+    102,
+    35,
+    43,
+    35
+   ]
+  }
+ ],
+ "secs": 8.5,
+ "random": {
+  "score": {
+   "n": 100,
+   "min": 21,
+   "p10": 33,
+   "p25": 38,
+   "median": 56,
+   "p75": 86,
+   "p90": 136,
+   "max": 187,
+   "mean": 69
+  },
+  "placements": {
+   "n": 100,
+   "min": 5,
+   "p10": 8,
+   "p25": 8,
+   "median": 11,
+   "p75": 14,
+   "p90": 16,
+   "max": 19,
+   "mean": 12
+  },
+  "max_combo": {
+   "n": 100,
+   "min": 0,
+   "p10": 0,
+   "p25": 0,
+   "median": 1,
+   "p75": 1,
+   "p90": 2,
+   "max": 3,
+   "mean": 1
+  },
+  "lines": {
+   "n": 100,
+   "min": 0,
+   "p10": 0,
+   "p25": 0,
+   "median": 1,
+   "p75": 2,
+   "p90": 3,
+   "max": 4,
+   "mean": 1
+  },
+  "blooms_mean": 0.41,
+  "board_clears_mean": 0
+ },
+ "casual": {
+  "score": {
+   "n": 20,
+   "min": 223,
+   "p10": 282,
+   "p25": 432,
+   "median": 733,
+   "p75": 1166,
+   "p90": 1430,
+   "max": 2196,
+   "mean": 844
+  },
+  "placements": {
+   "n": 20,
+   "min": 20,
+   "p10": 23,
+   "p25": 30,
+   "median": 48,
+   "p75": 71,
+   "p90": 87,
+   "max": 117,
+   "mean": 52
+  },
+  "max_combo": {
+   "n": 20,
+   "min": 1,
+   "p10": 2,
+   "p25": 2,
+   "median": 3,
+   "p75": 3,
+   "p90": 5,
+   "max": 5,
+   "mean": 3
+  },
+  "lines": {
+   "n": 20,
+   "min": 7,
+   "p10": 7,
+   "p25": 11,
+   "median": 21,
+   "p75": 30,
+   "p90": 41,
+   "max": 56,
+   "mean": 22
+  },
+  "blooms_mean": 12.85,
+  "board_clears_mean": 0.05
+ },
+ "strong": {
+  "score": {
+   "n": 20,
+   "min": 677,
+   "p10": 715,
+   "p25": 1042,
+   "median": 1916,
+   "p75": 3090,
+   "p90": 5279,
+   "max": 8259,
+   "mean": 2576
+  },
+  "placements": {
+   "n": 20,
+   "min": 32,
+   "p10": 41,
+   "p25": 52,
+   "median": 88,
+   "p75": 142,
+   "p90": 233,
+   "max": 364,
+   "mean": 118
+  },
+  "max_combo": {
+   "n": 20,
+   "min": 2,
+   "p10": 2,
+   "p25": 2,
+   "median": 3,
+   "p75": 3,
+   "p90": 3,
+   "max": 5,
+   "mean": 3
+  },
+  "lines": {
+   "n": 20,
+   "min": 14,
+   "p10": 18,
+   "p25": 24,
+   "median": 42,
+   "p75": 69,
+   "p90": 121,
+   "max": 179,
+   "mean": 57
+  },
+  "blooms_mean": 46.15,
+  "board_clears_mean": 0.2
+ }
+}
