@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditHubDay, heldMissDay, hubDay, isoWeekDates } from "../src/core/time";
+import { creditHubDay, formatLongDate, greetingFor, heldMissDay, hubDay, isoWeekDates } from "../src/core/time";
 import { emptySave } from "../src/core/persist";
 import { archiveHubDailies } from "../src/game/store";
 import { hubSnapshot } from "../src/hub/light";
@@ -9,6 +9,22 @@ import { packedDaily } from "../src/games/starpeaks/content";
 function local(y: number, m: number, d: number, hh: number, mm: number, ss = 0): Date {
   return new Date(y, m - 1, d, hh, mm, ss, 0);
 }
+
+describe("hub greeting and date", () => {
+  it("uses an evening greeting at 22:00 on the current Hub day", () => {
+    const at = local(2026, 12, 24, 22, 0);
+    expect(hubDay(at)).toBe("2026-12-24");
+    expect(formatLongDate(hubDay(at))).toBe("Thursday 24 December");
+    expect(greetingFor(at.getHours())).toBe("Good evening");
+  });
+
+  it("keeps the previous Hub day and an evening greeting at 02:30", () => {
+    const at = local(2026, 12, 25, 2, 30);
+    expect(hubDay(at)).toBe("2026-12-24");
+    expect(formatLongDate(hubDay(at))).toBe("Thursday 24 December");
+    expect(greetingFor(at.getHours())).toBe("Good evening");
+  });
+});
 
 describe("hub day 03:00", () => {
   it("maps the forge vectors", () => {

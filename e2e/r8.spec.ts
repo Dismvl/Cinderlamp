@@ -71,8 +71,9 @@ test("round 8 stills", async ({ page }) => {
   }, today);
   await page.goto("/");
   await expect(page.locator("[data-screen='home']")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Share Full Lantern" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Share", exact: true })).toBeVisible();
   await expect(page.locator(".hub-pills")).toContainText("Full Lantern");
+  await expect(page.locator(".week-letter").first()).toHaveText("M");
   await page.waitForTimeout(280);
   const overlap = await page.locator(".hub-moment").evaluate((card) => {
     const motes = [...card.querySelectorAll(".motes i")].filter((node) => {

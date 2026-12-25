@@ -160,7 +160,7 @@ test("almanac clear", async ({ page }) => {
   for (let index = 0; index < 5; index++) {
     if (index === 4) await page.waitForTimeout(2200);
     const answer = day.clues[index]!.answer;
-    await page.keyboard.type(answer, { delay: 20 });
+    await page.keyboard.type(answer, { delay: 220 });
     await expect(page.locator(`[data-blank='${answer.length - 1}']`)).toHaveText(answer[answer.length - 1]!);
     await page.keyboard.press("Enter");
     const next = page.getByRole("button", { name: index === 4 ? "See the page" : "Next" });
@@ -305,7 +305,7 @@ test("almanac clear with reduced motion", async ({ page }) => {
   for (let index = 0; index < 5; index++) {
     if (index === 4) await page.waitForTimeout(2200);
     const answer = day.clues[index]!.answer;
-    await page.keyboard.type(answer, { delay: 20 });
+    await page.keyboard.type(answer, { delay: 220 });
     await expect(page.locator(`[data-blank='${answer.length - 1}']`)).toHaveText(answer[answer.length - 1]!);
     await page.keyboard.press("Enter");
     const next = page.getByRole("button", { name: index === 4 ? "See the page" : "Next" });

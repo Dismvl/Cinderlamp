@@ -134,10 +134,11 @@ export function formatShareDate(date: string): string {
   return `${WEEKDAY_SHORT[wd]} ${p.d} ${MONTH_SHORT[p.m - 1]}`;
 }
 
+/** Greeting follows the device clock. Before the 03:00 Hub rollover the night still reads as evening. */
 export function greetingFor(hour: number): string {
+  if (hour < 3 || hour >= 18) return "Good evening";
   if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  return "Good afternoon";
 }
 
 export function nextRollover(now: Date): Date {

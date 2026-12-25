@@ -363,6 +363,36 @@ describe("Fyrn names and combo wording", () => {
     expect(hits).toEqual([]);
   });
 
+  it("ships no ad-stub copy", () => {
+    const hits: string[] = [];
+    const walk = (path: string) => {
+      const stat = statSync(path);
+      if (stat.isDirectory()) {
+        for (const name of readdirSync(path)) walk(join(path, name));
+        return;
+      }
+      if (!/\.(ts|tsx|json|css|html)$/.test(path)) return;
+      const text = readFileSync(path, "utf8");
+      if (text.includes("The store build plays the ad.") || text.includes("Ads are not playing in this build.")) hits.push(path);
+    };
+    walk("src");
+    expect(hits).toEqual([]);
+  });
+
+  it("binds every coal fill to a token at least 3:1 against ash", () => {
+    const tokens = JSON.parse(readFileSync("hub-v1-specs/style-v2/style-v2-tokens.json", "utf8")) as {
+      blockGame: { colours: { ash: string }; pieces: Record<string, { fill?: string }> };
+    };
+    const css = readFileSync("src/styles.css", "utf8");
+    const ash = tokens.blockGame.colours.ash;
+    for (const name of ["rose", "iris", "marigold", "seafoam"]) {
+      const fill = tokens.blockGame.pieces[name]?.fill;
+      expect(fill, name).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      expect(css).toContain(`background-color: ${fill}`);
+      expect(contrast(fill!, ash), `${name} vs ash`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it("labels the combo multiplier", () => {
     expect(comboLabel(0)).toBe("Combo ×1.0");
     expect(comboLabel(1)).toBe("Combo ×1.0");
@@ -371,3 +401,16 @@ describe("Fyrn names and combo wording", () => {
     expect(comboLabel(8)).toBe("Smoldering combo ×4.0");
   });
 });
+
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const n = hex.replace("#", "");
+    const rgb = [0, 2, 4].map((i) => {
+      const c = Number.parseInt(n.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * rgb[0]! + 0.7152 * rgb[1]! + 0.0722 * rgb[2]!;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
