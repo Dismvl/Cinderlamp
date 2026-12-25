@@ -46,12 +46,66 @@ export function puzzleNumber(date: string, epoch = LAUNCH_EPOCH): number {
 }
 
 /**
- * The puzzle day rolls at 03:00 local.
- * An unfinished board still belongs to the date it was started until that clock.
+ * Hub day D runs from 03:00 local on D to 02:59 local on D+1.
+ * Subtract three hours on the local wall clock, not a fixed UTC offset.
  */
-export function puzzleDateFrom(now: Date): string {
-  const shifted = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+export function hubDay(now: Date): string {
+  const shifted = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate(),
+    now.getHours() - 3,
+    now.getMinutes(),
+    now.getSeconds(),
+    now.getMilliseconds(),
+  );
   return formatISO(shifted.getFullYear(), shifted.getMonth() + 1, shifted.getDate());
+}
+
+/** The puzzle day rolls at 03:00 local. */
+export function puzzleDateFrom(now: Date): string {
+  return hubDay(now);
+}
+
+/** Local wall-clock instant for a calendar date and time. */
+export function localAt(date: string, hour: number, minute: number, second = 0): Date {
+  const p = parseDate(date);
+  return new Date(p.y, p.m - 1, p.d, hour, minute, second, 0);
+}
+
+/**
+ * Credit for a daily opened on startHubDay.
+ * Returns the Hub day to credit, or null when the finish is practice.
+ * `zoneOffset` is the opening zone's getTimezoneOffset(), so travel cannot extend the grace.
+ */
+export function creditHubDay(opts: {
+  startHubDay: string;
+  startedAt: Date;
+  finishedAt: Date;
+  zoneOffset?: number;
+}): string | null {
+  const rollover = wallInZone(addDays(opts.startHubDay, 1), 3, 0, 0, opts.zoneOffset);
+  const graceEnd = wallInZone(addDays(opts.startHubDay, 1), 3, 30, 0, opts.zoneOffset);
+  const started = opts.startedAt.getTime();
+  const finished = opts.finishedAt.getTime();
+  if (started >= rollover) return hubDay(opts.startedAt);
+  if (finished < rollover) return opts.startHubDay;
+  if (finished <= graceEnd) return opts.startHubDay;
+  return null;
+}
+
+/** Instant of a wall-clock time. When zoneOffset is set, that offset is used instead of the device zone. */
+function wallInZone(date: string, hour: number, minute: number, second: number, zoneOffset?: number): number {
+  if (zoneOffset == null) return localAt(date, hour, minute, second).getTime();
+  const p = parseDate(date);
+  return Date.UTC(p.y, p.m - 1, p.d, hour, minute, second) + zoneOffset * 60_000;
+}
+
+/** Monday-first ISO week containing `date`. */
+export function isoWeekDates(date: string): string[] {
+  const idx = (WEEKDAYS.indexOf(weekdayOf(date)) + 6) % 7;
+  const start = addDays(date, -idx);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 
 export function formatLongDate(date: string): string {

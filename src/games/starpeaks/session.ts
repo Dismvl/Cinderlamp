@@ -1,4 +1,5 @@
 import { spendFor, type AccountState } from "../../hub/account";
+import { creditFor, stampOpen } from "../../hub/credit";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
 import { packedDaily, packedJourney, type PackedBoard } from "./content";
@@ -62,6 +63,11 @@ export interface SpRun {
   boardK: number;
   pulse: number | "stock" | null;
   rescues: number;
+  startedAt?: string;
+  startHubDay?: string;
+  startOffset?: number;
+  practice?: boolean;
+  streakPar?: number;
 }
 
 export function asRun(value: unknown): SpRun | null {
@@ -322,10 +328,15 @@ function settle(books: SpBooks, run: SpRun, at: string, covered: ReadonlySet<str
     const clean = within && run.undosUsed === 0 && run.hintsUsed === 0 && run.attempt === 1;
     next = { ...run, won: true, starsLeft: stars, seals: clean ? 3 : within ? 2 : 1, score: run.score + 100 };
     if (run.mode === "daily" && !run.credited && run.date) {
-      const clearedBooks = applyDailyClear({ hub, account }, run.date, "starpeaks", at, covered);
-      account = clearedBooks.account;
-      hub = clearedBooks.hub;
-      next = { ...next, credited: true };
+      const credit = creditFor(run, at);
+      if (!credit) {
+        next = { ...next, practice: true };
+      } else {
+        const clearedBooks = applyDailyClear({ hub, account }, credit, "starpeaks", at, covered);
+        account = clearedBooks.account;
+        hub = clearedBooks.hub;
+        next = { ...next, credited: true };
+      }
     }
     if (run.mode === "journey" && run.level) {
       hub = { ...hub, starpeaks: { ...hub.starpeaks, journeyLevel: Math.min(120, run.level + 1) } };
@@ -393,8 +404,9 @@ function fromGenerated(
     runSeed,
     boardK,
     pulse: null,
-    rescues: 0,
-  };
+  rescues: 0,
+  ...(date ? stampOpen(date) : {}),
+};
 }
 
 function rescueCards(run: SpRun): Card[] {

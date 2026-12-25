@@ -1,4 +1,5 @@
 import { applyEvents, spendFor, type AccountState } from "../../hub/account";
+import { creditFor, stampOpen } from "../../hub/credit";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
 import { EMBER } from "./config";
@@ -34,6 +35,10 @@ export interface EmberRun extends EmberGame {
   seals: number;
   afterglow: boolean;
   afterglowMax: number;
+  startedAt?: string;
+  startHubDay?: string;
+  startOffset?: number;
+  practice?: boolean;
 }
 
 export interface EmberBooks {
@@ -80,6 +85,7 @@ export function beginRun(books: EmberBooks, mode: EmberRun["mode"], date: string
       seals: 0,
       afterglow: false,
       afterglowMax: maxTile(game.board),
+      ...stampOpen(date),
     };
     return store(books, run);
   }
@@ -139,13 +145,15 @@ export function playDir(
   if (events.length) account = applyEvents(account, events, at);
   if (mode === "daily" && next.target && tile >= next.target && !next.won) {
     next = lockClear(next);
-    if (!next.credited && next.date) {
-      const cleared = applyDailyClear({ hub: books.hub, account }, next.date, "ember", at, covered);
+    const credit = creditFor(next, at);
+    if (!next.credited && credit) {
+      const cleared = applyDailyClear({ hub: books.hub, account }, credit, "ember", at, covered);
       const hub = next.pure
         ? { ...cleared.hub, ember: { ...cleared.hub.ember, pureClears: cleared.hub.ember.pureClears + 1 } }
         : cleared.hub;
       return store({ account: cleared.account, hub }, { ...next, credited: true });
     }
+    if (!credit) next = { ...next, practice: true };
   }
   const hub = bestHub(books.hub, next);
   return store({ account, hub }, next);

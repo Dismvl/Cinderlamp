@@ -1,4 +1,5 @@
 import { applyEvents, spendFor, type AccountState } from "../../hub/account";
+import { creditFor, stampOpen } from "../../hub/credit";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
 import { almanacNumber, dayForDate, type AlmanacDay } from "./content";
@@ -31,6 +32,10 @@ export interface AlmanacRun {
   seals: number;
   solved: number;
   wrongGuesses: number;
+  startedAt?: string;
+  startHubDay?: string;
+  startOffset?: number;
+  practice?: boolean;
 }
 
 export interface AlmanacBooks {
@@ -75,6 +80,7 @@ export function beginAlmanac(books: AlmanacBooks, date: string): AlmanacBooks {
     seals: 0,
     solved: 0,
     wrongGuesses: 0,
+    ...stampOpen(date),
   };
   return store(books, run);
 }
@@ -169,13 +175,14 @@ function finish(books: AlmanacBooks, run: AlmanacRun, at: string, covered: Reado
   const seals = sealsFor(pips, hints, run.wrongGuesses);
   let account = books.account;
   let hub = books.hub;
-  if (solved >= 1 && !run.credited) {
-    const cleared = applyDailyClear({ hub, account }, run.date, "almanac", at, covered);
+  const credit = creditFor(run, at);
+  if (solved >= 1 && !run.credited && credit) {
+    const cleared = applyDailyClear({ hub, account }, credit, "almanac", at, covered);
     account = cleared.account;
     hub = cleared.hub;
     if (seals === 3) account = applyEvents(account, [{ metric: "almanac.daily_clean_total", amount: 1 }], at);
   }
-  const done: AlmanacRun = { ...run, finished: true, credited: solved >= 1, seals, solved };
+  const done: AlmanacRun = { ...run, finished: true, credited: solved >= 1 && Boolean(credit), seals, solved, practice: solved >= 1 && !credit };
   return store({ account, hub }, done);
 }
 

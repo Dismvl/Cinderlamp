@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import { creditHubDay, hubDay, isoWeekDates } from "../src/core/time";
+import { hubSnapshot } from "../src/hub/light";
+
+function local(y: number, m: number, d: number, hh: number, mm: number, ss = 0): Date {
+  return new Date(y, m - 1, d, hh, mm, ss, 0);
+}
+
+describe("hub day 03:00", () => {
+  it("maps the forge vectors", () => {
+    expect(hubDay(local(2026, 12, 15, 2, 59))).toBe("2026-12-14");
+    expect(hubDay(local(2026, 12, 15, 3, 0))).toBe("2026-12-15");
+    expect(hubDay(local(2026, 12, 16, 0, 30))).toBe("2026-12-15");
+    expect(hubDay(local(2026, 12, 16, 2, 59, 59))).toBe("2026-12-15");
+    expect(hubDay(local(2026, 12, 16, 3, 0))).toBe("2026-12-16");
+    expect(hubDay(local(2027, 1, 1, 1, 0))).toBe("2026-12-31");
+  });
+
+  it("keeps the grace vectors", () => {
+    const start = "2026-12-15";
+    const rows: [Date, Date, string | null][] = [
+      [local(2026, 12, 16, 2, 50), local(2026, 12, 16, 2, 58), "2026-12-15"],
+      [local(2026, 12, 16, 2, 50), local(2026, 12, 16, 3, 20), "2026-12-15"],
+      [local(2026, 12, 16, 2, 50), local(2026, 12, 16, 3, 29, 59), "2026-12-15"],
+      [local(2026, 12, 16, 2, 50), local(2026, 12, 16, 3, 30, 0), "2026-12-15"],
+      [local(2026, 12, 16, 2, 50), local(2026, 12, 16, 3, 30, 1), null],
+      [local(2026, 12, 16, 2, 50), local(2026, 12, 16, 3, 40), null],
+      [local(2026, 12, 16, 3, 0, 0), local(2026, 12, 16, 3, 10), "2026-12-16"],
+      [local(2026, 12, 16, 3, 5), local(2026, 12, 16, 3, 25), "2026-12-16"],
+    ];
+    for (const [startedAt, finishedAt, want] of rows) {
+      expect(creditHubDay({ startHubDay: start, startedAt, finishedAt }), `${startedAt.toISOString()} ${finishedAt.toISOString()}`).toBe(want);
+    }
+  });
+
+  it("uses the opening zone for the grace end", () => {
+    const opened = local(2026, 12, 16, 2, 50);
+    const offset = opened.getTimezoneOffset();
+    const late = local(2026, 12, 16, 3, 40);
+    expect(creditHubDay({ startHubDay: "2026-12-15", startedAt: opened, finishedAt: late, zoneOffset: offset })).toBeNull();
+    expect(creditHubDay({
+      startHubDay: "2026-12-15",
+      startedAt: opened,
+      finishedAt: local(2026, 12, 16, 3, 20),
+      zoneOffset: offset,
+    })).toBe("2026-12-15");
+  });
+
+  it("starts the Hub day at the first local 03:00 after a spring gap", () => {
+    // US spring-forward 2026-03-08 skips 02:00-03:00. 03:00 still exists.
+    const before = new Date(2026, 2, 8, 1, 59, 0);
+    const at = new Date(2026, 2, 8, 3, 0, 0);
+    expect(hubDay(before)).toBe("2026-03-07");
+    expect(hubDay(at)).toBe("2026-03-08");
+  });
+});
+
+describe("weekly forgiveness on the Hub day", () => {
+  it("covers one missed Starpeaks and Ember day in the same ISO week", () => {
+    const cleared = {
+      "2026-12-14": ["starpeaks", "ember"],
+      "2026-12-16": ["starpeaks", "ember"],
+    };
+    const snap = hubSnapshot({ today: "2026-12-17", cleared, covered: new Set() });
+    expect(snap.streaks.starpeaks.current).toBe(2);
+    expect(snap.streaks.ember.current).toBe(2);
+  });
+
+  it("does not carry a second miss in the same week", () => {
+    const cleared = {
+      "2026-12-14": ["starpeaks"],
+      "2026-12-17": ["starpeaks"],
+    };
+    const snap = hubSnapshot({ today: "2026-12-18", cleared, covered: new Set() });
+    expect(snap.streaks.starpeaks.current).toBe(1);
+  });
+
+  it("lists the week Monday first", () => {
+    expect(isoWeekDates("2026-12-17")).toEqual([
+      "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20",
+    ]);
+  });
+});

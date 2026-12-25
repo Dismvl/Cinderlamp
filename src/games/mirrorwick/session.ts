@@ -1,4 +1,5 @@
 import { applyEvents, spendFor, type AccountState } from "../../hub/account";
+import { creditFor, stampOpen } from "../../hub/credit";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
 import { generateDaily, tutorial, type Level } from "./daily";
@@ -27,6 +28,10 @@ export interface MwRun {
   added: boolean;
   won: boolean;
   credited: boolean;
+  startedAt?: string;
+  startHubDay?: string;
+  startOffset?: number;
+  practice?: boolean;
 }
 
 export interface MwBooks {
@@ -132,9 +137,14 @@ function finish(books: MwBooks, run: MwRun, at: string, covered: ReadonlySet<str
     account = applyEvents(account, [{ metric: "mirrorwick.levelSolved", amount: 1 }]);
     hub = { ...hub, mirrorwick: { ...hub.mirrorwick, solved: hub.mirrorwick.solved + 1 } };
     if (run.mode === "daily" && run.date) {
-      const cleared = applyDailyClear({ hub, account }, run.date, "mirrorwick", at, covered);
-      hub = cleared.hub;
-      account = cleared.account;
+      const credit = creditFor(run, at);
+      if (credit) {
+        const cleared = applyDailyClear({ hub, account }, credit, "mirrorwick", at, covered);
+        hub = cleared.hub;
+        account = cleared.account;
+      } else {
+        run = { ...run, practice: true };
+      }
     }
   }
   return store({ account, hub }, { ...run, credited: true });
@@ -167,6 +177,7 @@ function fromLevel(level: Level, mode: MwRun["mode"], date: string, tutorialInde
     added: false,
     won: false,
     credited: false,
+    ...(mode === "daily" ? stampOpen(date) : {}),
   };
 }
 
