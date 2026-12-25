@@ -1,0 +1,825 @@
+{
+  "name": "Cinderlamp Game Feel & Juice v1",
+  "version": "1.0.0",
+  "date": "2026-12-17",
+  "spec": "feel-spec.md",
+  "hardRules": {
+    "screenShake": false,
+    "redOrFullScreenFlash": false,
+    "minTapTargetPx": 44,
+    "reducedMotionRequiredForEveryAnimation": "crossfade only; no particles; no travel; no scale",
+    "maxParticlesOnScreen": 16,
+    "soundDefault": "muted",
+    "soundWording": "optional feel descriptors only (soft wood, glass, chime, paper, felt); never bell or toll",
+    "haptics": "subtle, switchable off in Settings",
+    "colourOnlyStates": false,
+    "textContrastMin": 4.5,
+    "pieceVsGroundContrastMin": 3.0,
+    "streakLoss": "ember rests; never shame",
+    "darkPatterns": false,
+    "timersByDefault": false
+  },
+  "ground": "#12202A",
+  "easing": {
+    "standard": "cubic-bezier(.2,.8,.2,1)",
+    "glide": "cubic-bezier(.22,1,.36,1)",
+    "inOut": "cubic-bezier(.4,0,.2,1)",
+    "exit": "cubic-bezier(.4,0,1,1)",
+    "reducedCrossfade": {
+      "ms": 200,
+      "easing": "linear"
+    }
+  },
+  "springs": {
+    "snap": {
+      "stiffness": 460,
+      "damping": 28,
+      "mass": 1
+    },
+    "land": {
+      "stiffness": 420,
+      "damping": 30,
+      "mass": 1
+    },
+    "pop": {
+      "stiffness": 500,
+      "damping": 24,
+      "mass": 1
+    },
+    "stage": {
+      "stiffness": 380,
+      "damping": 26,
+      "mass": 1
+    }
+  },
+  "hapticPatterns": {
+    "select": {
+      "ios": "UISelectionFeedbackGenerator.selectionChanged",
+      "android": "VibrationEffect.createPredefined(EFFECT_TICK)"
+    },
+    "softLand": {
+      "ios": "UIImpactFeedbackGenerator(style: .soft), intensity 0.5",
+      "android": "Composition PRIMITIVE_LOW_TICK scale 0.4"
+    },
+    "light": {
+      "ios": "UIImpactFeedbackGenerator(style: .light)",
+      "android": "VibrationEffect.createPredefined(EFFECT_CLICK)"
+    },
+    "quietNudge": {
+      "ios": "UIImpactFeedbackGenerator(style: .light), intensity 0.4",
+      "android": "Composition PRIMITIVE_LOW_TICK scale 0.3"
+    },
+    "success": {
+      "ios": "UINotificationFeedbackGenerator.notificationOccurred(.success)",
+      "android": "Composition PRIMITIVE_CLICK then PRIMITIVE_TICK after 80 ms"
+    },
+    "fallbackLowEndAndroid": "createOneShot(15..30 ms, amplitude 40..110 of 255)"
+  },
+  "games": {
+    "mirrorwick": {
+      "pickUp": {
+        "ms": 140,
+        "easing": "standard",
+        "liftPx": 8,
+        "scale": 1.03,
+        "ringPx": 2.5,
+        "pairedOtherBoard": true
+      },
+      "hover": {
+        "ms": 100,
+        "easing": "standard",
+        "cue": "target rim peach + 1.5 px inner landing line"
+      },
+      "pour": {
+        "totalMs": 600,
+        "easing": "inOut",
+        "tiltDeg": 62,
+        "tiltMs": 180,
+        "unitsSlideMs": [
+          180,
+          560
+        ]
+      },
+      "reflectionPour": {
+        "delayMs": 90,
+        "totalMs": 600,
+        "uprightWhileTravelling": true
+      },
+      "settle": {
+        "returnMs": 220,
+        "easing": "spring.snap",
+        "rippleCycles": 1,
+        "rippleMs": 240,
+        "squashPct": 3,
+        "stretchPct": 2,
+        "squashMs": 120
+      },
+      "invalid": {
+        "ms": 180,
+        "cue": "3 px sway of the vial only + dashed brass rim"
+      },
+      "seal": {
+        "ms": 260,
+        "easing": "spring.pop",
+        "scale": [
+          0.6,
+          1.08,
+          1.0
+        ],
+        "staggerMs": 60,
+        "cue": "seal ring + check"
+      },
+      "clear": {
+        "ms": 900,
+        "particles": {
+          "count": 12,
+          "lifetimeMs": [
+            700,
+            900
+          ],
+          "risePx": 32,
+          "driftPx": 6
+        },
+        "resultsDelayMs": 900
+      },
+      "haptics": {
+        "pickUp": "select",
+        "pourLand": "softLand",
+        "seal": "light",
+        "clear": "success"
+      },
+      "sound": {
+        "pickUp": "soft glass tick",
+        "pour": "gentle liquid pour, 420 ms",
+        "settle": "small glass clink",
+        "seal": "soft chime, single note",
+        "clear": "warm glass chord, 800 ms"
+      },
+      "reducedMotion": {
+        "pickUp": "ring only, 120 ms fade, no lift",
+        "pour": "both boards crossfade 200 ms, reflection simultaneous",
+        "clear": "seal ring + check fade in 200 ms, no motes"
+      }
+    },
+    "starpeaks": {
+      "pickUp": {
+        "ms": 140,
+        "easing": "standard",
+        "liftPx": 10,
+        "scale": 1.04,
+        "shadowOffsetPx": 8,
+        "shadowOpacity": 0.35
+      },
+      "hoverLegalTargets": {
+        "ms": 120,
+        "outlinePx": 2,
+        "colour": "peach (outline, not colour alone)"
+      },
+      "fly": {
+        "ms": 220,
+        "easing": "glide",
+        "path": "shallow arc",
+        "maxRotationDeg": 6
+      },
+      "land": {
+        "easing": "spring.land",
+        "squashPct": 4,
+        "stretchPct": 3,
+        "squashMs": 80,
+        "settleMs": 160
+      },
+      "dropBack": {
+        "ms": 200,
+        "easing": "glide",
+        "cue": "dashed outline on origin slot"
+      },
+      "reveal": {
+        "ms": 240,
+        "flip": "scaleX 1 -> 0 -> 1",
+        "particles": {
+          "count": 4
+        }
+      },
+      "chain": {
+        "fromStreak": 3,
+        "ms": 700,
+        "label": "Peak cleared",
+        "labelFadeMs": 160,
+        "particlesMax": 12,
+        "extraPerStep": 1,
+        "cap": 16,
+        "glowOpacity": [
+          0.3,
+          0.5
+        ]
+      },
+      "moonWild": {
+        "ms": 200,
+        "cue": "brass crescent ring + label Moon"
+      },
+      "backs": {
+        "edgePx": 1.5
+      },
+      "haptics": {
+        "lift": "select",
+        "land": "softLand",
+        "peakClear": "light"
+      },
+      "sound": {
+        "lift": "paper lift",
+        "fly": "soft paper swish",
+        "land": "felt tap",
+        "reveal": "paper turn",
+        "peakClear": "warm chime, low and short"
+      },
+      "reducedMotion": {
+        "pickUp": "outlines only, 120 ms fade",
+        "move": "crossfade origin to target 200 ms",
+        "reveal": "crossfade 160 ms",
+        "chain": "still halo + label, 200 ms, no motes"
+      }
+    },
+    "ember2048": {
+      "slide": {
+        "ms": 120,
+        "easing": "standard",
+        "staggerPerCellMs": 12
+      },
+      "mergePop": {
+        "ms": 180,
+        "easing": "spring.pop",
+        "scale": [
+          1.0,
+          1.12,
+          1.0
+        ],
+        "upMs": 90,
+        "downMs": 90,
+        "particlesPerMerge": 3,
+        "cap": 16
+      },
+      "settle": {
+        "ms": 120,
+        "squashPct": 3,
+        "stretchPct": 2,
+        "squashMs": 60,
+        "settleMs": 60
+      },
+      "spawn": {
+        "ms": 160,
+        "easing": "standard",
+        "scale": [
+          0.6,
+          1.0
+        ],
+        "delayAfterSettleMs": 60
+      },
+      "multiMergeChain": {
+        "delayPerExtraMergeMs": 40,
+        "glowOpacityPerExtra": 0.05,
+        "glowOpacityMaxAdd": 0.15
+      },
+      "milestone": {
+        "ms": 520,
+        "popScale": 1.16,
+        "particles": {
+          "count": 10,
+          "risePx": 24
+        },
+        "labels": [
+          "Ember lit · 128",
+          "Flame lit · 256",
+          "Lantern lit · 1024"
+        ]
+      },
+      "invalid": {
+        "ms": 140,
+        "cue": "2 px inner brass line on board edge"
+      },
+      "haptics": {
+        "slide": "none",
+        "merge": "softLand",
+        "milestone": "light"
+      },
+      "sound": {
+        "slide": "soft wood slide",
+        "merge": "warm wood knock, soft",
+        "milestone": "soft chime, lower note as tier rises"
+      },
+      "reducedMotion": {
+        "move": "crossfade to new cells 160 ms",
+        "milestone": "2 px peach ring + label fade 200 ms"
+      },
+      "tiers": [
+        {
+          "value": 2,
+          "tier": "spark",
+          "fill": "#F8F4EC",
+          "ink": "#2B2118",
+          "motif": "dot",
+          "rim": null,
+          "inkContrast": 14.36,
+          "edgeVsGround": 15.12
+        },
+        {
+          "value": 4,
+          "tier": "spark",
+          "fill": "#EED9B8",
+          "ink": "#2B2118",
+          "motif": "two dots",
+          "rim": null,
+          "inkContrast": 11.44,
+          "edgeVsGround": 12.05
+        },
+        {
+          "value": 8,
+          "tier": "spark",
+          "fill": "#F0C38E",
+          "ink": "#2B2118",
+          "motif": "line",
+          "rim": null,
+          "inkContrast": 9.68,
+          "edgeVsGround": 10.19
+        },
+        {
+          "value": 16,
+          "tier": "spark",
+          "fill": "#EFA66A",
+          "ink": "#2B2118",
+          "motif": "flame outline",
+          "rim": null,
+          "inkContrast": 7.75,
+          "edgeVsGround": 8.16
+        },
+        {
+          "value": 32,
+          "tier": "spark",
+          "fill": "#E5884E",
+          "ink": "#1E140D",
+          "motif": "double line",
+          "rim": null,
+          "inkContrast": 6.86,
+          "edgeVsGround": 6.29
+        },
+        {
+          "value": 64,
+          "tier": "spark",
+          "fill": "#D4683A",
+          "ink": "#1E140D",
+          "motif": "bracket",
+          "rim": null,
+          "inkContrast": 5.03,
+          "edgeVsGround": 4.61
+        },
+        {
+          "value": 128,
+          "tier": "ember",
+          "fill": "#B9502F",
+          "ink": "#FFF8EE",
+          "motif": "coal",
+          "rim": "1.5 px #E0C99C",
+          "inkContrast": 4.68,
+          "edgeVsGround": 10.27
+        },
+        {
+          "value": 256,
+          "tier": "flame",
+          "fill": "#9A3D2C",
+          "ink": "#FFF8EE",
+          "motif": "flame",
+          "rim": "1.5 px #E0C99C",
+          "haloOpacity": 0.16,
+          "inkContrast": 6.47,
+          "fillVsGround": 2.43,
+          "edgeVsGround": 10.27
+        },
+        {
+          "value": 512,
+          "tier": "flame",
+          "fill": "#7A2F33",
+          "ink": "#FFF3DA",
+          "motif": "flame in arch",
+          "rim": "1.5 px #E0C99C",
+          "haloOpacity": 0.16,
+          "inkContrast": 8.36,
+          "fillVsGround": 1.8,
+          "edgeVsGround": 10.27
+        },
+        {
+          "value": 1024,
+          "tier": "lantern",
+          "fill": "#592843",
+          "ink": "#FFE9B8",
+          "motif": "lantern",
+          "rim": "1.5 px #E0C99C",
+          "haloOpacity": 0.28,
+          "inkContrast": 9.73,
+          "fillVsGround": 1.43,
+          "edgeVsGround": 10.27
+        },
+        {
+          "value": 2048,
+          "tier": "lantern",
+          "fill": "#33204A",
+          "ink": "#FFE9B8",
+          "motif": "lantern with rays",
+          "rim": "1.5 px #E0C99C",
+          "haloOpacity": 0.28,
+          "inkContrast": 12.17,
+          "fillVsGround": 1.14,
+          "edgeVsGround": 10.27
+        },
+        {
+          "value": 4096,
+          "tier": "lantern",
+          "fill": "#1C1830",
+          "ink": "#FFE9B8",
+          "motif": "ring and core",
+          "rim": "1.5 px #E0C99C",
+          "haloOpacity": 0.28,
+          "inkContrast": 14.39,
+          "fillVsGround": 1.04,
+          "edgeVsGround": 10.27
+        }
+      ],
+      "mantel": {
+        "size": [
+          350,
+          150
+        ],
+        "bestTilePx": 72,
+        "otherTilePx": 44,
+        "appearMs": 240,
+        "riseePx": 8,
+        "bestTileScaleFrom": 0.94,
+        "easing": "spring.stage",
+        "shelf": "#5A4636",
+        "shelfUnder": "#3A2C22"
+      },
+      "pureRun": {
+        "definition": "cleared with no undo",
+        "totalMsMax": 2200,
+        "cardFadeMs": 200,
+        "tileRiseMs": 320,
+        "tileScaleFrom": 0.9,
+        "particles": {
+          "count": 14,
+          "ms": 900
+        },
+        "lamps": 3,
+        "lampStaggerMs": 120,
+        "skippable": "tap anywhere",
+        "shareBlocked": false,
+        "haptic": "success",
+        "sound": "warm chime, soft",
+        "line": "Cleared with no undo."
+      },
+      "rimApproval": "1.5 px #E0C99C rim on tiles 128 and up, approved by ALPHA on 2026-12-17"
+    },
+    "almanac": {
+      "tap": {
+        "ms": 110,
+        "easing": "standard",
+        "liftPx": 6,
+        "scale": 1.05,
+        "edgePx": 2
+      },
+      "travel": {
+        "ms": 180,
+        "easing": "glide",
+        "path": "arc",
+        "trayCellAfter": "dashed outline"
+      },
+      "land": {
+        "easing": "spring.snap",
+        "squashPct": 4,
+        "stretchPct": 3,
+        "settleMs": 140
+      },
+      "return": {
+        "ms": 160,
+        "easing": "glide"
+      },
+      "notQuite": {
+        "ms": 240,
+        "cue": "dashed brass ring + x badge on wrong letters",
+        "holdMs": 600,
+        "returnMs": 160,
+        "returnStaggerMs": 40
+      },
+      "solved": {
+        "ms": 800,
+        "glow": "local warm glow behind word",
+        "letterRippleStaggerMs": 40,
+        "particles": {
+          "count": 12,
+          "risePx": 28
+        }
+      },
+      "hint": {
+        "ms": 200,
+        "cue": "brass ring + hint glyph"
+      },
+      "haptics": {
+        "tap": "select",
+        "land": "softLand",
+        "notQuite": "quietNudge",
+        "solved": "success"
+      },
+      "sound": {
+        "tap": "stone tick",
+        "land": "soft stone on wood",
+        "notQuite": "muted wood tap",
+        "solved": "warm chime, gentle"
+      },
+      "reducedMotion": {
+        "tap": "ring only; letter crossfades into slot 160 ms",
+        "notQuite": "dashed ring + x fade 160 ms",
+        "solved": "still ring + check + Solved, 200 ms fade, no motes"
+      }
+    },
+    "blockGamePlaceholder": {
+      "namePlaceholder": "[5th game]",
+      "nameIdeas": [
+        "Lanternbed",
+        "Stonegarden",
+        "Glowtiles"
+      ],
+      "grid": {
+        "cols": 8,
+        "rows": 8,
+        "status": "confirmed by Cipher"
+      },
+      "cellPx": 44,
+      "boardPx": 352,
+      "wellPadPx": 6,
+      "wellPx": 364,
+      "margin390Px": 13,
+      "trayCellPx": 28,
+      "dragLiftAboveFingerPx": 96,
+      "colours": {
+        "well": "#0E1A22",
+        "emptyCell": "#1B2F3B",
+        "glyphInk": "#17111F"
+      },
+      "pieces": {
+        "rose": {
+          "fill": "#D66975",
+          "glyph": "diamond",
+          "pattern": "diagonal hatch",
+          "vsGround": 4.85
+        },
+        "iris": {
+          "fill": "#5C80D2",
+          "glyph": "circle",
+          "pattern": "wave",
+          "vsGround": 4.32
+        },
+        "marigold": {
+          "fill": "#F9DC58",
+          "glyph": "triangle",
+          "pattern": "dots",
+          "vsGround": 12.17
+        },
+        "seafoam": {
+          "fill": "#94E2E1",
+          "glyph": "square",
+          "pattern": "cross-hatch",
+          "vsGround": 11.24
+        }
+      },
+      "cvdCheck": {
+        "script": "/workspace/mistlit-design-system/check_palette.py",
+        "input": "checks/block-pieces-tokens.json",
+        "result": "PASS",
+        "lowestPairCIEDE2000": 24.2,
+        "lowestPair": "iris/seafoam, tritanopia",
+        "threshold": 20
+      },
+      "cellStates": {
+        "ghost": "dashed peach outline on peach tint",
+        "blocked": "dotted brass outline + x",
+        "clearing": "pale warm fill #FFE3CE at 55% + 2 px #FFE9B8 rim"
+      },
+      "pickUp": {
+        "ms": 120,
+        "easing": "standard",
+        "trayToBoardCellPx": [
+          28,
+          44
+        ]
+      },
+      "hover": {
+        "ms": 80
+      },
+      "snap": {
+        "easing": "spring.snap",
+        "ms": 180,
+        "squashPct": 3,
+        "stretchPct": 2,
+        "settleMs": 120
+      },
+      "invalidDrop": {
+        "ms": 200,
+        "easing": "glide"
+      },
+      "lineClear": {
+        "ms": 420,
+        "fadeOutMs": 180,
+        "particlesPerLine": 6,
+        "driftPx": 8,
+        "lifetimeMs": 500
+      },
+      "combo": {
+        "particlesX2": 10,
+        "particlesX3Plus": 14,
+        "cap": 16,
+        "labelMs": 960,
+        "labelFadeInMs": 160,
+        "labelHoldMs": 600,
+        "labelFadeOutMs": 200,
+        "glowOpacityMaxAdd": 0.05
+      },
+      "haptics": {
+        "pickUp": "select",
+        "snap": "softLand",
+        "clear": "light",
+        "combo3Plus": "success"
+      },
+      "sound": {
+        "pickUp": "soft stone lift",
+        "snap": "stone on wood",
+        "clear": "warm glass shimmer",
+        "combo": "soft chime, one step warmer per level, capped"
+      },
+      "reducedMotion": {
+        "pickUp": "appears at board size in place, no lift",
+        "drop": "crossfade 160 ms",
+        "clear": "clearing style crossfades out 200 ms, no motes",
+        "combo": "label only, 200 ms fade"
+      },
+      "artStatus": "held until Cipher's rules lock (piece set, clear rules, combo scoring, daily)"
+    }
+  },
+  "streak": {
+    "stages": [
+      {
+        "fromDay": 1,
+        "id": "spark",
+        "name": "First spark"
+      },
+      {
+        "fromDay": 3,
+        "id": "ember",
+        "name": "Warm ember"
+      },
+      {
+        "fromDay": 7,
+        "id": "flame",
+        "name": "Steady flame"
+      },
+      {
+        "fromDay": 14,
+        "id": "lantern",
+        "name": "Lit lantern"
+      },
+      {
+        "fromDay": 30,
+        "id": "hearth",
+        "name": "Garden lantern"
+      },
+      {
+        "fromDay": 100,
+        "id": "star",
+        "name": "Lantern of a hundred nights",
+        "rays": 12
+      }
+    ],
+    "stageUp": {
+      "crossfadeMs": 400,
+      "scale": [
+        0.92,
+        1.04,
+        1.0
+      ],
+      "easing": "spring.stage",
+      "particles": {
+        "count": 8,
+        "risePx": 20
+      },
+      "totalMs": 900
+    },
+    "countUpMs": 300,
+    "reducedMotion": "crossfade 200 ms between stages, label only, no motes, no scale",
+    "forgiveness": {
+      "source": "hub-progression §2.2 (locked by Cipher)",
+      "system": "one streak system",
+      "games": [
+        "Mirrorwick",
+        "Almanac",
+        "Starpeaks",
+        "Ember 2048"
+      ],
+      "allowance": "1 missed daily forgiven per ISO week",
+      "week": "Monday 03:00 to Monday 03:00, Hub days",
+      "automatic": true,
+      "sold": false,
+      "coinPurchase": false,
+      "countdown": false,
+      "carryOver": false,
+      "checkAt": "03:00 close of each Hub day",
+      "openBoardWait": "until the board is finished or 03:30, whichever comes first",
+      "hubLight": "a covered miss does not break Hub Light; the hub never spends a forgiveness of its own"
+    },
+    "missedDay": {
+      "covered": {
+        "mark": "moss leaf on a hollow moon (existing streak-calendar mark)",
+        "copy": {
+          "ember": "Your ember rests",
+          "starpeaks": "Your stars rest",
+          "mirrorwick": "Your reflection rests (locked by Cipher)",
+          "almanac": "Your almanac rests (locked by Cipher)"
+        },
+        "body": "It will warm again whenever you return.",
+        "smallLine": "1 forgiven day each week",
+        "separateRestDayCard": false
+      },
+      "freshStart": {
+        "mark": "quiet empty mark (solid outline circle with a short dash, no leaf; distinct from the dashed future outline)",
+        "title": "A fresh start",
+        "body": "Every streak begins with one quiet day.",
+        "keepLongest": true
+      },
+      "weekRow": {
+        "order": "Mon-Sun (ISO week)",
+        "done": "full moon",
+        "covered": "moss leaf on hollow moon",
+        "missed": "quiet empty mark (solid outline circle with a short dash)",
+        "upcoming": "faint dashed outline"
+      },
+      "fadeInMs": 200,
+      "particles": 0,
+      "playerCopyRule": "never names internal owners or rules"
+    }
+  },
+  "hubMoments": {
+    "hubLight": {
+      "definition": "any 1 daily activity",
+      "ms": 900,
+      "particles": 6,
+      "title": "Today is lit"
+    },
+    "fullLantern": {
+      "definition": "any 2 daily activities",
+      "ms": 1400,
+      "particles": 12,
+      "title": "Every light is on",
+      "buttons": [
+        "Share Full Lantern",
+        "Close"
+      ],
+      "buttonMinPx": 44
+    },
+    "reducedMotion": "crossfade 200 ms, final state, no motes"
+  },
+  "coins": {
+    "currency": "Coins",
+    "dailyClearCoins": 10,
+    "dailyCap": 30,
+    "countUpMs": 400,
+    "meterFillMs": 500,
+    "meterSegments": 3,
+    "capReached": {
+      "amount": "+0 Coins · daily cap reached",
+      "copy": "You earned today's 30 daily Coins. This clear still counts for your streak, Hub Light and seals."
+    },
+    "achievements": "paid automatically with a toast; no Claim buttons"
+  },
+  "resultsSequence": {
+    "totalMsMax": 2400,
+    "steps": [
+      {
+        "fromMs": 0,
+        "toMs": 300,
+        "step": "headline fades in; screen and Share live from 0"
+      },
+      {
+        "fromMs": 200,
+        "toMs": 900,
+        "step": "streak card count-up and stage"
+      },
+      {
+        "fromMs": 800,
+        "toMs": 1600,
+        "step": "Coins tally and daily meter"
+      },
+      {
+        "fromMs": 1500,
+        "toMs": 2000,
+        "step": "achievement toast if any"
+      }
+    ],
+    "skip": "tap anywhere jumps to end state",
+    "shareBlocked": false
+  }
+}

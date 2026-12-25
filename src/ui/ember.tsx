@@ -196,7 +196,8 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
               <span
                 class={`ember-face${tile.merged ? " merge" : ""}${tile.spawned ? " spawn" : ""}`}
                 data-digits={digits}
-                style={{ background: tier.fill, color: tier.ink, fontSize: font, boxShadow: tier.rim ? `inset 0 0 0 2px ${tier.rim}` : undefined }}
+                style={{ background: tier.fill, color: tier.ink, fontSize: font, boxShadow: tier.rim ? `inset 0 0 0 1.5px ${tier.rim}` : undefined }}
+                data-rim={tier.rim ? "brass" : undefined}
               >
                 <TileMotif value={tile.value} />
                 {tile.value}
@@ -261,7 +262,9 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
           <p class="help">best {Math.max(props.best, props.run.score)} · tile {maxTile(props.run.board)}</p>
         </>
       )}
-      {props.run.pure && props.run.won && <p class="pure-badge">✦ Pure</p>}
+      {props.run.pure && props.run.won && <p class="pure-badge pure-ring" data-pure="yes">✦ Pure run</p>}
+      <p class="best-lantern" data-best-tile={maxTile(props.run.board)}>Best tile · {maxTile(props.run.board)}</p>
+      <CoinCount credited={props.run.credited} />
       {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
       {seals > 0 && <p class="seal-row celebrate" aria-label={`${seals} seals`}><SealMarks count={seals} /></p>}
       <Celebration />
@@ -297,6 +300,23 @@ function Particles(): JSX.Element {
       {Array.from({ length: 14 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}
     </div>
   );
+}
+
+function CoinCount(props: { credited: boolean }): JSX.Element {
+  const { save } = useSnap();
+  const earned = save.hub.coinDay?.earned ?? 0;
+  const pay = props.credited ? Math.min(10, Math.max(0, 30 - Math.max(0, earned - 10))) : 0;
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    if (pay <= 0) return;
+    if (reducedMotion(save)) {
+      setShown(pay);
+      return;
+    }
+    const id = window.setInterval(() => setShown((value) => Math.min(pay, value + 1)), 40);
+    return () => window.clearInterval(id);
+  }, [pay, save]);
+  return <p class="coin-count" data-coins={pay}>+{shown} Coins</p>;
 }
 
 function Celebration(): JSX.Element {

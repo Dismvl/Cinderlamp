@@ -1,13 +1,38 @@
 import type { JSX } from "preact";
 import { useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
-import { formatLongDate, greetingFor } from "../core/time";
+import { addDays, formatLongDate, greetingFor, isoWeekDates } from "../core/time";
+import { streakStage } from "../feel/tokens";
 import { go, updateSave, useSnap } from "../game/store";
 import { costFor } from "../hub/account";
 import { AVENUES, type AvenueId } from "../hub/avenues";
 import { coverageDates, earliestCleared, hubSnapshot, type HubSnapshot } from "../hub/light";
 import { AVENUE_NAME, PRODUCT } from "./names";
 import { TopBar } from "./shell";
+
+function homeCovered(save: SaveV2, today: string): Set<string> {
+  const from = earliestCleared(save.hub.cleared) ?? today;
+  const trioResults = Object.entries(save.results).map(([date, day]) => ({
+    date,
+    panes: day.panes?.status === "solved" ? "solved" : "miss",
+    lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
+    candles: day.candles?.status === "solved" ? "solved" : "miss",
+  }));
+  return coverageDates({ today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
+}
+
+function WeekRow(props: { today: string; cleared: Record<string, readonly string[]>; covered: ReadonlySet<string> }): JSX.Element {
+  const days = isoWeekDates(props.today);
+  return (
+    <ol class="week-row" aria-label="This week">
+      {days.map((date) => {
+        const played = (props.cleared[date] ?? []).length > 0;
+        const state = played ? "cleared" : date > props.today ? "later" : props.covered.has(date) ? "covered" : date < props.today ? "missed" : "open";
+        return <li key={date} data-day={state} aria-label={`${date}, ${state}`}>{state === "missed" ? "–" : state === "covered" ? "leaf" : state === "cleared" ? "●" : ""}</li>;
+      })}
+    </ol>
+  );
+}
 
 function homeModel(save: SaveV2, today: string): HubSnapshot {
   const from = earliestCleared(save.hub.cleared) ?? today;
@@ -73,9 +98,22 @@ export function Home(): JSX.Element {
       <section class="hub-pills" aria-label="Hub progress">
         <span class="pill">Hub Light · {model.light.litToday ? "Lit today" : "Not yet"}</span>
         {model.streaks[model.primary].best > 0 && (
-          <span class="pill">{model.streaks[model.primary].current}-day streak</span>
+          <span class="pill" data-flame={streakStage(model.streaks[model.primary].current).id}>{model.streaks[model.primary].current}-day streak · {streakStage(model.streaks[model.primary].current).name}</span>
         )}
       </section>
+      {model.light.litToday && (
+        <section class="panel hub-moment" data-moment={model.light.fullToday ? "full" : "light"}>
+          <p>{model.light.fullToday ? "Every light is on" : "Today is lit"}</p>
+          <p class="help">{model.light.fullToday ? "Two daily activities cleared today." : "One daily activity done. 1 of 2 for Full Lantern."}</p>
+        </section>
+      )}
+      <WeekRow today={view.today} cleared={save.hub.cleared} covered={homeCovered(save, view.today)} />
+      {homeCovered(save, view.today).has(addDays(view.today, -1)) && !(save.hub.cleared[addDays(view.today, -1)] ?? []).includes("ember") && (save.hub.cleared[addDays(view.today, -2)] ?? []).includes("ember") && (
+        <section class="panel" data-ember-rest="yes">
+          <p>Your ember rests</p>
+          <p class="help">It will warm again whenever you return.</p>
+        </section>
+      )}
       {showHandoff && next && (
         <section class="panel handoff">
           <p>

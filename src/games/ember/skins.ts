@@ -1,3 +1,5 @@
+import { emberRim } from "../../feel/tokens";
+
 export interface TileTier {
   exp: number;
   value: number;
@@ -87,7 +89,8 @@ export function tierFor(assetRef: string, value: number): TileTier {
   for (const tier of tiers) {
     if (value >= tier.value) chosen = tier;
   }
-  return chosen;
+  const rim = emberRim(chosen.value);
+  return rim ? { ...chosen, rim } : chosen;
 }
 
 export function contrastRatio(foreground: string, background: string): number {

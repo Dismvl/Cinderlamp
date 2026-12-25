@@ -85,6 +85,12 @@ export function Settings(): JSX.Element {
         on={s.sound}
         onToggle={() => patchSettings({ sound: !s.sound })}
       />
+      <Toggle
+        title="Haptics"
+        body="A light tap on supported phones. Off leaves the phone still."
+        on={s.haptics !== false}
+        onToggle={() => patchSettings({ haptics: s.haptics === false })}
+      />
       <section class="panel">
         <button class="theme-row" type="button" data-hit onClick={() => go({ name: "achievements" })}>
           <span>Achievements</span>

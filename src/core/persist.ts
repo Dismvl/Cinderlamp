@@ -16,6 +16,7 @@ export interface Settings {
   reducedMotion: "system" | "on" | "off";
   autoCheck: boolean;
   sound: boolean;
+  haptics: boolean;
   /** Dev only. Ignored in production builds. */
   previewLockedThemes: boolean;
   /** Dev only. Ignored unless import.meta.env.DEV. */
@@ -34,6 +35,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reducedMotion: "system",
   autoCheck: false,
   sound: false,
+  haptics: true,
   previewLockedThemes: false,
   allowPartialTrioShare: false,
   debugWardrobe: false,
