@@ -13,3 +13,13 @@ export async function settleFade(page: Page, selector: string): Promise<void> {
   if (remain > 0) await page.waitForTimeout(remain);
   await page.waitForFunction(idle, selector);
 }
+
+/** Sheet fade only. Particle loops are ignored so the still can show them. */
+export async function settleSheet(page: Page): Promise<void> {
+  await page.waitForTimeout(300);
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector(".sheet");
+    if (!sheet) return false;
+    return sheet.getAnimations().every((anim) => anim.playState !== "running");
+  });
+}

@@ -207,6 +207,9 @@ h1, h2, .greeting, .streak-num, .top-title {
   padding: 0 16px;
 }
 .toast {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
   pointer-events: auto;
   max-width: min(420px, calc(100% - 32px));
   background: var(--c-surface-2); color: var(--c-text);
