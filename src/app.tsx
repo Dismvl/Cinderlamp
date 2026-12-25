@@ -50,7 +50,7 @@ export function App(): JSX.Element {
       {route.name === "almanac" && <AlmanacScreen />}
       {route.name === "ember" && <EmberScreen mode={route.mode} />}
       {route.name === "ember-result" && <EmberScreen mode={route.mode} result />}
-      {route.name === "mirrorwick" && <MirrorwickScreen />}
+      {route.name === "mirrorwick" && <MirrorwickScreen mode={route.mode} level={route.level} />}
       {route.name === "blockgame" && BLOCKGAME_ENABLED && <BlockgameScreen mode={route.mode} />}
       {sheet === "confirm-live" && <LiveConfirm />}
       <Toast />

@@ -18,10 +18,10 @@ const WAX = [
   { name: "Seafoam", fill: "#94E2E1" },
 ];
 
-export function MirrorwickScreen(): JSX.Element {
+export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story"; level?: number }): JSX.Element {
   const { save, view } = useSnap();
-  const [mode, setMode] = useState<"daily" | "practice">("daily");
-  const [tutorial, setTutorial] = useState(0);
+  const [mode, setMode] = useState<"daily" | "practice" | "story">(props.mode ?? "daily");
+  const [tutorial, setTutorial] = useState(props.mode === "story" ? (props.level ?? 6) : 0);
   const [selected, setSelected] = useState<number | null>(null);
   const [hiddenFor, setHiddenFor] = useState<string | null>(null);
   const today = view.today;

@@ -2,11 +2,11 @@ import { applyEvents, spendFor, type AccountState } from "../../hub/account";
 import { creditFor, stampOpen } from "../../hub/credit";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
-import { generateDaily, tutorial, type Level } from "./daily";
+import { generateDaily, generateStory, tutorial, type Level } from "./daily";
 import { alive, colourProgress, move, won, type Boards } from "./rules";
 
 export interface MwRun {
-  mode: "daily" | "practice";
+  mode: "daily" | "practice" | "story";
   date: string | null;
   tutorial: number;
   C: number;
@@ -45,7 +45,7 @@ export function asMw(value: unknown): MwRun | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Partial<MwRun>;
   if (!Array.isArray(row.room) || !Array.isArray(row.mirror) || typeof row.C !== "number") return null;
-  if (row.mode !== "daily" && row.mode !== "practice") return null;
+  if (row.mode !== "daily" && row.mode !== "practice" && row.mode !== "story") return null;
   return row as MwRun;
 }
 
@@ -53,8 +53,8 @@ export function currentMw(hub: HubState): MwRun | null {
   return asMw(hub.mirrorwick.run);
 }
 
-export function beginMw(books: MwBooks, mode: "daily" | "practice", date: string, tutorialIndex = 0): MwBooks {
-  const level: Level = mode === "daily" ? generateDaily(date) : tutorial(tutorialIndex);
+export function beginMw(books: MwBooks, mode: "daily" | "practice" | "story", date: string, tutorialIndex = 0): MwBooks {
+  const level: Level = mode === "daily" ? generateDaily(date) : mode === "story" ? generateStory(Math.max(1, tutorialIndex)) : tutorial(tutorialIndex);
   const run = fromLevel(level, mode, date, tutorialIndex);
   return store(books, run);
 }

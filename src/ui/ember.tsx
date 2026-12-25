@@ -7,6 +7,7 @@ import { maxTile, sealCount, valuesOf, type Dir } from "../games/ember/engine";
 import { beginRun, currentRun, keepGlowing, playDir, playUndo, resumeOrBegin, type EmberRun } from "../games/ember/session";
 import { tierFor } from "../games/ember/skins";
 import type { SaveV2 } from "../core/persist";
+import { haptic } from "../feel/haptics";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
@@ -96,6 +97,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       const current = currentRun(next.hub, props.mode);
       if (current?.won && current.over && !current.afterglow) go({ name: "ember-result", mode: props.mode });
     });
+    haptic(save.settings.haptics !== false, 12);
   };
 
   const undo = () => {
@@ -151,6 +153,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
         <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "ember", mode: "daily" })}>Daily</button>
         <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "ember", mode: "endless" })}>Endless</button>
       </div>
+      {maxTile(run.board) >= 128 && <p class="milestone-label" data-milestone={maxTile(run.board)}>{milestoneLabel(maxTile(run.board))}</p>}
       {props.mode === "daily" ? (
         <div class="ember-stats" style={desktop ? { width: emberSpan(cell) } : undefined}>
           <div>
@@ -263,7 +266,11 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
         </>
       )}
       {props.run.pure && props.run.won && <p class="pure-badge pure-ring" data-pure="yes">✦ Pure run</p>}
-      <p class="best-lantern" data-best-tile={maxTile(props.run.board)}>Best tile · {maxTile(props.run.board)}</p>
+      <section class="best-mantel" data-best-tile={maxTile(props.run.board)}>
+        <span class="best-lantern-tile" data-rim={maxTile(props.run.board) >= 128 ? "brass" : undefined}>{maxTile(props.run.board)}</span>
+        <span>Best tile · {maxTile(props.run.board)}</span>
+      </section>
+      {props.run.practice && <p class="help">This Hub day's lamps have reset, so this one is practice. Today's board is waiting.</p>}
       <CoinCount credited={props.run.credited} />
       {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
       {seals > 0 && <p class="seal-row celebrate" aria-label={`${seals} seals`}><SealMarks count={seals} /></p>}
@@ -276,6 +283,12 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
       </div>
     </main>
   );
+}
+
+function milestoneLabel(tile: number): string {
+  if (tile >= 1024) return `Lantern lit · ${tile}`;
+  if (tile >= 256) return `Flame lit · ${tile}`;
+  return `Ember lit · ${tile}`;
 }
 
 function shareText(run: EmberRun, moves: number, seals = sealCount(moves, run.par, run.clearUndos ?? run.undosUsed, run.attempt)): string {

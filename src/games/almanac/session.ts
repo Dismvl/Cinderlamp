@@ -1,4 +1,4 @@
-import { applyEvents, spendFor, type AccountState } from "../../hub/account";
+import { applyEvents, spend, spendFor, type AccountState } from "../../hub/account";
 import { creditFor, stampOpen } from "../../hub/credit";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
@@ -137,10 +137,11 @@ export function hintAlmanac(books: AlmanacBooks, at: string, viaAd = false): { b
   const day = dayForDate(run.date);
   const source = day.clues[run.clueIndex]!;
   if (step >= 2) {
-    if (books.account.coins < 60) return { books, status: "broke" };
+    const paid = spend(books.account, 60, "reveal:almanac", at);
+    if (!paid.ok) return { books, status: "broke" };
     const clues = run.clues.slice();
     clues[run.clueIndex] = coinReveal(clue);
-    return { books: store({ ...books, account: { ...books.account, coins: books.account.coins - 60 } }, { ...run, clues }), status: "paid" };
+    return { books: store({ ...books, account: paid.account }, { ...run, clues }), status: "paid" };
   }
   const unlimited = books.account.isAllAccessMember || books.account.perks.includes("no-ads:almanac");
   let account = books.account;

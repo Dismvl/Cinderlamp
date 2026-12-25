@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { creditHubDay, hubDay, isoWeekDates } from "../src/core/time";
+import { emptySave } from "../src/core/persist";
+import { archiveHubDailies } from "../src/game/store";
 import { hubSnapshot } from "../src/hub/light";
-import { dailyBand, storyTier } from "../src/games/mirrorwick/daily";
+import { dailyBand, storyBand, storyTier } from "../src/games/mirrorwick/daily";
 import { packedDaily } from "../src/games/starpeaks/content";
 
 function local(y: number, m: number, d: number, hh: number, mm: number, ss = 0): Date {
@@ -86,6 +88,10 @@ describe("weekly forgiveness on the Hub day", () => {
     expect(storyTier(25)).toBe("TENSE");
     expect(storyTier(40)).toBe("BOSS");
     expect(storyTier(31)).toBe("CALM");
+    expect(storyTier(40)).toBe("BOSS");
+    expect(storyBand(41).c).toBe(4);
+    expect(storyBand(56).k).toBe(4);
+    expect(storyBand(83).band).toBe("H");
   });
 
   it("ships the new Daily par and streak par", () => {
@@ -93,6 +99,14 @@ describe("weekly forgiveness on the Hub day", () => {
     expect(packedDaily("2026-12-17")?.streak_par).toBe(14);
     expect(packedDaily("2026-12-18")?.par_left).toBe(11);
     expect(packedDaily("2026-12-18")?.streak_par).toBe(10);
+  });
+
+  it("drops a stale hub daily off Home and keeps it in history", () => {
+    const save = emptySave();
+    save.hub.ember.daily = { date: "2026-12-14", moves: 3 };
+    archiveHubDailies(save, "2026-12-16");
+    expect(save.hub.ember.daily).toBeNull();
+    expect(save.hub.history).toEqual([{ date: "2026-12-14", avenue: "ember", board: { date: "2026-12-14", moves: 3 } }]);
   });
 
   it("lists the week Monday first", () => {

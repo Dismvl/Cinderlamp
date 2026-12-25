@@ -9,7 +9,7 @@ import { candlesPar } from "../mechanics/candles";
 import { lanternsPar } from "../mechanics/lanterns";
 import { panesPar } from "../mechanics/panes";
 import { hintAllowance, sealsFor } from "../core/seals";
-import { puzzleDateFrom } from "../core/time";
+import { addDays, puzzleDateFrom } from "../core/time";
 import { applyTheme, type ThemeId } from "../core/themes";
 import { freshProgress, moonRow } from "./progress";
 import { closureNote, streakView, yesterdayOf, type StreakView } from "./view";
@@ -32,7 +32,7 @@ export type RouteName =
   | { name: "ember-result"; mode: "daily" | "endless" }
   | { name: "starpeaks"; mode: "daily" | "journey" | "endless" }
   | { name: "almanac" }
-  | { name: "mirrorwick"; mode: "daily" | "practice" }
+  | { name: "mirrorwick"; mode: "daily" | "practice" | "story"; level?: number }
   | { name: "blockgame"; mode: "daily" | "endless" }
   | { name: "coins" }
   | { name: "story" };
@@ -131,6 +131,27 @@ export function applyCurrentTheme(): void {
   });
 }
 
+/** Old in-progress hub dailies leave Home when the Hub day rolls, and stay in history. */
+export function archiveHubDailies(target: SaveV2, today: string): void {
+  const slots: { avenue: string; run: { date?: string | null } | null; clear: () => void }[] = [
+    { avenue: "ember", run: target.hub.ember.daily as { date?: string | null } | null, clear: () => { target.hub.ember.daily = null; } },
+    { avenue: "starpeaks", run: target.hub.starpeaks.daily as { date?: string | null } | null, clear: () => { target.hub.starpeaks.daily = null; } },
+    { avenue: "almanac", run: target.hub.almanac.daily as { date?: string | null } | null, clear: () => { target.hub.almanac.daily = null; } },
+    { avenue: "mirrorwick", run: target.hub.mirrorwick.run as { date?: string | null; mode?: string } | null, clear: () => { target.hub.mirrorwick.run = null; } },
+    { avenue: "blockgame", run: target.hub.blockgame.daily as { date?: string | null } | null, clear: () => { target.hub.blockgame.daily = null; } },
+  ];
+  for (const slot of slots) {
+    const date = slot.run?.date;
+    if (!date || date >= today) continue;
+    const clock = new Date();
+    const inGrace = date === addDays(today, -1) && (clock.getHours() < 3 || (clock.getHours() === 3 && clock.getMinutes() < 30));
+    if (inGrace) continue;
+    if (slot.avenue === "mirrorwick" && (slot.run as { mode?: string }).mode !== "daily") continue;
+    target.hub.history = [...(target.hub.history ?? []), { date, avenue: slot.avenue, board: slot.run }];
+    slot.clear();
+  }
+}
+
 /** Drop in-progress boards whose puzzle date has rolled past 03:00 local. No win, no loss. */
 export function archiveStale(target: SaveBody, today: string): void {
   for (const [key, prog] of Object.entries(target.progress)) {
@@ -165,6 +186,7 @@ export function boot(nextStorage?: KeyValue): void {
   save = loadSave(storage);
   const today = puzzleDateFrom(now());
   archiveStale(save, today);
+  archiveHubDailies(save, today);
   const offset = now().getTimezoneOffset();
   const last = save.opens[save.opens.length - 1];
   if (!last || last.date !== today || last.offset !== offset) save.opens.push({ date: today, offset });
@@ -423,6 +445,7 @@ export function allowance(): number {
 export function wake(): void {
   const today = puzzleDateFrom(now());
   archiveStale(save, today);
+  archiveHubDailies(save, today);
   if (route.name === "play" || route.name === "result") {
     const key = progressKey(today, route.puzzle);
     if (!save.dailies[today] && !save.progress[key]) {

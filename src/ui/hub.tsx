@@ -244,7 +244,8 @@ export function StoryScreen(): JSX.Element {
     <main class="screen" data-screen="story">
       <TopBar title="Mirrorwick Story" onBack={() => go({ name: "home" })} />
       <p>The cabinet kept two rooms that had to agree. Pour a colour until a vial is one wax, and the mirror pours the same shape back.</p>
-      <p class="help">The daily is three colours. Practice is the longer cabinet. The story stays here; the pour is the game.</p>
+      <p class="help">Story levels follow the gentle ramp. Seafoam arrives at level 56.</p>
+      <button class="play-btn" type="button" data-hit onClick={() => go({ name: "mirrorwick", mode: "story", level: 6 })}>Open level 6</button>
     </main>
   );
 }

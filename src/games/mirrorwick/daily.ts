@@ -51,6 +51,53 @@ export function generateDaily(date: string, week = 1): Level {
   return { C: fallback.C, room: fallback.room, mirror: fallback.mirror, par: 4 };
 }
 
+const BANDS: Record<string, { k: number; e: number; c: number; min: number; max: number }> = {
+  A: { k: 2, e: 2, c: 4, min: 4, max: 6 },
+  B: { k: 3, e: 2, c: 3, min: 6, max: 10 },
+  C: { k: 3, e: 1, c: 3, min: 6, max: 10 },
+  D: { k: 3, e: 2, c: 4, min: 9, max: 13 },
+  E: { k: 3, e: 1, c: 4, min: 8, max: 14 },
+  F: { k: 4, e: 1, c: 3, min: 9, max: 14 },
+  G: { k: 4, e: 2, c: 3, min: 10, max: 14 },
+  H: { k: 4, e: 1, c: 4, min: 11, max: 20 },
+  I: { k: 4, e: 2, c: 4, min: 15, max: 17 },
+};
+
+/** Story band for a level. Seafoam starts at L56. Band H hard starts at L83. Capacity 4 arrives on calm L41. */
+export function storyBand(level: number): { k: number; e: number; c: number; band: string; tier: "CALM" | "TENSE" | "HARD" | "BOSS" } {
+  const tier = storyTier(level);
+  let band = "C";
+  if (level <= 5) band = "A";
+  else if (level <= 30) band = tier === "CALM" ? (level <= 12 ? "A" : "B") : "C";
+  else if (level <= 40) band = tier === "CALM" ? "B" : "C";
+  else if (level <= 55) band = tier === "CALM" ? "D" : "E";
+  else if (level <= 80) band = tier === "CALM" ? "D" : "F";
+  else if (level <= 120) band = tier === "CALM" ? "G" : tier === "TENSE" ? "F" : "H";
+  else if (tier === "CALM") band = Math.floor((level - 121) / 10) % 2 === 0 ? "G" : "I";
+  else band = tier === "TENSE" ? "F" : "H";
+  const spec = BANDS[band]!;
+  return { k: spec.k, e: spec.e, c: spec.c, band, tier };
+}
+
+/** Seeded Story level. Levels 1-5 stay the tutorial boards. */
+export function generateStory(level: number): Level {
+  if (level <= 5) return tutorial(level - 1);
+  const band = storyBand(level);
+  const spec = BANDS[band.band]!;
+  let state = fnv1a64(`mirrorwick-v1:${level}`);
+  for (let attempt = 0; attempt < 48; attempt++) {
+    const dealt = dealPair(state, band.k, band.e, band.c);
+    state = dealt.state;
+    const boards: Boards = { room: dealt.room, mirror: dealt.mirror };
+    if (won(boards, band.c) || same(boards)) continue;
+    const analysis = explore(boards, band.c, 12_000);
+    if (analysis.capped || analysis.opt < spec.min || analysis.opt > spec.max) continue;
+    return { C: band.c, room: boards.room, mirror: boards.mirror, par: analysis.opt };
+  }
+  const fallback = parseLevel(TUTORIALS[1]);
+  return { C: band.c, room: fallback.room, mirror: fallback.mirror, par: spec.min };
+}
+
 const RAMP = ["C", "T", "H", "T", "C", "H", "T", "H", "T", "B"] as const;
 
 /** Story tier for levels 1-200. L1-5 stay the tutorial boards. */

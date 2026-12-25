@@ -29,6 +29,7 @@ test("round 8 stills", async ({ page }) => {
       hub: {
         cleared: {
           [shift(day, -4)]: ["ember", "starpeaks"],
+          [shift(day, -3)]: ["ember", "starpeaks"],
           [day]: ["ember", "starpeaks"],
         },
       },
@@ -39,7 +40,30 @@ test("round 8 stills", async ({ page }) => {
   await page.waitForTimeout(300);
   await shot(page, "hub-flame-light-390");
   await shot(page, "hub-week-row-390");
-  await expect(page.locator("[data-ember-rest='yes'], [data-fresh-start='yes']")).toBeVisible();
+  await expect(page.locator("[data-day='covered']")).toBeVisible();
+  await expect(page.locator("[data-day='missed']")).toBeVisible();
+  await page.addInitScript((day) => {
+    const shift = (date: string, days: number) => {
+      const [y, m, d] = date.split("-").map(Number);
+      const dt = new Date(Date.UTC(y!, m! - 1, d! + days));
+      return dt.toISOString().slice(0, 10);
+    };
+    localStorage.setItem("cinderlamp.v1", JSON.stringify({
+      version: 3,
+      howToSeen: true,
+      settings: { theme: "mistlit-garden", reducedMotion: "off", sound: false, haptics: false },
+      hub: {
+        cleared: {
+          [shift(day, -4)]: ["ember"],
+          [shift(day, -3)]: ["ember"],
+          [shift(day, -2)]: ["ember"],
+          [day]: ["ember"],
+        },
+      },
+    }));
+  }, today);
+  await page.goto("/");
+  await expect(page.locator("[data-ember-rest='yes']")).toBeVisible();
   await shot(page, "ember-rests-390");
 
   const date = today;
@@ -107,4 +131,26 @@ test("round 8 stills", async ({ page }) => {
   await page.locator("[data-avenue='mirrorwick']").click();
   await expect(page.locator("[data-screen='mirrorwick']")).toBeVisible();
   await shot(page, "mirrorwick-early-390");
+});
+
+test("blockgame mid-play still with the flag on", async ({ page }) => {
+  test.skip(process.env.BLOCKGAME_STILL !== "1", "flag-on still is captured separately");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const skip = page.getByRole("button", { name: "Skip" });
+  if (await skip.isVisible()) await skip.click();
+  await page.locator("[data-avenue='blockgame']").click();
+  await expect(page.locator("[data-screen='blockgame']")).toBeVisible();
+  for (let placed = 0; placed < 3; placed++) {
+    await page.locator(".bg-slot:not([disabled])").first().click();
+    const before = await page.locator(".bg-cell.filled").count();
+    let done = false;
+    for (let i = 0; i < 64; i++) {
+      await page.locator(".bg-cell").nth(i).click();
+      await page.waitForTimeout(40);
+      if (await page.locator(".bg-cell.filled").count() > before) { done = true; break; }
+    }
+    expect(done).toBe(true);
+  }
+  await shot(page, "blockgame-mid-390");
 });

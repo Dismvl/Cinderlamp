@@ -63,6 +63,8 @@ export interface HubState {
   starpeaks: StarpeaksSlot;
   almanac: AlmanacSlot;
   blockgame: BlockSlot;
+  /** Closed daily boards kept after the Hub day rolls. They leave Home and stay in history. */
+  history: { date: string; avenue: string; board: unknown }[];
 }
 
 export function emptyHub(): HubState {
@@ -76,6 +78,7 @@ export function emptyHub(): HubState {
     starpeaks: { best: 0, journeyLevel: 1, daily: null, journey: null, endless: null },
     almanac: { taught: false, daily: null },
     blockgame: emptyBlockSlot(),
+    history: [],
   };
 }
 
@@ -130,6 +133,7 @@ export function mergeHub(raw: unknown): HubState {
       daily: blockgame?.daily ?? null,
       endless: blockgame?.endless ?? null,
     },
+    history: Array.isArray(row.history) ? row.history.filter((item) => item && typeof item === "object") as HubState["history"] : [],
   };
 }
 
