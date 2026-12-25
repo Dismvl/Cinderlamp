@@ -5,6 +5,8 @@ export interface CluePlay {
   locked: boolean[];
   misses: number;
   hintsUsed: number;
+  ladder: number;
+  lit: boolean;
   pip: Pip | null;
   phase: "play" | "fact" | "reveal";
   lastGuess: string | null;
@@ -17,6 +19,8 @@ export function freshClue(length: number): CluePlay {
     locked: Array.from({ length }, () => false),
     misses: 0,
     hintsUsed: 0,
+    ladder: 0,
+    lit: false,
     pip: null,
     phase: "play",
     lastGuess: null,
@@ -110,6 +114,50 @@ export function spark(clue: CluePlay, bank: readonly string[], answer: string): 
     pip: solved ? "hinted" : clue.pip,
     phase: solved ? "fact" : clue.phase,
   };
+}
+
+/** Step 1: lock the answer's first letter in slot 1. */
+export function firstLetter(clue: CluePlay, bank: readonly string[], answer: string): CluePlay {
+  if (clue.phase !== "play" || (clue.ladder ?? 0) !== 0) return clue;
+  const placed = clue.placed.slice();
+  const locked = clue.locked.slice();
+  if (placed[0] != null && bank[placed[0]!] !== answer[0] && !locked[0]) placed[0] = null;
+  if (placed[0] == null || bank[placed[0]!] !== answer[0]) {
+    const used = new Set(placed.filter((socket): socket is number => socket != null));
+    let source = bank.findIndex((letter, index) => letter === answer[0] && !used.has(index));
+    if (source < 0) {
+      const donor = placed.findIndex((socket, index) => index !== 0 && socket != null && !locked[index] && bank[socket] === answer[0]);
+      if (donor >= 0) {
+        source = placed[donor]!;
+        placed[donor] = null;
+      }
+    }
+    if (source < 0) return clue;
+    placed[0] = source;
+  }
+  locked[0] = true;
+  const solved = answer.split("").every((letter, index) => placed[index] != null && bank[placed[index]!] === letter);
+  return {
+    ...clue,
+    placed,
+    locked,
+    ladder: 1,
+    hintsUsed: clue.hintsUsed + 1,
+    pip: solved ? "hinted" : clue.pip,
+    phase: solved ? "fact" : clue.phase,
+  };
+}
+
+/** Step 2: light the bank stones that belong to the answer. Does not solve the clue. */
+export function lightStones(clue: CluePlay): CluePlay {
+  if (clue.phase !== "play" || (clue.ladder ?? 0) !== 1) return clue;
+  return { ...clue, ladder: 2, lit: true, hintsUsed: clue.hintsUsed + 1 };
+}
+
+/** Step 3: show the answer and end the clue as revealed, not solved. */
+export function coinReveal(clue: CluePlay): CluePlay {
+  if (clue.phase !== "play" || (clue.ladder ?? 0) < 2) return clue;
+  return { ...clue, ladder: 3, phase: "reveal", pip: null };
 }
 
 export function markRevealed(clue: CluePlay): CluePlay {

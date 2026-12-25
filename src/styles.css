@@ -722,6 +722,8 @@ button.quiet { margin-top: 8px; background: transparent; color: var(--c-text-2);
 .stone-bank.flash { outline: 2px solid #e0a15a; outline-offset: 3px; }
 .almanac-actions { display: flex; gap: 8px; margin-top: 12px; }
 .almanac-actions .play-btn:last-child { min-width: 120px; flex: 1.4; }
+.stone.lit { box-shadow: 0 0 0 2px #F3A97A; }
+.stone.lit::after { content: ""; display: block; width: 5px; height: 5px; margin: 2px auto 0; border-radius: 99px; background: #F3A97A; }
 .learn { list-style: none; padding-left: 0; }
 .learn li { margin: 8px 0; }
 @media (max-width: 376px) {

@@ -99,20 +99,16 @@ export function AlmanacScreen(): JSX.Element {
     }
   };
 
-  const hint = () => {
-    const member = isAdFree(save.account, "almanac");
-    if (run && !member && run.hintsFreeLeft <= 0 && run.hintsPaid < 2 && run.clues[run.clueIndex]?.phase === "play") {
-      setAdOffer(true);
-      return;
-    }
-    const outcome = { status: "none" as "free" | "paid" | "broke" | "none" | "plans" };
+  const hint = (viaAd = false) => {
+    const outcome = { status: "none" as "free" | "paid" | "broke" | "none" | "plans" | "ad" };
     updateSave((draft) => {
-      const next = hintAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString());
+      const next = hintAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), viaAd);
       outcome.status = next.status;
       draft.account = next.books.account;
       draft.hub = next.books.hub;
     });
-    if (outcome.status === "broke") showToast("Not enough Coins for a Spark Hint.");
+    if (outcome.status === "ad" && !viaAd) setAdOffer(true);
+    if (outcome.status === "broke") showToast((run?.clues[run.clueIndex]?.ladder ?? 0) >= 2 ? "Not enough Coins to reveal." : "Not enough Coins for a hint.");
     if (outcome.status === "plans") go({ name: "paywall", reason: "hints" });
   };
 
@@ -139,8 +135,22 @@ export function AlmanacScreen(): JSX.Element {
   const clue = run.clues[run.clueIndex]!;
   const bank = source.letter_bank;
   const columns = bank.length <= 10 ? 5 : 6;
-  const unlimited = isAdFree(save.account, "almanac");
-  const hintLabel = unlimited || run.hintsFreeLeft > 0 ? "Spark Hint" : run.hintsPaid < 2 ? "Spark Hint · 40" : "Spark Hint";
+  const step = clue.ladder ?? 0;
+  const hintLabel = step >= 2
+    ? (save.account.coins < 60 ? `Reveal · 60 · ${save.account.coins}` : "Reveal · 60")
+    : step === 1 ? "Hint · light the stones" : "Hint · first letter";
+  const lit = new Set<number>();
+  if (clue.lit) {
+    const need = new Map<string, number>();
+    for (const letter of source.answer) need.set(letter, (need.get(letter) ?? 0) + 1);
+    bank.forEach((letter, index) => {
+      const left = need.get(letter) ?? 0;
+      if (left > 0) {
+        lit.add(index);
+        need.set(letter, left - 1);
+      }
+    });
+  }
   return (
     <main class="screen almanac-play" data-screen="almanac" data-clue={run.clueIndex + 1} data-theme={run.theme} data-n={run.n} data-skin={skin}>
       <TopBar title={`${AVENUE_NAME.almanac} #${run.n}`} onBack={() => go({ name: "home" })} />
@@ -190,7 +200,7 @@ export function AlmanacScreen(): JSX.Element {
             <button
               key={index}
               type="button"
-              class={`stone ${used ? "used" : ""}`}
+              class={`stone ${used ? "used" : ""} ${lit.has(index) ? "lit" : ""}`}
               data-stone={index}
               disabled={used || clue.phase !== "play"}
               aria-label={`Letter stone ${letter}`}
@@ -212,15 +222,15 @@ export function AlmanacScreen(): JSX.Element {
           draft.account = next.account;
           draft.hub = next.hub;
         })}>⌫</button>
-        <button class="play-btn ghost" type="button" data-hit disabled={clue.phase !== "play"} onClick={hint}>{hintLabel}</button>
+        <button class="play-btn ghost" type="button" data-hit data-hint-step={step + 1} disabled={clue.phase !== "play" || (step >= 2 && save.account.coins < 60)} onClick={() => hint()}>{hintLabel}</button>
         <button class="play-btn" type="button" data-hit disabled={clue.phase !== "play" || !filled(clue)} onClick={light}>Light</button>
       </div>
       {adOffer && !isAdFree(save.account, "almanac") && (
         <div class="scrim solid" role="presentation">
           <div class="sheet" role="dialog" aria-labelledby="almanac-ad" data-hook="rewarded-ad">
-            <h2 id="almanac-ad">Spark Hint</h2>
-            <p>Watch an ad for one Spark Hint. Ads are not playing in this build.</p>
-            <button class="play-btn wide" type="button" data-hit data-hook="rewarded-ad" onClick={() => { showToast("The store build plays the ad."); setAdOffer(false); }}>Watch an ad</button>
+            <h2 id="almanac-ad">Hint</h2>
+            <p>Watch an ad for one hint step. Ads are not playing in this build.</p>
+            <button class="play-btn wide" type="button" data-hit data-hook="rewarded-ad" onClick={() => { hint(true); showToast("The store build plays the ad."); setAdOffer(false); }}>Watch an ad</button>
             <button class="play-btn wide ghost" type="button" data-hit onClick={() => setAdOffer(false)}>Not now</button>
           </div>
         </div>

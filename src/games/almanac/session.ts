@@ -5,13 +5,15 @@ import type { HubState } from "../../hub/state";
 import { almanacNumber, dayForDate, type AlmanacDay } from "./content";
 import {
   backspace,
+  coinReveal,
+  firstLetter,
   freshClue,
   liftBlank,
+  lightStones,
   markRevealed,
   placeLetter,
   placeStone,
   sealsFor,
-  spark,
   submit,
   type CluePlay,
   type Pip,
@@ -27,6 +29,7 @@ export interface AlmanacRun {
   clues: CluePlay[];
   hintsFreeLeft: number;
   hintsPaid: number;
+  hintsAdUsed: number;
   finished: boolean;
   credited: boolean;
   seals: number;
@@ -75,6 +78,7 @@ export function beginAlmanac(books: AlmanacBooks, date: string): AlmanacBooks {
     clues: day.clues.map((clue) => freshClue(clue.answer.length)),
     hintsFreeLeft: FREE_HINTS,
     hintsPaid: 0,
+    hintsAdUsed: 0,
     finished: false,
     credited: false,
     seals: 0,
@@ -123,32 +127,47 @@ export function lightAlmanac(books: AlmanacBooks, _at: string, _covered: Readonl
   return store(books, { ...run, clues, wrongGuesses: wrong });
 }
 
-export function hintAlmanac(books: AlmanacBooks, at: string): { books: AlmanacBooks; status: "free" | "paid" | "broke" | "none" | "plans" } {
+export function hintAlmanac(books: AlmanacBooks, at: string, viaAd = false): { books: AlmanacBooks; status: "free" | "paid" | "broke" | "none" | "plans" | "ad" } {
   const run = currentAlmanac(books.hub);
   if (!run || run.finished) return { books, status: "none" };
   const clue = run.clues[run.clueIndex]!;
   if (clue.phase !== "play") return { books, status: "none" };
+  const step = clue.ladder ?? 0;
+  if (step >= 3) return { books, status: "none" };
+  const day = dayForDate(run.date);
+  const source = day.clues[run.clueIndex]!;
+  if (step >= 2) {
+    if (books.account.coins < 60) return { books, status: "broke" };
+    const clues = run.clues.slice();
+    clues[run.clueIndex] = coinReveal(clue);
+    return { books: store({ ...books, account: { ...books.account, coins: books.account.coins - 60 } }, { ...run, clues }), status: "paid" };
+  }
   const unlimited = books.account.isAllAccessMember || books.account.perks.includes("no-ads:almanac");
   let account = books.account;
-  let status: "free" | "paid" | "broke" | "plans" = "free";
+  let status: "free" | "paid" | "broke" | "plans" | "ad" = "free";
   let free = run.hintsFreeLeft;
   let paid = run.hintsPaid;
+  let ads = run.hintsAdUsed ?? 0;
   if (!unlimited) {
-    if (free > 0) free -= 1;
-    else if (paid < PAID_HINTS) {
+    if (viaAd) {
+      if (ads >= PAID_HINTS) return { books, status: "plans" };
+      ads += 1;
+      status = "ad";
+    } else if (free > 0) free -= 1;
+    else if (ads < PAID_HINTS) return { books, status: "ad" };
+    else {
       const spent = spendFor(account, "hint", "almanac", at);
       if (!spent.ok) return { books, status: "broke" };
       account = spent.account;
       paid += 1;
       status = "paid";
-    } else return { books, status: "plans" };
+    }
   }
-  const day = dayForDate(run.date);
-  const sparked = spark(clue, day.clues[run.clueIndex]!.letter_bank, day.clues[run.clueIndex]!.answer);
-  if (sparked === clue && sparked.hintsUsed === clue.hintsUsed) return { books, status: "none" };
+  const nextClue = step === 0 ? firstLetter(clue, source.letter_bank, source.answer) : lightStones(clue);
+  if (nextClue === clue) return { books, status: "none" };
   const clues = run.clues.slice();
-  clues[run.clueIndex] = sparked;
-  return { books: store({ ...books, account }, { ...run, clues, hintsFreeLeft: free, hintsPaid: paid }), status };
+  clues[run.clueIndex] = nextClue;
+  return { books: store({ ...books, account }, { ...run, clues, hintsFreeLeft: free, hintsPaid: paid, hintsAdUsed: ads }), status };
 }
 
 export function continueAlmanac(books: AlmanacBooks, at: string, covered: ReadonlySet<string>): AlmanacBooks {

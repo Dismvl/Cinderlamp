@@ -150,21 +150,24 @@ describe("almanac rules", () => {
 });
 
 describe("almanac session", () => {
-  it("spends one free hint, then 40 Coins, and stops a broke player", () => {
+  it("runs the hint ladder in order and charges 60 Coins to reveal", () => {
     const books = fresh();
-    const free = hintAlmanac(books, "t");
-    expect(free.status).toBe("free");
-    expect(currentAlmanac(free.books.hub)!.hintsFreeLeft).toBe(0);
-    const broke = hintAlmanac(free.books, "t");
+    const first = hintAlmanac(books, "t");
+    expect(first.status).toBe("free");
+    const clue = currentAlmanac(first.books.hub)!.clues[0]!;
+    expect(clue.ladder).toBe(1);
+    expect(clue.locked[0]).toBe(true);
+    expect(hintAlmanac(first.books, "t").status).toBe("ad");
+    const lit = hintAlmanac(first.books, "t", true);
+    expect(lit.status).toBe("ad");
+    expect(currentAlmanac(lit.books.hub)!.clues[0]!.lit).toBe(true);
+    const broke = hintAlmanac(lit.books, "t");
     expect(broke.status).toBe("broke");
-    broke.books.account = { ...broke.books.account, coins: 80 };
-    const paid = hintAlmanac(broke.books, "t");
-    expect(paid.status).toBe("paid");
-    expect(paid.books.account.coins).toBe(40);
-    const second = hintAlmanac(paid.books, "t");
-    expect(second.status).toBe("paid");
-    expect(second.books.account.coins).toBe(0);
-    expect(hintAlmanac(second.books, "t").status).toBe("plans");
+    broke.books.account = { ...broke.books.account, coins: 60 };
+    const revealed = hintAlmanac(broke.books, "t");
+    expect(revealed.status).toBe("paid");
+    expect(revealed.books.account.coins).toBe(0);
+    expect(currentAlmanac(revealed.books.hub)!.clues[0]!.phase).toBe("reveal");
   });
 
   it("lets All-Access and Almanac No Ads hint without Coins", () => {
