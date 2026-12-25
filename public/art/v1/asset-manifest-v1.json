@@ -6,7 +6,8 @@
     "Mirrorwick",
     "Starpeaks",
     "Ember 2048",
-    "Almanac"
+    "Almanac",
+    "Fyrn"
   ],
   "queued": {
     "Glade Search": "v1.1, shown as a quiet Coming soon row only"
@@ -1565,6 +1566,296 @@
           "bytes": 518919
         }
       ]
+    },
+    "card_fyrn": {
+      "alt": "Fyrn: a stone hearth ring holding smouldering coal blocks in the four wax colours under a night sky.",
+      "decorative": false,
+      "focal_point": {
+        "x": 0.5,
+        "y": 0.68
+      },
+      "files": [
+        {
+          "file": "v1/cards/card-fyrn-160-check.png",
+          "bytes": 25850,
+          "px": [
+            160,
+            160
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-master-960.png",
+          "bytes": 288016,
+          "px": [
+            960,
+            960
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-master-960.svg",
+          "bytes": 143704,
+          "format": "svg"
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide-960x540.png",
+          "bytes": 235298,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@1x.avif",
+          "bytes": 7667,
+          "px": [
+            480,
+            270
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@1x.jpg",
+          "bytes": 18828,
+          "px": [
+            480,
+            270
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@1x.webp",
+          "bytes": 11668,
+          "px": [
+            480,
+            270
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@2x.avif",
+          "bytes": 16381,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@2x.jpg",
+          "bytes": 52530,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn-wide@2x.webp",
+          "bytes": 29790,
+          "px": [
+            960,
+            540
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@1x.avif",
+          "bytes": 4957,
+          "px": [
+            320,
+            320
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@1x.jpg",
+          "bytes": 13075,
+          "px": [
+            320,
+            320
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@1x.webp",
+          "bytes": 7180,
+          "px": [
+            320,
+            320
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@2x.avif",
+          "bytes": 11542,
+          "px": [
+            640,
+            640
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@2x.jpg",
+          "bytes": 34621,
+          "px": [
+            640,
+            640
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@2x.webp",
+          "bytes": 19234,
+          "px": [
+            640,
+            640
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@3x.avif",
+          "bytes": 17848,
+          "px": [
+            960,
+            960
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@3x.jpg",
+          "bytes": 62012,
+          "px": [
+            960,
+            960
+          ]
+        },
+        {
+          "file": "v1/cards/card-fyrn@3x.webp",
+          "bytes": 33572,
+          "px": [
+            960,
+            960
+          ]
+        }
+      ],
+      "usage": "Square 1:1 at 320/640/960 (1x/2x/3x); wide 16:9 crop at 480/960. Serve WebP, then AVIF, then JPG. No text in the art; the title \"Fyrn\" is real type."
+    },
+    "wordmark_fyrn": {
+      "alt": "Fyrn wordmark in Fraunces with a small ember accent.",
+      "files": [
+        {
+          "file": "v1/wordmark/wordmark-fyrn-160-check.png",
+          "bytes": 13694,
+          "px": [
+            368,
+            103
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-dark.png",
+          "bytes": 6287,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-dark.svg",
+          "bytes": 5352,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-dark@2x.png",
+          "bytes": 14027,
+          "px": [
+            960,
+            320
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-dark.png",
+          "bytes": 3751,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-dark.svg",
+          "bytes": 4810,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-dark@2x.png",
+          "bytes": 8085,
+          "px": [
+            960,
+            320
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-transparent.png",
+          "bytes": 3810,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-transparent.svg",
+          "bytes": 4743,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-no-accent-transparent@2x.png",
+          "bytes": 8085,
+          "px": [
+            960,
+            320
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-transparent.png",
+          "bytes": 7435,
+          "px": [
+            480,
+            160
+          ]
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-transparent.svg",
+          "bytes": 5285,
+          "format": "svg"
+        },
+        {
+          "file": "v1/wordmark/wordmark-fyrn-transparent@2x.png",
+          "bytes": 15894,
+          "px": [
+            960,
+            320
+          ]
+        }
+      ],
+      "usage": "Fraunces 560, fog #EEF4EF, for dark grounds. Optional ember accent in <g id=\"ember-accent\">; name in <g id=\"title-layer\" data-swappable=\"game-name\">. Dark and transparent backgrounds."
+    },
+    "share_fyrn": {
+      "alt": "Fyrn Daily share card: Glowing, 642 points.",
+      "files": [
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1080.png",
+          "bytes": 139655,
+          "px": [
+            1080,
+            1080
+          ]
+        },
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1080.svg",
+          "bytes": 88530,
+          "format": "svg"
+        },
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1350.png",
+          "bytes": 151594,
+          "px": [
+            1080,
+            1350
+          ]
+        },
+        {
+          "file": "v1/share/share-fyrn-daily-glowing-1080x1350.svg",
+          "bytes": 90804,
+          "format": "svg"
+        }
+      ],
+      "usage": "1080x1080 square and 1080x1350 to match the shipped chat card."
     }
   },
   "economy": {
@@ -1967,5 +2258,10 @@
       "p05": 6.08,
       "median": 7.09
     }
+  },
+  "fyrn_export": {
+    "folder": "v1/cards, v1/wordmark, v1/share",
+    "readme": "fyrn-for-forge/README.md",
+    "tokens": "style-v2/style-v2-tokens.json"
   }
 }

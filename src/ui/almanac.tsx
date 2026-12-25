@@ -17,6 +17,7 @@ import {
   type AlmanacRun,
 } from "../games/almanac/session";
 import { go, showToast, updateSave, useSnap } from "../game/store";
+import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { activeEntry, isAdFree } from "../hub/account";
@@ -30,6 +31,7 @@ export function AlmanacScreen(): JSX.Element {
   const run = currentAlmanac(save.hub);
   const [flash, setFlash] = useState(false);
   const [adOffer, setAdOffer] = useState(false);
+  const [revealOffer, setRevealOffer] = useState(false);
   const [nextReady, setNextReady] = useState(false);
   const skin = activeEntry(save.account, "almanac", "book-skin")?.id ?? "";
 
@@ -195,7 +197,7 @@ export function AlmanacScreen(): JSX.Element {
         <p class="help">{clue.repeated ? "You tried that word. " : ""}{3 - clue.misses} tries left</p>
       )}
       {clue.phase === "reveal" && <p class="help">The answer was <strong>{source.answer}</strong>. {source.fact_note}</p>}
-      <div class={`stone-bank ${flash ? "flash" : ""}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(48px, 1fr))` }} data-bank={bank.join("")}>
+      <div class={`stone-bank ${flash ? "flash" : ""}`} style={{ gridTemplateColumns: `repeat(${columns}, minmax(48px, 1fr))` }} data-bank={bank.join("")} data-lit={clue.lit ? "yes" : "no"}>
         {bank.map((letter, index) => {
           const used = clue.placed.includes(index);
           return (
@@ -206,13 +208,25 @@ export function AlmanacScreen(): JSX.Element {
               data-stone={index}
               disabled={used || clue.phase !== "play"}
               aria-label={`Letter stone ${letter}`}
-              onClick={() => {
+              onClick={(event) => {
                 buzz(save.settings.haptics !== false, "select");
+                const from = event.currentTarget.getBoundingClientRect();
+                const blank = document.querySelector(".almanac-blanks .blank:not(.locked)");
                 updateSave((draft) => {
                   const next = placeAlmanac({ account: draft.account, hub: draft.hub }, index);
                   draft.account = next.account;
                   draft.hub = next.hub;
                 });
+                if (blank) {
+                  fly({
+                    from,
+                    to: blank.getBoundingClientRect(),
+                    className: "stone-flight",
+                    ms: 180,
+                    label: letter,
+                    reduced: motionReduced(save.settings.reducedMotion),
+                  });
+                }
                 buzz(save.settings.haptics !== false, "softLand");
               }}
             >
@@ -228,9 +242,19 @@ export function AlmanacScreen(): JSX.Element {
           draft.account = next.account;
           draft.hub = next.hub;
         })}>⌫</button>
-        <button class="play-btn ghost" type="button" data-hit data-hint-step={step + 1} disabled={clue.phase !== "play" || (step >= 2 && save.account.coins < 60)} onClick={() => hint()}>{hintLabel}</button>
+        <button class="play-btn ghost" type="button" data-hit data-hint-step={step + 1} disabled={clue.phase !== "play" || (step >= 2 && save.account.coins < 60)} onClick={() => { if (step >= 2) setRevealOffer(true); else hint(); }}>{hintLabel}</button>
         <button class="play-btn" type="button" data-hit disabled={clue.phase !== "play" || !filled(clue)} onClick={light}>Light</button>
       </div>
+      {revealOffer && (
+        <div class="scrim" role="presentation">
+          <div class="sheet" role="dialog" aria-labelledby="almanac-reveal" data-reveal-offer="yes">
+            <h2 id="almanac-reveal">Reveal · 60 Coins</h2>
+            <p>Show this answer for 60 Coins. The clue counts as revealed.</p>
+            <button class="play-btn wide" type="button" data-hit onClick={() => { hint(); setRevealOffer(false); }}>Reveal · 60 Coins</button>
+            <button class="play-btn wide ghost" type="button" data-hit onClick={() => setRevealOffer(false)}>Not now</button>
+          </div>
+        </div>
+      )}
       {adOffer && !isAdFree(save.account, "almanac") && (
         <div class="scrim solid" role="presentation">
           <div class="sheet" role="dialog" aria-labelledby="almanac-ad" data-hook="rewarded-ad">

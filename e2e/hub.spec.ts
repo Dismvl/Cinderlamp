@@ -7,7 +7,7 @@ const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/hub-pr
 async function waitForCardArt(page: Page): Promise<void> {
   await page.waitForFunction(async () => {
     const photos = [...document.querySelectorAll("img.avenue-photo")] as HTMLImageElement[];
-    if (photos.length < 4) return false;
+    if (photos.length < 5) return false;
     await Promise.all(photos.map((img) => img.decode().catch(() => undefined)));
     return photos.every((img) => img.complete && img.naturalWidth > 0 && img.classList.contains("in"));
   });
@@ -60,6 +60,8 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Ember 2048/ })).toBeVisible();
   await expect(page.locator("[data-avenue='starpeaks']")).toContainText("Play");
   await expect(page.locator("[data-avenue='almanac']")).toContainText("Play");
+  await expect(page.locator("[data-avenue='blockgame']")).toContainText("Fyrn");
+  await expect(page.locator("[data-avenue='blockgame']")).toContainText("Kindle rows and columns.");
   await expect(page.locator(".date-line")).not.toContainText("#");
   await expect(page.locator(".hero img").first()).toBeVisible();
   await expect(page.getByText("Hub Light")).toBeVisible();
@@ -137,6 +139,8 @@ test("hub hero and card art stay painted offline", async ({ page, context }) => 
   const hero = await page.locator(".hero img:visible").first().evaluate((img) => (img as HTMLImageElement).naturalWidth);
   expect(hero).toBeGreaterThan(0);
   const cards = await page.locator("img.avenue-photo").evaluateAll((imgs) => imgs.map((img) => (img as HTMLImageElement).naturalWidth));
-  expect(cards.length).toBeGreaterThanOrEqual(4);
+  expect(cards.length).toBe(5);
   expect(cards.every((width) => width > 0)).toBe(true);
+  const fyrn = await page.locator("[data-avenue='blockgame'] img.avenue-photo").evaluate((img) => (img as HTMLImageElement).naturalWidth);
+  expect(fyrn).toBeGreaterThan(0);
 });

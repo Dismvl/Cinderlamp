@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { creditHubDay, hubDay } from "../src/core/time";
 import { emptyAccount } from "../src/hub/account";
@@ -16,6 +17,7 @@ import {
   PIDX,
   TOTAL_W,
   boardRows,
+  comboLabel,
   dailyStreams,
   drawU32s,
   endlessStreams,
@@ -24,6 +26,7 @@ import {
   weightedPick,
 } from "../src/games/blockgame/engine";
 import { choose, playCasual } from "./blockgame-bot";
+import names from "../src/names.json";
 
 interface Vectors {
   pieces: { index: number; id: string; family: string; w: number; h: number; size: number; weight: number; cells: number[][] }[];
@@ -172,8 +175,8 @@ function replay(game: Game, trace: Trace, bot: 0 | 1): void {
 }
 
 describe("blockgame vectors", () => {
-  it("stays flagged off and keeps the daily target", () => {
-    expect(BLOCKGAME_ENABLED).toBe(false);
+  it("ships enabled and keeps the daily target", () => {
+    expect(BLOCKGAME_ENABLED).toBe(true);
     expect(DAILY_TARGET).toBe(200);
     expect(N).toBe(8);
   });
@@ -338,5 +341,33 @@ describe("blockgame vectors", () => {
     playCasual(game);
     expect(game.score).toBe(item.final_score);
     expect(game.placements).toBe(item.placements);
+  });
+});
+
+describe("Fyrn names and combo wording", () => {
+  it("ships Fyrn from names.json and no placeholder or uncleared wordmark", () => {
+    expect(names.blockgame).toBe("Fyrn");
+    const roots = ["src", "public", "index.html"];
+    const hits: string[] = [];
+    const walk = (path: string) => {
+      const stat = statSync(path);
+      if (stat.isDirectory()) {
+        for (const name of readdirSync(path)) walk(join(path, name));
+        return;
+      }
+      if (!/\.(ts|tsx|json|css|html|svg|txt|md)$/.test(path)) return;
+      const text = readFileSync(path, "utf8");
+      if (text.includes("[Block game") || text.includes("Smoldr")) hits.push(path);
+    };
+    for (const root of roots) walk(root);
+    expect(hits).toEqual([]);
+  });
+
+  it("labels the combo multiplier", () => {
+    expect(comboLabel(0)).toBe("Combo ×1.0");
+    expect(comboLabel(1)).toBe("Combo ×1.0");
+    expect(comboLabel(2)).toBe("Smoldering combo ×1.5");
+    expect(comboLabel(3)).toBe("Smoldering combo ×2.0");
+    expect(comboLabel(8)).toBe("Smoldering combo ×4.0");
   });
 });

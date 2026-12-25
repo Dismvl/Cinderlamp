@@ -1,7 +1,7 @@
 import { sha256Words } from "../../core/sha256";
 import { copyState, nextU32, uniform, xoshiro, type XoshiroState } from "../../core/xoshiro";
 
-/** Code id only. The display name stays the names.json placeholder. */
+/** Code id only. The display name lives in names.json. */
 export const GAME_ID = "blockgame";
 export const SALT = `${GAME_ID}-v1`;
 export const N = 8;
@@ -196,6 +196,12 @@ export function multiBonus(lines: number): number {
 
 export function comboMult(combo: number): number {
   return Math.min(4, 1 + 0.5 * Math.max(0, combo - 1));
+}
+
+/** Combo 0–1 shows ×1.0. From combo 2 the label uses the multiplier, capped at ×4.0. */
+export function comboLabel(combo: number): string {
+  const mult = comboMult(combo).toFixed(1);
+  return combo >= 2 ? `Smoldering combo ×${mult}` : `Combo ×${mult}`;
 }
 
 export function boardRows(board: readonly number[], dew: Iterable<number>): string[] {

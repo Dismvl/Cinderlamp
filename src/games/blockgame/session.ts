@@ -5,15 +5,19 @@ import { emptyBlockSlot, type BlockSlot, type HubState } from "../../hub/state";
 import {
   CONTINUE_COST,
   DAILY_TARGET,
+  N,
   dailyCoinAward,
   dailyTier,
   Game,
+  PIECES,
   SWAP_COST,
+  comboMult,
   newDaily,
   newEndless,
   randomSeedHex,
   type GameState,
 } from "./engine";
+import names from "../../names.json";
 
 export interface BlockRun extends GameState {
   date: string | null;
@@ -29,6 +33,28 @@ export interface BlockRun extends GameState {
   startHubDay?: string;
   startOffset?: number;
   spendIds: string[];
+  /** Wax identity per cell, -1 when empty. Cosmetic only. */
+  paint?: number[];
+}
+
+const EMPTY_PAINT = Array.from({ length: N * N }, () => -1);
+
+function paintOf(run: BlockRun): number[] {
+  return run.paint && run.paint.length === N * N ? run.paint.slice() : EMPTY_PAINT.slice();
+}
+
+function paintBoard(board: readonly number[], previous: readonly number[], placed?: { piece: number; row: number; col: number; cells: [number, number][] }): number[] {
+  const next = EMPTY_PAINT.slice();
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const idx = r * N + c;
+      if (((board[r]! >> c) & 1) === 1) next[idx] = previous[idx] ?? 0;
+    }
+  }
+  if (placed) {
+    for (const [dr, dc] of placed.cells) next[(placed.row + dr) * N + placed.col + dc] = placed.piece % 4;
+  }
+  return next;
 }
 
 export interface BlockBooks {
@@ -96,6 +122,7 @@ export function beginRun(books: BlockBooks, mode: "daily" | "endless", date: str
       practice: false,
       keepGlowing: false,
       spendIds: [],
+      paint: EMPTY_PAINT.slice(),
       ...stamp,
     });
     return store(books, run);
@@ -114,6 +141,7 @@ export function beginRun(books: BlockBooks, mode: "daily" | "endless", date: str
     practice: false,
     keepGlowing: false,
     spendIds: [],
+    paint: EMPTY_PAINT.slice(),
   });
   return store(
     { account: books.account, hub: writeSlot(books.hub, { ...slot, endlessStarts: slot.endlessStarts + 1 }) },
@@ -137,6 +165,7 @@ export function retryDaily(books: BlockBooks, date: string): BlockBooks {
     practice: false,
     keepGlowing: false,
     spendIds: [],
+    paint: EMPTY_PAINT.slice(),
     startedAt: previous.startedAt,
     startHubDay: previous.startHubDay,
     startOffset: previous.startOffset,
@@ -154,9 +183,14 @@ export function playPlace(books: BlockBooks, mode: "daily" | "endless", slot: nu
   if (!run) return books;
   const game = Game.fromState(run);
   if (game.over()) return books;
+  const pieceIndex = game.tray[slot];
   const placed = game.place(slot, row, col);
-  if (!placed) return books;
-  let next: BlockRun = { ...run, ...game.snapshot() };
+  if (!placed || pieceIndex == null) return books;
+  let next: BlockRun = {
+    ...run,
+    ...game.snapshot(),
+    paint: paintBoard(game.board, paintOf(run), { piece: pieceIndex, row, col, cells: PIECES[pieceIndex]!.cells }),
+  };
   let account = noteCombo(books.account, next.maxCombo, at);
   let hub = books.hub;
   if (mode === "daily" && next.score >= DAILY_TARGET && !next.targetReached) {
@@ -236,16 +270,18 @@ export function playContinue(books: BlockBooks, at: string, spendId: string): { 
   const paid = spend(books.account, CONTINUE_COST, "continue:blockgame", at);
   if (!paid.ok) return { books, ok: false };
   game.doContinue();
-  const next = store({ account: paid.account, hub: books.hub }, { ...run, ...game.snapshot(), spendIds: [...run.spendIds, spendId] });
+  const next = store({ account: paid.account, hub: books.hub }, { ...run, ...game.snapshot(), paint: paintBoard(game.board, paintOf(run)), spendIds: [...run.spendIds, spendId] });
   return { books: next, ok: true };
 }
 
 export function shareCard(run: BlockRun, dailyNumber: number): string {
+  const name = names.blockgame;
+  const best = comboMult(run.maxCombo).toFixed(1);
   if (run.mode === "endless") {
-    return `[Block game — name TBD] · Endless · ${run.score.toLocaleString("en-US")} · best combo ×${run.maxCombo}`;
+    return `${name} · Endless · ${run.score.toLocaleString("en-US")} · best combo ×${best}`;
   }
   const tier = dailyTier(run.score);
-  const stage = tier === 3 ? "🔥🔥🔥 Blazing" : tier === 2 ? "🔥🔥 Glowing" : tier === 1 ? "🔥 Kindled" : `${run.score} points`;
+  const stage = tier === 3 ? "Blazing" : tier === 2 ? "Glowing" : tier === 1 ? "Kindled" : `${run.score} points`;
   const line = tier >= 1 ? `${stage} · ${run.score} points (Daily clear ${DAILY_TARGET})` : stage;
-  return `[Block game — name TBD] #${dailyNumber} · Daily\n${line}\nBest combo ×${run.maxCombo} · ${run.linesTotal} lines kindled\ncinderlamp.app/b`;
+  return `${name} #${dailyNumber} · Daily\n${line}\nBest combo ×${best} · ${run.linesTotal} lines kindled\ncinderlamp.app/b`;
 }

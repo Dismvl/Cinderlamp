@@ -89,6 +89,7 @@ function openAvenue(id: AvenueId): void {
 
 export function Home(): JSX.Element {
   const { save, view } = useSnap();
+  const [momentClosed, setMomentClosed] = useState(false);
   const model = homeModel(save, view.today);
   const hour = new Date().getHours();
   const done = new Set(save.hub.cleared[view.today] ?? []);
@@ -122,12 +123,12 @@ export function Home(): JSX.Element {
       />
       <Hero date={formatLongDate(view.today)} greeting={greetingFor(hour)} />
       <section class="hub-pills" aria-label="Hub progress">
-        <span class="pill">Hub Light · {model.light.litToday ? "Lit today" : "Not yet"}</span>
+        <span class="pill">{model.light.fullToday ? "Full Lantern · Every light is on" : `Hub Light · ${model.light.litToday ? "Lit today" : "Not yet"}`}</span>
         {model.streaks[model.primary].best > 0 && (
           <span class="pill" data-flame={streakStage(model.streaks[model.primary].current).id}>{model.streaks[model.primary].current}-day streak · {streakStage(model.streaks[model.primary].current).name}</span>
         )}
       </section>
-      {model.light.litToday && (
+      {model.light.litToday && !momentClosed && (
         <section class="panel hub-moment" data-moment={model.light.fullToday ? "full" : "light"}>
           <p>{model.light.fullToday ? "Every light is on" : "Today is lit"}</p>
           <p class="help">{model.light.fullToday ? "Two daily activities cleared today." : "One daily activity done. 1 of 2 for Full Lantern."}</p>
@@ -135,7 +136,7 @@ export function Home(): JSX.Element {
           {model.light.fullToday && (
             <div class="row-actions">
               <button class="play-btn" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText("Cinderlamp · Full Lantern · every light is on."); }}>Share Full Lantern</button>
-              <button class="play-btn ghost" type="button" data-hit onClick={() => updateSave((draft) => { draft.hub.handoffDismissedOn = view.today; })}>Close</button>
+              <button class="play-btn ghost" type="button" data-hit onClick={() => { setMomentClosed(true); updateSave((draft) => { draft.hub.handoffDismissedOn = view.today; }); }}>Close</button>
             </div>
           )}
         </section>
@@ -265,6 +266,7 @@ export function StoryScreen(): JSX.Element {
       <p>The cabinet kept two rooms that had to agree. Pour a colour until a vial is one wax, and the mirror pours the same shape back.</p>
       <p class="help">Story levels follow the gentle ramp. Seafoam arrives at level 56.</p>
       <button class="play-btn" type="button" data-hit onClick={() => go({ name: "mirrorwick", mode: "story", level: 6 })}>Open level 6</button>
+      <button class="play-btn ghost" type="button" data-hit onClick={() => go({ name: "mirrorwick", mode: "story", level: 7 })}>Open level 7</button>
     </main>
   );
 }
@@ -290,8 +292,9 @@ export function SlotArt(props: { art: { file: string; alt: string; focal: { x: n
         <picture>
           <source type="image/avif" srcSet={`${base}@1x.avif 1x, ${base}@2x.avif 2x, ${base}@3x.avif 3x`} />
           <source type="image/webp" srcSet={`${base}@1x.webp 1x, ${base}@2x.webp 2x, ${base}@3x.webp 3x`} />
+          {props.art.file === "card-fyrn" && <source type="image/jpeg" srcSet={`${base}@1x.jpg 1x, ${base}@2x.jpg 2x, ${base}@3x.jpg 3x`} />}
           <img
-            src={`${base}@2x.webp`}
+            src={props.art.file === "card-fyrn" ? `${base}@2x.jpg` : `${base}@2x.webp`}
             alt={props.art.alt}
             class="avenue-photo"
             style={{ objectPosition: `${props.art.focal.x * 100}% ${props.art.focal.y * 100}%` }}

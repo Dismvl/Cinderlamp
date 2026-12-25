@@ -118,8 +118,9 @@ describe("account coins and achievements", () => {
     expect(progressOf(account, "e2_reach_512").status).toBe("claimed");
     expect(account.coins).toBe(75);
     expect(ACHIEVEMENTS).toHaveLength(19);
-    expect(visibleAchievements(account)).toHaveLength(16);
-    expect(achievementById("hub_garden_tour")?.target).toBe(4);
+    expect(visibleAchievements(account)).toHaveLength(19);
+    expect(achievementById("hub_garden_tour")?.target).toBe(5);
+    expect(achievementById("hub_garden_tour")?.description).toContain("Fyrn");
     expect(claim(account, "e2_first_target", at).ok).toBe(false);
   });
 });

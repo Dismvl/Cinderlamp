@@ -44,7 +44,7 @@
       "id": "hub_garden_tour",
       "scope": "hub",
       "title": "Garden Tour",
-      "description": "Complete a daily in each of the 5 Hub games.",
+      "description": "Complete a daily in Mirrorwick, Starpeaks, Ember 2048, Almanac, and Fyrn.",
       "metric": "hub.distinct_avenues_with_daily_completed",
       "target": 5,
       "reward_coins": 125,

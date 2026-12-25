@@ -1,6 +1,7 @@
 import achievementsRaw from "./achievements-v1.json";
 import blockAddon from "./achievements-block-addon.json";
 import { BLOCKGAME_ENABLED } from "../games/blockgame/flag";
+import names from "../names.json";
 import costsRaw from "./costs.json";
 import { activeId, canonicalId, CATALOG, defaultActive, isUnlockedEntry, itemById, type Customization, type UnlockOptions } from "./catalog";
 
@@ -89,11 +90,18 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = FILE.achievements.map((it
   tier: item.tier,
   hidden: item.hidden,
 })).map((item) => {
-  if (item.id !== "hub_garden_tour" || BLOCKGAME_ENABLED) return item;
+  if (item.id !== "hub_garden_tour") return item;
+  if (!BLOCKGAME_ENABLED) {
+    return {
+      ...item,
+      target: 4,
+      description: "Complete a daily in each of the 4 Hub games.",
+    };
+  }
   return {
     ...item,
-    target: 4,
-    description: "Complete a daily in each of the 4 Hub games.",
+    target: 5,
+    description: `Complete a daily in Mirrorwick, Starpeaks, Ember 2048, Almanac, and ${names.blockgame}.`,
   };
 });
 

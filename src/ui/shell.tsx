@@ -16,7 +16,7 @@ function Lockup(): JSX.Element {
   return <img class="lockup" src={src} alt={PRODUCT} />;
 }
 
-export function TopBar(props: { onBack?: () => void; title?: string; trailing?: ComponentChildren }): JSX.Element {
+export function TopBar(props: { onBack?: () => void; title?: string; mark?: ComponentChildren; trailing?: ComponentChildren }): JSX.Element {
   return (
     <header class="topbar">
       {props.onBack ? (
@@ -26,7 +26,7 @@ export function TopBar(props: { onBack?: () => void; title?: string; trailing?: 
       ) : (
         <Lockup />
       )}
-      {props.title ? <h1 class="top-title">{props.title}</h1> : <span />}
+      {props.mark ? <h1 class="top-title top-mark">{props.mark}</h1> : props.title ? <h1 class="top-title">{props.title}</h1> : <span />}
       {props.trailing ?? <span class="icon-spacer" />}
     </header>
   );

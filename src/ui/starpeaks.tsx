@@ -18,6 +18,7 @@ import {
   undoStarpeaks,
   type SpRun,
 } from "../games/starpeaks/session";
+import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { go, showToast, updateSave, useSnap } from "../game/store";
@@ -108,6 +109,8 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
 
   const act = (action: { kind: "play" | "wild" | "draw"; id?: number }) => {
     const outcome = { status: "ok" as "ok" | "illegal" };
+    const cardNode = action.id != null ? document.querySelector(`[data-card="${action.id}"]`) : null;
+    const discard = document.querySelector(".sp-discard");
     updateSave((draft) => {
       const next = playStarpeaks(
         { account: draft.account, hub: draft.hub },
@@ -120,7 +123,18 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
       draft.account = next.books.account;
       draft.hub = next.books.hub;
     });
-    if (outcome.status === "ok") buzz(save.settings.haptics !== false, action.kind === "draw" ? "select" : "softLand");
+    if (outcome.status === "ok") {
+      buzz(save.settings.haptics !== false, action.kind === "draw" ? "select" : "softLand");
+      if (action.kind !== "draw" && cardNode && discard) {
+        fly({
+          from: cardNode.getBoundingClientRect(),
+          to: discard.getBoundingClientRect(),
+          className: "sp-flight",
+          ms: 220,
+          reduced: motionReduced(save.settings.reducedMotion),
+        });
+      }
+    }
     if (outcome.status === "illegal" && action.kind !== "draw" && action.id != null) {
       setShake(action.id);
       window.setTimeout(() => setShake(null), 140);

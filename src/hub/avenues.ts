@@ -71,16 +71,16 @@ export const AVENUES: readonly AvenueDef[] = [
   },
   {
     id: "blockgame",
-    hook: "Kindle a row or a column.",
+    hook: "Kindle rows and columns.",
     ready: true,
-    image: null,
+    image: "/art/v1/cards/card-fyrn@1x.webp",
     art: {
-      file: "card-blockgame",
-      alt: "Placeholder hearth board.",
-      focal: { x: 0.5, y: 0.5 },
+      file: "card-fyrn",
+      alt: "Fyrn: a stone hearth ring holding smouldering coal blocks in the four wax colours under a night sky.",
+      focal: { x: 0.5, y: 0.68 },
     },
-    glyph: "/art/v1/glyphs/glyph-ember2048.svg",
-    fallback: "fallback-ember",
+    glyph: "/art/v1/wordmark/wordmark-fyrn-transparent.svg",
+    fallback: "fallback-fyrn",
   },
 ];
 

@@ -1,0 +1,599 @@
+{
+  "name": "Cinderlamp UI & Style v2",
+  "version": "2.2",
+  "date": "2026-12-24",
+  "buildsOn": [
+    "/workspace/cinderlamp-hub-art/feel-v1/feel-tokens.json",
+    "/workspace/cinderlamp-hub-art/v1/asset-manifest-v1.json",
+    "/workspace/mistlit-design-system/tokens/"
+  ],
+  "fonts": {
+    "display": "Fraunces",
+    "ui": "Figtree"
+  },
+  "ground": "#12202A",
+  "hardRules": [
+    "no screen shake",
+    "no red or full-screen flashes",
+    "max 16 particles on screen",
+    "reduced-motion fallback for every animation",
+    "text contrast >= 4.5:1",
+    "tap targets >= 44 px",
+    "no colour-only states",
+    "no bell or toll wording",
+    "no agent or internal names in player-facing copy"
+  ],
+  "blockGame": {
+    "nameStatus": "Named \"Fyrn\" by Alley. Used everywhere in the block game work.",
+    "titleLayer": {
+      "svgGroupId": "title-layer",
+      "attribute": "data-swappable=\"game-name\"",
+      "rule": "The title layer carries \"Fyrn\" in every frame and stays swappable.",
+      "wordmark": "wordmark/wordmark-fyrn-{dark,transparent}.svg (+ .png, @2x); without the accent: wordmark/wordmark-fyrn-no-accent-{dark,transparent}; 160 px check: wordmark/wordmark-fyrn-160-check.png"
+    },
+    "rulesStatus": "locked: blockgame.md v1.1 (Cipher). Frames are replayed from reference/blockgame_sim.py.",
+    "grid": {
+      "cols": 8,
+      "rows": 8,
+      "status": "confirmed"
+    },
+    "cellPx": 44,
+    "boardPx": 352,
+    "wellPadPx": 6,
+    "wellPx": 364,
+    "margin390Px": 13,
+    "look": "hearth / coal bed of placed blocks: warm ash empty cells, smouldering coal blocks with darker crust, thin warm crack seams and a soft inner glow. No numbers, no spark/ember/flame/lantern tier motifs (those belong to Ember 2048), no flames.",
+    "colours": {
+      "well": "#1A1614",
+      "wellEdge": "#4A3A30",
+      "ash": "#2B2622",
+      "ashSpeck": "#4A403A",
+      "tray": "#1C1816",
+      "trayEdge": "#3E322B",
+      "statCard": "#1F1A18",
+      "statLabel": "#CDBFB2",
+      "coalCrust": "#000000 at 55% at rim",
+      "crackSeam": "#E5884E at 70%",
+      "innerGlow": "#FFE3CE at up to 27.5%",
+      "clearing": "#FFE3CE at 50%",
+      "clearingRim": "#FFE9B8 2 px",
+      "ghost": "#F3A97A dashed 4 3 on 18% tint",
+      "blocked": "#E8C878 dotted 2 3 + x"
+    },
+    "coalShape": "rounded lump, corner radius 0.22-0.32 of cell, inset 4.5% of cell, slight deterministic corner variation",
+    "pieces": {
+      "rose": {
+        "fill": "#D66975",
+        "glyph": "diamond",
+        "pattern": "diagonal hatch",
+        "vsAsh": 4.37
+      },
+      "iris": {
+        "fill": "#5C80D2",
+        "glyph": "circle",
+        "pattern": "wave",
+        "vsAsh": 3.9
+      },
+      "marigold": {
+        "fill": "#F9DC58",
+        "glyph": "triangle",
+        "pattern": "dots",
+        "vsAsh": 10.98
+      },
+      "seafoam": {
+        "fill": "#94E2E1",
+        "glyph": "square",
+        "pattern": "cross-hatch",
+        "vsAsh": 10.14
+      },
+      "glyphInk": "#17111F"
+    },
+    "cvdCheck": {
+      "script": "/workspace/mistlit-design-system/check_palette.py",
+      "input": "checks/hearth-pieces-tokens.json",
+      "result": "PASS",
+      "lowestPairCIEDE2000": 24.2,
+      "lowestPair": "iris/seafoam, tritanopia"
+    },
+    "lineClear": {
+      "ms": 420,
+      "style": "cleared rows and columns glow pale warm together (#FFE3CE at 50%, 2 px #FFE9B8 rim), then settle into ash",
+      "particles": 13,
+      "particleCap": 16,
+      "drift": "rise up to 70 px",
+      "label": "\"Kindled\" for one line, \"N lines kindled\" for more",
+      "reducedMotion": "crossfade 200 ms to ash, no motes, no travel; label fades 200 ms",
+      "particlesNote": "10 motes from the kindled lines + 3 from a kindled dewdrop; cap 16"
+    },
+    "results": {
+      "title": "No more room",
+      "dailySub": "Daily complete · Kindled (when the target was reached)",
+      "endlessSub": "The hearth is full. Your embers keep their glow.",
+      "dailyButtons": [
+        "Share",
+        "Try again",
+        "Back to Hub"
+      ],
+      "endlessButtons": [
+        "Rekindle · 75 Coins",
+        "Share",
+        "New run",
+        "Back to Hub"
+      ],
+      "keepsake": "mini coal bed of the final board, with dewdrop markers",
+      "flameStages": "three stage columns (see dailyFlameStages)"
+    },
+    "card": {
+      "master": "block/card-block-hearth-master-960.png",
+      "sizes": [
+        "@1x 320",
+        "@2x 640",
+        "@3x 960"
+      ],
+      "check160": "block/card-block-hearth-160-check.png",
+      "style": "vector illustration, flatter than the painterly shipped cards"
+    },
+    "rules": {
+      "board": "8 x 8, 44 px cells, tray of 3, 53 fixed orientations, no rotation or flipping; tray refills only when all 3 slots are empty",
+      "pieceColour": "cosmetic: piece_index mod 4 -> rose, iris, marigold, seafoam",
+      "clears": "full rows and full columns clear together in the same placement; no gravity",
+      "dewdrops": "4 at start, one per 4x4 quadrant; covered when a piece sits on the cell; kindled (+25) when its cell is cleared, then respawns",
+      "combo": "consecutive clearing placements; multiplier = min(4.0, 1.0 + 0.5 x (combo - 1)); label shows the multiplier, e.g. \"Smoldering combo ×2.0\" for combo 3",
+      "daily": "Daily Target 200; play continues past 200 until No more room; tiers by final score 200 Kindled, 480 Glowing, 660 Blazing; Try again (unlimited); no Swap, Continue or Coin spends",
+      "endless": "personal best with a thin best marker on the score bar; Swap 40 Coins; Continue \"Rekindle\" 75 Coins once per run on the No more room sheet",
+      "buttons": {
+        "daily": [
+          "Back to Hub",
+          "Settings"
+        ],
+        "endless": [
+          "Swap · 40",
+          "Settings",
+          "Back to Hub"
+        ],
+        "header": "back chevron + settings gear (44 px targets)"
+      },
+      "mockSources": {
+        "daily": "Daily 2026-12-22, casual bot replay: play move 15 (score 135), line clear move 23 (2 columns + 2 dewdrops, score 349), banner after move 17 (score 200), results final 642 = Glowing",
+        "endless": "Endless seed 9 (blockgame-endless-bench-9), casual bot replay: play before move 41 (score 912, combo 2), line clear move 41 (combo 3 = ×2.0, score 937), results final 2196"
+      }
+    },
+    "dewdrops": {
+      "unlit": {
+        "look": "hollow teardrop outline, 2 px #FFE3CE, centred on an empty ash cell",
+        "vsAsh": 12.21
+      },
+      "covered": {
+        "look": "solid teardrop, fill #17111F with a #FFE3CE rim, in the upper-right corner of the coal so the wax glyph stays readable",
+        "inkVsWax": {
+          "rose": 5.4,
+          "iris": 4.82,
+          "marigold": 13.56,
+          "seafoam": 12.52
+        }
+      },
+      "kindledMoment": {
+        "look": "solid warm teardrop (#F3A97A fill, #FFF3E0 rim) with a small flame tip and a soft glow, plus label \"Dewdrop kindled · +25\" (or \"2 dewdrops kindled · +50\")",
+        "particles": 3
+      },
+      "coding": "shape: outline drop vs solid drop vs solid drop with flame tip; never colour alone"
+    },
+    "comboLabel": {
+      "combo0or1": "\"Combo ×1.0\"",
+      "combo2plus": "\"Smoldering combo ×N.N\" with the multiplier (combo 2 = ×1.5 ... combo 7+ = ×4.0)",
+      "emberRow": "7 small dots beside the label; filled warm dots = combo level, capped at 7; hollow dots otherwise",
+      "specNote": "blockgame.md §10/§16.4 writes \"Smoldering combo ×N\" with N = combo count and the multiplier separately. The mocks follow the later direction to label the multiplier; confirm which wording ships."
+    },
+    "dailyProgress": {
+      "bar": "score bar scaled to 660 with markers at 200, 480 and 660",
+      "reachedMarker": "filled amber dot with a dark check",
+      "unreachedMarker": "hollow dot, #CDBFB2 outline",
+      "rightLabel": "before 200: \"135 / 200\"; from 200: \"<stage> · Daily complete\""
+    },
+    "kindledBanner": {
+      "text": "Kindled · Daily complete",
+      "look": "small pill over the top of the board, 40 px tall, #1F1A18 fill, 1.5 px #F3A97A rim, small Kindled flame mark, Figtree 700 14.5 px #FFE3CE",
+      "blocking": false,
+      "entrance": "fade in + rise 6 px, 320 ms ease-out; stays about 2.4 s, then fades 240 ms",
+      "reducedMotion": "crossfade 200 ms in and out, no rise",
+      "never": "no full-screen flash, no shake, play is not interrupted"
+    },
+    "coveredDay": {
+      "line": "Your embers rest",
+      "secondLine": "It will warm again whenever you return.",
+      "mark": "moss leaf on hollow moon (shared covered-day mark)"
+    },
+    "dailyFlameStages": {
+      "thresholds": {
+        "kindled": 200,
+        "glowing": 480,
+        "blazing": 660
+      },
+      "basis": "final score of the attempt; cumulative",
+      "stages": {
+        "kindled": {
+          "label": "Kindled",
+          "silhouette": "one small upright flame"
+        },
+        "glowing": {
+          "label": "Glowing",
+          "silhouette": "flame on three glowing coals"
+        },
+        "blazing": {
+          "label": "Blazing",
+          "silhouette": "three-tongue flame inside a halo ring"
+        }
+      },
+      "unreached": {
+        "look": "outline of the same silhouette, #CDBFB2",
+        "copy": "\"<Stage> starts at <threshold>\", e.g. \"Blazing starts at 660\"",
+        "never": "no missed/lost/failed wording, no countdowns"
+      },
+      "colours": {
+        "amber": "#F3A97A",
+        "peach": "#FFD2A8",
+        "pale": "#FFE3CE",
+        "core": "#FFF3E0",
+        "coal": "#4A3A30",
+        "coalOutline": "#B89A80",
+        "outline": "#CDBFB2"
+      },
+      "contrast": {
+        "amberOnResultsCard#17130F": 9.47,
+        "peachOnResultsCard": 13.23,
+        "outlineOnResultsCard": 10.29,
+        "coalOutlineOnResultsCard": 7.01,
+        "coalOutlineVsCoal": 4.11,
+        "labelText": "#EEF4EF / #CDBFB2 / #AFC4C4, all >= 9:1"
+      },
+      "stageUpMotion": "new stage mark fills and scales 0.92 -> 1.0 over 360 ms with a soft glow; reduced motion crossfade 200 ms; no flash",
+      "files": "flame-stages/flame-<stage>-<lit|unreached>.svg/.png/@2x.png (64 px box), sheet flame-stages/flame-stages-set.png",
+      "shareCard": {
+        "file": "share/share-block-daily-glowing-1080x1080.png",
+        "size": "1080 x 1080 as requested",
+        "existingSizes": "shipped chat/brand share card 1080 x 1350 (sharecard.tsx), story 1080 x 1920, OG 1200 x 630; QA r5 game share snapshots 736 x 1040",
+        "content": "stage marks row (reached lit, unreached outline), stage name, points and Daily clear 200, mini coal bed keepsake, best combo multiplier, lines and dewdrops kindled, cinderlamp.app/b"
+      }
+    },
+    "name": "Fyrn",
+    "wordmark": {
+      "type": "Fraunces 560",
+      "colour": "#EEF4EF (fog)",
+      "contrast": {
+        "onGround#12202A": 14.87,
+        "onCardSurface#1B2F3B": 12.41
+      },
+      "accent": "optional small calm ember drop, #F3A97A with #FFE3CE core and a soft #F3A97A glow, in <g id=\"ember-accent\" data-optional=\"true\">",
+      "canvas": "480 x 160"
+    }
+  },
+  "hubRitual": {
+    "greeting": {
+      "morning": "Good morning · 03:00-11:59",
+      "afternoon": "Good afternoon · 12:00-17:59",
+      "evening": "Good evening · 18:00-02:59",
+      "clock": "local time; Hub day still rolls at 03:00",
+      "sublines": {
+        "0": "A quiet start. Today's set is ready when you are.",
+        "1": "Welcome back. One light is on.",
+        "2": "Every light is on. Rest well."
+      },
+      "type": {
+        "greeting": "Fraunces 560 30 px",
+        "sub": "Figtree 500 13.5 px #AFC4C4"
+      }
+    },
+    "sectionTitle": "Today's ritual",
+    "lanternProgress": {
+      "card": "Today's lantern",
+      "steps": [
+        "Hub Light · 1",
+        "Full Lantern · 2"
+      ],
+      "rule": "Hub Light = any 1 daily activity; Full Lantern = any 2",
+      "states": {
+        "0": {
+          "headline": "Ready to be lit",
+          "sub": "Any one daily activity lights it.",
+          "count": "0 of 2",
+          "trackFill": 0
+        },
+        "1": {
+          "headline": "Hub Light · lit today",
+          "sub": "One more daily activity makes a Full Lantern.",
+          "count": "1 of 2",
+          "trackFill": 0.5
+        },
+        "2": {
+          "headline": "Full Lantern",
+          "sub": "Two daily activities cleared today.",
+          "count": "2 of 2",
+          "trackFill": 1
+        }
+      },
+      "cues": "count text + filled/hollow dots + lit/unlit marks + track fill; never colour alone",
+      "motion": "track fill 400 ms ease.glide on return to hub; reduced motion: crossfade 200 ms"
+    },
+    "streakBadge": {
+      "size": "30 px tall pill, right-aligned on card art, 8 px inset",
+      "content": "existing streak stage icon (spark 1, ember 3, flame 7, lantern 14, garden lantern 30, hundred nights 100) + day count",
+      "covered": "moss leaf on hollow moon, no count",
+      "never": "no broken or dead flame"
+    },
+    "coveredDayCopy": {
+      "almanac": "Your almanac rests",
+      "block": "Your embers rest"
+    },
+    "blockCard": {
+      "title": "Fyrn (Fraunces 560, 18 px)",
+      "sub": "Kindle rows and columns."
+    }
+  },
+  "themes": {
+    "mirrorwick": {
+      "name": "Willow Lanterns",
+      "slot": "mirrorwick_vial_style",
+      "cvd_safe_verified": true,
+      "checkPalette": "PASS",
+      "lowestPairCIEDE2000": 24.2,
+      "colours": {
+        "bg": "#0F1F1B",
+        "surface": "#17302A",
+        "raised": "#1F3D35",
+        "line": "#3E6256",
+        "text": "#EEF4EF",
+        "muted": "#B9CFC4",
+        "accent": "#C9DFA0",
+        "vialInside": "#0B1815",
+        "vialRim": "#9FC2A6"
+      },
+      "pieces": "unchanged wax identities: rose #D66975 diamond hatch, iris #5C80D2 circle wave, marigold #F9DC58 triangle dots, seafoam #94E2E1 square cross-hatch; glyph ink #17111F",
+      "decor": "willow leaves at 35% opacity, decoration only",
+      "contrast": {
+        "lowestPair": [
+          24.2,
+          "iris/seafoam trit"
+        ],
+        "piecesVsGround": {
+          "rose": 4.98,
+          "iris": 4.44,
+          "marigold": 12.5,
+          "seafoam": 11.55
+        },
+        "piecesVsVialInside": {
+          "rose": 5.31,
+          "iris": 4.74,
+          "marigold": 13.33,
+          "seafoam": 12.31
+        },
+        "glyphInkOnPieces": {
+          "rose": 5.4,
+          "iris": 4.82,
+          "marigold": 13.56,
+          "seafoam": 12.52
+        },
+        "text": {
+          "text/bg": 15.28,
+          "muted/bg": 10.38
+        },
+        "vialRimVsBg": 8.72,
+        "vialRimVsInside": 9.29
+      },
+      "preview": "themes/theme-mirrorwick-preview-390.png",
+      "swatch": "themes/theme-mirrorwick-swatch.png",
+      "status": "proposal for the Wardrobe; prices not set"
+    },
+    "starpeaks": {
+      "name": "Snowberry Night",
+      "slot": "starpeaks_card_back",
+      "cvd_safe_verified": true,
+      "checkPalette": "PASS",
+      "lowestPairCIEDE2000": 20.1,
+      "lowestPair": "moon/star, tritanopia",
+      "why": "Suits recoloured for this theme: sun #B44818, moon #3C3C78, star #24786C (default suits were lowest 7.6). Suit shapes unchanged.",
+      "colours": {
+        "bg": "#17131F",
+        "surface": "#221C2E",
+        "raised": "#2C2439",
+        "line": "#4A3E5C",
+        "text": "#F3EEF6",
+        "muted": "#C6BBD2",
+        "accent": "#E7B7C8",
+        "back": "#3A2A4A",
+        "backEdge": "#D9C3E6",
+        "face": "#F4EEE6",
+        "suitSun": "#B44818",
+        "suitMoon": "#3C3C78",
+        "suitStar": "#24786C"
+      },
+      "backMotif": "snowberry sprig: stem + three berries",
+      "contrast": {
+        "lowestPair": [
+          20.1,
+          "moon/star trit"
+        ],
+        "suitsVsFace": {
+          "sun": 4.69,
+          "moon": 8.64,
+          "star": 4.58
+        },
+        "suitsVsBg": {
+          "sun": 3.38,
+          "moon": 1.84,
+          "star": 3.46
+        },
+        "defaultSuitsLowestPair": [
+          7.6,
+          "moon/star trit"
+        ],
+        "faceVsBg": 15.85,
+        "backVsBg": 1.4,
+        "backEdgeVsBack": 8.01,
+        "backEdgeVsBg": 11.22,
+        "text": {
+          "text/bg": 15.98,
+          "muted/bg": 9.95
+        }
+      },
+      "preview": "themes/theme-starpeaks-preview-390.png",
+      "swatch": "themes/theme-starpeaks-swatch.png",
+      "status": "proposal for the Wardrobe; prices not set"
+    },
+    "ember2048": {
+      "name": "Paper Lantern Row",
+      "slot": "ember2048_tile_skin",
+      "cvd_safe_verified": false,
+      "checkPalette": "FAIL",
+      "lowestPairCIEDE2000": 5.9,
+      "lowestPair": "t8/t16, deuteranopia",
+      "why": "Left unverified: a search over all hues (exact maximum on a coarse grid, heuristic search on finer grids) found at most 10 fills that are pairwise >= 20 CIEDE2000 under normal, deut, prot and trit while keeping number ink >= 4.5:1, so no 12-tile ladder can meet the gate. Numbers and corner motifs carry the tier. Brass rim 1.5 px #E0C99C on 128+ kept.",
+      "colours": {
+        "bg": "#1A1622",
+        "surface": "#241F2E",
+        "raised": "#2E2839",
+        "line": "#4B4258",
+        "text": "#F4EEF0",
+        "muted": "#C9BFD0",
+        "accent": "#F2C38B",
+        "board": "#211C2B",
+        "empty": "#2C2636"
+      },
+      "tiles": "default Ember ladder unchanged",
+      "contrast": {
+        "lowestPair": [
+          5.9,
+          "t8/t16 deut"
+        ],
+        "tilesVsBoard": {
+          "t2": 15.12,
+          "t4": 12.05,
+          "t8": 10.19,
+          "t16": 8.16,
+          "t32": 6.29,
+          "t64": 4.61,
+          "t128": 3.36,
+          "t256": 2.43,
+          "t512": 1.8,
+          "t1024": 1.43,
+          "t2048": 1.14,
+          "t4096": 1.04
+        },
+        "inkOnTile": {
+          "t2": 14.36,
+          "t4": 11.44,
+          "t8": 9.68,
+          "t16": 7.75,
+          "t32": 6.86,
+          "t64": 5.03,
+          "t128": 4.68,
+          "t256": 6.47,
+          "t512": 8.36,
+          "t1024": 9.73,
+          "t2048": 12.17,
+          "t4096": 14.39
+        },
+        "rimVsBoard": 10.27,
+        "text": {
+          "text/bg": 15.51,
+          "muted/bg": 10.02
+        }
+      },
+      "preview": "themes/theme-ember2048-preview-390.png",
+      "swatch": "themes/theme-ember2048-swatch.png",
+      "status": "proposal for the Wardrobe; prices not set"
+    },
+    "almanac": {
+      "name": "Fern Ink",
+      "slot": "almanac_book_skin",
+      "cvd_safe_verified": true,
+      "checkPalette": "PASS",
+      "lowestPairCIEDE2000": 87.5,
+      "colours": {
+        "bg": "#101C17",
+        "surface": "#182A22",
+        "raised": "#20362C",
+        "line": "#3C5A4B",
+        "text": "#EEF4EF",
+        "muted": "#B7CCBF",
+        "accent": "#A9D3A0",
+        "stone": "#EEF1E4",
+        "stoneEdge": "#A9BFA4",
+        "stoneInk": "#1C2A22",
+        "slotFill": "#0C1712",
+        "slotEdge": "#6F9A88"
+      },
+      "decor": "fern fronds at 35% opacity, decoration only",
+      "contrast": {
+        "lowestPair": [
+          87.5,
+          "stone/slot prot"
+        ],
+        "letterInkOnStone": 13.06,
+        "stoneVsSurface": 13.16,
+        "stoneEdgeVsSurface": 7.66,
+        "slotVsSurface": 1.21,
+        "slotOutlineVsSurface": 4.78,
+        "slotOutlineVsSlot": 5.8,
+        "text": {
+          "text/bg": 15.68,
+          "muted/surface": 8.9
+        }
+      },
+      "preview": "themes/theme-almanac-preview-390.png",
+      "swatch": "themes/theme-almanac-swatch.png",
+      "status": "proposal for the Wardrobe; prices not set"
+    },
+    "block": {
+      "name": "Kindled Coal Bed",
+      "slot": "block_piece_style (new slot, not yet in catalog)",
+      "cvd_safe_verified": true,
+      "checkPalette": "PASS",
+      "lowestPairCIEDE2000": 24.2,
+      "colours": {
+        "bg": "#1B1714",
+        "surface": "#26201B",
+        "raised": "#302822",
+        "line": "#54453A",
+        "text": "#F4EEE8",
+        "muted": "#CFC2B6",
+        "accent": "#F3A97A",
+        "well": "#221C18",
+        "wellEdge": "#6A5646",
+        "ash": "#332C27"
+      },
+      "pieces": "unchanged wax identities",
+      "contrast": {
+        "lowestPair": [
+          24.2,
+          "iris/seafoam trit"
+        ],
+        "piecesVsAsh": {
+          "rose": 4.01,
+          "iris": 3.58,
+          "marigold": 10.07,
+          "seafoam": 9.3
+        },
+        "piecesVsWell": {
+          "rose": 4.92,
+          "iris": 4.39,
+          "marigold": 12.35,
+          "seafoam": 11.4
+        },
+        "glyphInkOnPieces": {
+          "rose": 5.4,
+          "iris": 4.82,
+          "marigold": 13.56,
+          "seafoam": 12.52
+        },
+        "text": {
+          "text/bg": 15.47,
+          "muted/bg": 10.21
+        }
+      },
+      "preview": "themes/theme-block-preview-390.png",
+      "swatch": "themes/theme-block-swatch.png",
+      "status": "proposal for the Wardrobe; prices not set",
+      "game": "Fyrn"
+    }
+  }
+}

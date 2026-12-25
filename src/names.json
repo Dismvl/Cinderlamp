@@ -9,7 +9,7 @@
   "starpeaks": "Starpeaks",
   "ember": "Ember 2048",
   "almanac": "Almanac",
-  "blockgame": "[Block game — name TBD]",
+  "blockgame": "Fyrn",
   "customizations": {
     "theme.mistlit-garden": "Mistlit Garden",
     "theme.lamplit-cabinet": "Lamplit Cabinet",
@@ -36,5 +36,5 @@
   },
   "puzzleNamesStatus": "Hub lineup names set for v1. Parked puzzle names stay as proposed.",
   "puzzleNameBackups": { "panes": "Fenstones", "lanterns": "Wispwatch", "candles": "Hourflames", "districts": "Fogbanks" },
-  "note": "Display names only. Code uses codenames. Hub games: mirrorwick, starpeaks, ember, almanac. Customization and achievement names resolve through the keys in this file."
+  "note": "Display names only. Code uses codenames. Hub games: mirrorwick, starpeaks, ember, almanac, blockgame. Customization and achievement names resolve through the keys in this file."
 }

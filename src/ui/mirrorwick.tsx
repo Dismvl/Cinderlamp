@@ -6,6 +6,7 @@ import type { SaveV2 } from "../core/persist";
 import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { planStuck, VIAL_COIN_COST, LIFE_REFILL_COST } from "../games/mirrorwick/stuck";
 import { go, showToast, updateSave, useSnap } from "../game/store";
+import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { activeEntry } from "../hub/account";
@@ -55,6 +56,10 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
     }
     const from = selected;
     setSelected(null);
+    const source = document.querySelector(`[aria-label="The room vial ${from + 1}"]`);
+    const target = document.querySelector(`[aria-label="The room vial ${index + 1}"]`);
+    const mirrorSource = document.querySelector(`[aria-label="The reflection vial ${from + 1}"]`);
+    const mirrorTarget = document.querySelector(`[aria-label="The reflection vial ${index + 1}"]`);
     const outcome = { legal: true };
     updateSave((draft) => {
       const next = pourMw({ account: draft.account, hub: draft.hub }, from, index, new Date().toISOString(), covered);
@@ -66,6 +71,9 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
       showToast("That pour doesn't move either side.");
       buzz(save.settings.haptics !== false, "quietNudge");
     } else {
+      const reduced = motionReduced(save.settings.reducedMotion);
+      if (source && target) fly({ from: source.getBoundingClientRect(), to: target.getBoundingClientRect(), className: "mw-pour-ghost", ms: 600, reduced });
+      if (mirrorSource && mirrorTarget) fly({ from: mirrorSource.getBoundingClientRect(), to: mirrorTarget.getBoundingClientRect(), className: "mw-pour-ghost", ms: 600, delay: 90, reduced });
       buzz(save.settings.haptics !== false, "softLand");
       if (currentMw(save.hub)?.won) buzz(save.settings.haptics !== false, "success");
     }
