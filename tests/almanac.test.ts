@@ -142,7 +142,7 @@ describe("almanac rules", () => {
 
   it("keeps the answer out of the share card", () => {
     const card = shareCard(1, "Things That Glow at Night", ["clean", "clean", "hinted", "clean", "revealed"]);
-    expect(card.text).toBe("Almanac #1 · Things That Glow at Night\n🕯️🕯️✨🕯️🌑 4/5\ncinderlamp.app");
+    expect(card.text).toBe("Almanac #1 · Things That Glow at Night\nclean · clean · hint · clean · shown · 4/5\ncinderlamp.app");
     expect(card.fallback).toBe("Cinderlamp Almanac #1: 4/5, 3 clean, 1 hinted, 1 revealed");
     expect(card.text).not.toContain("FIREFLY");
     expect(card.fallback).not.toContain("FIREFLY");
@@ -157,9 +157,10 @@ describe("almanac session", () => {
     const clue = currentAlmanac(first.books.hub)!.clues[0]!;
     expect(clue.ladder).toBe(1);
     expect(clue.locked[0]).toBe(true);
-    expect(hintAlmanac(first.books, "t").status).toBe("ad");
-    const lit = hintAlmanac(first.books, "t", true);
-    expect(lit.status).toBe("ad");
+    expect(hintAlmanac(first.books, "t").status).toBe("broke");
+    first.books.account = { ...first.books.account, coins: 40 };
+    const lit = hintAlmanac(first.books, "t");
+    expect(lit.status).toBe("paid");
     expect(currentAlmanac(lit.books.hub)!.clues[0]!.lit).toBe(true);
     const broke = hintAlmanac(lit.books, "t");
     expect(broke.status).toBe("broke");

@@ -178,7 +178,7 @@ export function Stats(): JSX.Element {
   const full = model.light.fullDates.length;
   return (
     <main class="screen" data-screen="stats">
-      <TopBar title="Stats" onBack={() => go({ name: "home" })} />
+      <TopBar title="Ledger" onBack={() => go({ name: "home" })} />
       <section class="panel">
         <div class="stat-row">
           <Stat k="Hub Light" v={model.light.current} />
@@ -187,7 +187,7 @@ export function Stats(): JSX.Element {
         </div>
       </section>
       <section class="panel">
-        {(["mirrorwick", "starpeaks", "ember", "almanac"] as const).map((id) => (
+        {(["mirrorwick", "starpeaks", "ember", "almanac", "blockgame"] as const).map((id) => (
           <div class="stat-line" key={id}>
             <span>{AVENUE_NAME[id]}</span>
             <span>{model.streaks[id].current} now</span>

@@ -2,7 +2,7 @@ import { applyEvents, spend, spendFor, type AccountState } from "../../hub/accou
 import { creditFor, stampOpen } from "../../hub/credit";
 import { applyDailyClear } from "../../hub/record";
 import type { HubState } from "../../hub/state";
-import { almanacNumber, dayForDate, type AlmanacDay } from "./content";
+import { ALMANAC_DAYS, almanacNumber, dayForDate, type AlmanacDay } from "./content";
 import {
   backspace,
   coinReveal,
@@ -20,6 +20,7 @@ import {
 } from "./rules";
 
 export interface AlmanacRun {
+  sprint?: boolean;
   date: string;
   n: number;
   dayIndex: number;
@@ -49,6 +50,11 @@ export interface AlmanacBooks {
 const FREE_HINTS = 1;
 const PAID_HINTS = 2;
 
+function dayForRun(run: AlmanacRun): AlmanacDay {
+  if (run.sprint) return ALMANAC_DAYS[run.dayIndex - 1] ?? dayForDate(run.date);
+  return dayForDate(run.date);
+}
+
 export function asAlmanac(value: unknown): AlmanacRun | null {
   if (!value || typeof value !== "object") return null;
   const row = value as Partial<AlmanacRun>;
@@ -56,8 +62,8 @@ export function asAlmanac(value: unknown): AlmanacRun | null {
   return row as AlmanacRun;
 }
 
-export function currentAlmanac(hub: HubState): AlmanacRun | null {
-  return asAlmanac(hub.almanac.daily);
+export function currentAlmanac(hub: HubState, sprint = false): AlmanacRun | null {
+  return asAlmanac(sprint ? hub.almanac.sprint : hub.almanac.daily);
 }
 
 export function resumeOrBegin(books: AlmanacBooks, date: string): AlmanacBooks {
@@ -89,22 +95,22 @@ export function beginAlmanac(books: AlmanacBooks, date: string): AlmanacBooks {
   return store(books, run);
 }
 
-export function placeAlmanac(books: AlmanacBooks, socket: number): AlmanacBooks {
-  return edit(books, (clue, day, index) => placeStone(clue, day.clues[index]!.letter_bank, socket));
+export function placeAlmanac(books: AlmanacBooks, socket: number, sprint = false): AlmanacBooks {
+  return edit(books, (clue, day, index) => placeStone(clue, day.clues[index]!.letter_bank, socket), sprint);
 }
 
-export function liftAlmanac(books: AlmanacBooks, index: number): AlmanacBooks {
-  return edit(books, (clue) => liftBlank(clue, index));
+export function liftAlmanac(books: AlmanacBooks, index: number, sprint = false): AlmanacBooks {
+  return edit(books, (clue) => liftBlank(clue, index), sprint);
 }
 
-export function backspaceAlmanac(books: AlmanacBooks): AlmanacBooks {
-  return edit(books, (clue) => backspace(clue));
+export function backspaceAlmanac(books: AlmanacBooks, sprint = false): AlmanacBooks {
+  return edit(books, (clue) => backspace(clue), sprint);
 }
 
-export function typeAlmanac(books: AlmanacBooks, letter: string): { books: AlmanacBooks; placed: boolean } {
-  const run = currentAlmanac(books.hub);
+export function typeAlmanac(books: AlmanacBooks, letter: string, sprint = false): { books: AlmanacBooks; placed: boolean } {
+  const run = currentAlmanac(books.hub, sprint);
   if (!run || run.finished) return { books, placed: false };
-  const day = dayForDate(run.date);
+  const day = dayForRun(run);
   const clue = run.clues[run.clueIndex]!;
   const next = placeLetter(clue, day.clues[run.clueIndex]!.letter_bank, letter.toUpperCase());
   if (!next) return { books, placed: false };
@@ -113,10 +119,10 @@ export function typeAlmanac(books: AlmanacBooks, letter: string): { books: Alman
   return { books: store(books, { ...run, clues }), placed: true };
 }
 
-export function lightAlmanac(books: AlmanacBooks, _at: string, _covered: ReadonlySet<string>): AlmanacBooks {
-  const run = currentAlmanac(books.hub);
+export function lightAlmanac(books: AlmanacBooks, _at: string, _covered: ReadonlySet<string>, sprint = false): AlmanacBooks {
+  const run = currentAlmanac(books.hub, sprint);
   if (!run || run.finished) return books;
-  const day = dayForDate(run.date);
+  const day = dayForRun(run);
   const clue = run.clues[run.clueIndex]!;
   const answer = day.clues[run.clueIndex]!.answer;
   const next = submit(clue, day.clues[run.clueIndex]!.letter_bank, answer);
@@ -127,14 +133,14 @@ export function lightAlmanac(books: AlmanacBooks, _at: string, _covered: Readonl
   return store(books, { ...run, clues, wrongGuesses: wrong });
 }
 
-export function hintAlmanac(books: AlmanacBooks, at: string, viaAd = false): { books: AlmanacBooks; status: "free" | "paid" | "broke" | "none" | "plans" | "ad" } {
-  const run = currentAlmanac(books.hub);
+export function hintAlmanac(books: AlmanacBooks, at: string, viaAd = false, sprint = false): { books: AlmanacBooks; status: "free" | "paid" | "broke" | "none" | "plans" | "ad" } {
+  const run = currentAlmanac(books.hub, sprint);
   if (!run || run.finished) return { books, status: "none" };
   const clue = run.clues[run.clueIndex]!;
   if (clue.phase !== "play") return { books, status: "none" };
   const step = clue.ladder ?? 0;
   if (step >= 3) return { books, status: "none" };
-  const day = dayForDate(run.date);
+  const day = dayForRun(run);
   const source = day.clues[run.clueIndex]!;
   if (step >= 2) {
     const paid = spend(books.account, 60, "reveal:almanac", at);
@@ -154,8 +160,7 @@ export function hintAlmanac(books: AlmanacBooks, at: string, viaAd = false): { b
       if (ads >= PAID_HINTS) return { books, status: "plans" };
       ads += 1;
       status = "ad";
-    } else if (free > 0) free -= 1;
-    else if (ads < PAID_HINTS) return { books, status: "ad" };
+    }     else if (free > 0) free -= 1;
     else {
       const spent = spendFor(account, "hint", "almanac", at);
       if (!spent.ok) return { books, status: "broke" };
@@ -171,8 +176,8 @@ export function hintAlmanac(books: AlmanacBooks, at: string, viaAd = false): { b
   return { books: store({ ...books, account }, { ...run, clues, hintsFreeLeft: free, hintsPaid: paid, hintsAdUsed: ads }), status };
 }
 
-export function continueAlmanac(books: AlmanacBooks, at: string, covered: ReadonlySet<string>): AlmanacBooks {
-  const run = currentAlmanac(books.hub);
+export function continueAlmanac(books: AlmanacBooks, at: string, covered: ReadonlySet<string>, sprint = false): AlmanacBooks {
+  const run = currentAlmanac(books.hub, sprint);
   if (!run || run.finished) return books;
   const clues = run.clues.slice();
   const clue = clues[run.clueIndex]!;
@@ -195,7 +200,7 @@ function finish(books: AlmanacBooks, run: AlmanacRun, at: string, covered: Reado
   const seals = sealsFor(pips, hints, run.wrongGuesses);
   let account = books.account;
   let hub = books.hub;
-  const credit = creditFor(run, at);
+  const credit = run.sprint || run.practice ? null : creditFor(run, at);
   if (solved >= 1 && !run.credited && credit) {
     const cleared = applyDailyClear({ hub, account }, credit, "almanac", at, covered);
     account = cleared.account;
@@ -206,10 +211,10 @@ function finish(books: AlmanacBooks, run: AlmanacRun, at: string, covered: Reado
   return store({ account, hub }, done);
 }
 
-function edit(books: AlmanacBooks, change: (clue: CluePlay, day: AlmanacDay, index: number) => CluePlay): AlmanacBooks {
-  const run = currentAlmanac(books.hub);
+function edit(books: AlmanacBooks, change: (clue: CluePlay, day: AlmanacDay, index: number) => CluePlay, sprint = false): AlmanacBooks {
+  const run = currentAlmanac(books.hub, sprint);
   if (!run || run.finished) return books;
-  const day = dayForDate(run.date);
+  const day = dayForRun(run);
   const next = change(run.clues[run.clueIndex]!, day, run.clueIndex);
   const clues = run.clues.slice();
   clues[run.clueIndex] = next;
@@ -217,5 +222,8 @@ function edit(books: AlmanacBooks, change: (clue: CluePlay, day: AlmanacDay, ind
 }
 
 function store(books: AlmanacBooks, run: AlmanacRun): AlmanacBooks {
-  return { account: books.account, hub: { ...books.hub, almanac: { ...books.hub.almanac, daily: run } } };
+  const almanac = run.sprint
+    ? { ...books.hub.almanac, sprint: run }
+    : { ...books.hub.almanac, daily: run };
+  return { account: books.account, hub: { ...books.hub, almanac } };
 }

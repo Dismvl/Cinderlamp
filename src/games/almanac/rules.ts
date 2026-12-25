@@ -173,12 +173,12 @@ export function sealsFor(pips: readonly (Pip | null)[], hints: number, wrong: nu
 }
 
 export function shareCard(n: number, theme: string, pips: readonly Pip[]): { text: string; fallback: string } {
-  const glyph = { clean: "🕯️", hinted: "✨", revealed: "🌑" };
+  const glyph = { clean: "clean", hinted: "hint", revealed: "shown" };
   const solved = pips.filter((pip) => pip === "clean" || pip === "hinted").length;
   const clean = pips.filter((pip) => pip === "clean").length;
   const hinted = pips.filter((pip) => pip === "hinted").length;
   const revealed = pips.filter((pip) => pip === "revealed").length;
-  const text = [`Almanac #${n} · ${theme}`, `${pips.map((pip) => glyph[pip]).join("")} ${solved}/5`, "cinderlamp.app"].join("\n");
+  const text = [`Almanac #${n} · ${theme}`, `${pips.map((pip) => glyph[pip]).join(" · ")} · ${solved}/5`, "cinderlamp.app"].join("\n");
   const fallback = `Cinderlamp Almanac #${n}: ${solved}/5, ${clean} clean, ${hinted} hinted${revealed ? `, ${revealed} revealed` : ""}`;
   return { text, fallback };
 }

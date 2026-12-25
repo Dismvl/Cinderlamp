@@ -27,6 +27,7 @@ describe("wardrobe release gate", () => {
     expect(slotNeedsQuietLine("theme", "hub")).toBe(false);
     expect(slotNeedsQuietLine("card-back", "starpeaks")).toBe(false);
     expect(QUIET_SLOT).toBe("More styles are on the way");
+    expect(slotNeedsQuietLine("tile-skin", "ember")).toBe(false);
     expect(shipsInRelease(visibleItems("tile-skin", "ember", true).find((item) => item.name === "Terracotta Hearth")!)).toBe(false);
     expect(visibleItems("book-skin", "almanac", false).some((item) => item.name.startsWith("Almanac Page"))).toBe(true);
   });

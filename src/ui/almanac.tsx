@@ -1,7 +1,8 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
-import { dayForDate } from "../games/almanac/content";
+import { ALMANAC_DAYS, dayForDate } from "../games/almanac/content";
+import { beginSprint, type SprintCategory } from "../games/almanac/sprint";
 import { filled, shareCard, spelled, type Pip } from "../games/almanac/rules";
 import {
   backspaceAlmanac,
@@ -16,26 +17,57 @@ import {
   typeAlmanac,
   type AlmanacRun,
 } from "../games/almanac/session";
-import { go, showToast, updateSave, useSnap } from "../game/store";
+import { go, openPaywall, showToast, updateSave, useSnap } from "../game/store";
 import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
-import { activeEntry, isAdFree } from "../hub/account";
+import { activeEntry } from "../hub/account";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
-export function AlmanacScreen(): JSX.Element {
+export function SprintLobby(): JSX.Element {
+  const { save, view } = useSnap();
+  const member = save.account.isAllAccessMember;
+  const used = save.hub.almanac.sprintDay === view.today ? save.hub.almanac.sprintsToday : 0;
+  const left = member ? "Unlimited with All-Access" : used >= 1 ? "Today's free set is done" : "1 free set today";
+  return (
+    <main class="screen" data-screen="sprint">
+      <TopBar title="Theme Sprint" onBack={() => go({ name: "home" })} />
+      <p class="help" data-sprint-limit="yes">{left}. Sprints never change the streak or Hub Light.</p>
+      <div class="sprint-cats">
+        {(["moonlight", "botany", "astronomy", "folklore", "curiosities", "mixed"] as SprintCategory[]).map((category) => (
+          <button key={category} class="play-btn wide" type="button" data-hit data-sprint={category} onClick={() => {
+            let ok = false;
+            updateSave((draft) => {
+              const next = beginSprint({ account: draft.account, hub: draft.hub }, view.today, category, draft.account.isAllAccessMember);
+              ok = next.ok;
+              if (next.ok) {
+                draft.account = next.books.account;
+                draft.hub = next.books.hub;
+              }
+            });
+            if (ok) go({ name: "almanac", sprint: true });
+            else if (!save.account.isAllAccessMember && used >= 1) openPaywall("all-access");
+          }}>{category === "mixed" ? "Mixed" : category[0]!.toUpperCase() + category.slice(1)}</button>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+export function AlmanacScreen(props: { sprint?: boolean } = {}): JSX.Element {
+  const sprint = props.sprint === true;
   const { save, view } = useSnap();
   const today = view.today;
-  const run = currentAlmanac(save.hub);
+  const run = currentAlmanac(save.hub, sprint);
   const [flash, setFlash] = useState(false);
-  const [adOffer, setAdOffer] = useState(false);
   const [revealOffer, setRevealOffer] = useState(false);
   const [nextReady, setNextReady] = useState(false);
   const skin = activeEntry(save.account, "almanac", "book-skin")?.id ?? "";
 
   useEffect(() => {
+    if (sprint) return;
     updateSave((draft) => {
       const next = resumeOrBegin({ account: draft.account, hub: draft.hub }, today);
       draft.account = next.account;
@@ -62,7 +94,7 @@ export function AlmanacScreen(): JSX.Element {
 
   const light = () => {
     updateSave((draft) => {
-      let next = lightAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), cover(save, today));
+      let next = lightAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), cover(save, today), sprint);
       const played = currentAlmanac(next.hub);
       const pip = played?.clues[played.clueIndex]?.pip;
       if (pip === "clean" || pip === "hinted") next = teachAlmanac(next);
@@ -81,7 +113,7 @@ export function AlmanacScreen(): JSX.Element {
     if (event.key === "Backspace") {
       event.preventDefault();
       updateSave((draft) => {
-        const next = backspaceAlmanac({ account: draft.account, hub: draft.hub });
+        const next = backspaceAlmanac({ account: draft.account, hub: draft.hub }, sprint);
         draft.account = next.account;
         draft.hub = next.hub;
       });
@@ -91,7 +123,7 @@ export function AlmanacScreen(): JSX.Element {
       event.preventDefault();
       let placed = false;
       updateSave((draft) => {
-        const next = typeAlmanac({ account: draft.account, hub: draft.hub }, event.key);
+        const next = typeAlmanac({ account: draft.account, hub: draft.hub }, event.key, sprint);
         placed = next.placed;
         draft.account = next.books.account;
         draft.hub = next.books.hub;
@@ -121,19 +153,19 @@ export function AlmanacScreen(): JSX.Element {
   const hint = (viaAd = false) => {
     const outcome = { status: "none" as "free" | "paid" | "broke" | "none" | "plans" | "ad" };
     updateSave((draft) => {
-      const next = hintAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), viaAd);
+      const next = hintAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), viaAd, sprint);
       outcome.status = next.status;
       draft.account = next.books.account;
       draft.hub = next.books.hub;
     });
-    if (outcome.status === "ad" && !viaAd) setAdOffer(true);
+    if (outcome.status === "broke") showToast("Not enough Coins for that hint.");
     if (outcome.status === "broke") showToast((run?.clues[run.clueIndex]?.ladder ?? 0) >= 2 ? "Not enough Coins to reveal." : "Not enough Coins for a hint.");
     if (outcome.status === "plans") go({ name: "paywall", reason: "hints" });
   };
 
   const advance = () => {
     updateSave((draft) => {
-      const next = continueAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), cover(save, today));
+      const next = continueAlmanac({ account: draft.account, hub: draft.hub }, new Date().toISOString(), cover(save, today), sprint);
       draft.account = next.account;
       draft.hub = next.hub;
     });
@@ -149,7 +181,7 @@ export function AlmanacScreen(): JSX.Element {
 
   if (run.finished) return <AlmanacResult run={run} />;
 
-  const day = dayForDate(run.date);
+  const day = run.sprint ? (ALMANAC_DAYS[run.dayIndex - 1] ?? dayForDate(run.date)) : dayForDate(run.date);
   const source = day.clues[run.clueIndex]!;
   const clue = run.clues[run.clueIndex]!;
   const bank = source.letter_bank;
@@ -203,7 +235,7 @@ export function AlmanacScreen(): JSX.Element {
               data-blank={index}
               aria-label={socket == null ? `Blank ${index + 1} of ${clue.placed.length}, empty` : `Blank ${index + 1} of ${clue.placed.length}, ${bank[socket]}, ${clue.locked[index] ? "hint locked" : "placed"}`}
               onClick={() => updateSave((draft) => {
-                const next = liftAlmanac({ account: draft.account, hub: draft.hub }, index);
+                const next = liftAlmanac({ account: draft.account, hub: draft.hub }, index, sprint);
                 draft.account = next.account;
                 draft.hub = next.hub;
               })}
@@ -234,7 +266,7 @@ export function AlmanacScreen(): JSX.Element {
                 const from = event.currentTarget.getBoundingClientRect();
                 const blank = document.querySelector(".almanac-blanks .blank:not(.locked)");
                 updateSave((draft) => {
-                  const next = placeAlmanac({ account: draft.account, hub: draft.hub }, index);
+                  const next = placeAlmanac({ account: draft.account, hub: draft.hub }, index, sprint);
                   draft.account = next.account;
                   draft.hub = next.hub;
                 });
@@ -260,7 +292,7 @@ export function AlmanacScreen(): JSX.Element {
       </div>
       <div class="almanac-actions">
         <button class="play-btn ghost" type="button" data-hit aria-label="Backspace" disabled={clue.phase !== "play"} onClick={() => updateSave((draft) => {
-          const next = backspaceAlmanac({ account: draft.account, hub: draft.hub });
+          const next = backspaceAlmanac({ account: draft.account, hub: draft.hub }, sprint);
           draft.account = next.account;
           draft.hub = next.hub;
         })}>⌫</button>
@@ -274,16 +306,6 @@ export function AlmanacScreen(): JSX.Element {
             <p>Show this answer for 60 Coins. The clue counts as revealed.</p>
             <button class="play-btn wide" type="button" data-hit onClick={() => { hint(); setRevealOffer(false); }}>Reveal · 60 Coins</button>
             <button class="play-btn wide ghost" type="button" data-hit onClick={() => setRevealOffer(false)}>Not now</button>
-          </div>
-        </div>
-      )}
-      {adOffer && !isAdFree(save.account, "almanac") && (
-        <div class="scrim solid" role="presentation">
-          <div class="sheet" role="dialog" aria-labelledby="almanac-ad" data-hook="rewarded-ad">
-            <h2 id="almanac-ad">Hint</h2>
-            <p>Watch an ad for one hint step.</p>
-            <button class="play-btn wide" type="button" data-hit data-hook="rewarded-ad" onClick={() => { hint(true); setAdOffer(false); }}>Watch an ad</button>
-            <button class="play-btn wide ghost" type="button" data-hit onClick={() => setAdOffer(false)}>Not now</button>
           </div>
         </div>
       )}
@@ -305,7 +327,7 @@ export function AlmanacScreen(): JSX.Element {
 
 function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
   const { save, view } = useSnap();
-  const day = dayForDate(props.run.date);
+  const day = props.run.sprint ? (ALMANAC_DAYS[props.run.dayIndex - 1] ?? dayForDate(props.run.date)) : dayForDate(props.run.date);
   const pips = props.run.clues.map((clue) => clue.pip ?? "revealed");
   const card = shareCard(props.run.n, props.run.theme, pips);
   const streak = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered: cover(save, view.today) }).streaks.almanac.current;
@@ -323,7 +345,8 @@ function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
           <li key={clue.order} data-clue={index + 1}><strong>{clue.answer}</strong> {clue.fact_note} <span class="meta">{pips[index] === "clean" ? "Clean" : pips[index] === "hinted" ? "Hinted" : "Revealed"}</span></li>
         ))}
       </ul>
-      <pre class="share-card" aria-label={card.fallback}>{card.text}</pre>
+      <div class="results-keepsake" data-keepsake="yes"><img class="keepsake-art" src="/art/v1/cards/card-almanac@2x.webp" alt="" width="160" height="120" /></div>
+      <pre class="share-card share-card-offscreen" data-share-card="text" aria-label={card.fallback}>{card.text}</pre>
       <div class="result-actions result-enter" data-actions>
         <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(card.text); }}>Share</button>
         <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>

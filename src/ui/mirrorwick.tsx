@@ -164,9 +164,14 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
         <div class="result-stack result-enter">
           {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
           <span class="motes" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
-          <pre class="share-card" aria-label={mirrorwickFallback(run)}>{mirrorwickShare(run)}</pre>
+          <div class="results-keepsake" data-keepsake="yes"><img class="keepsake-art" src="/art/v1/cards/card-mirrorwick@2x.webp" alt="" width="160" height="120" /></div>
+          <h1 class="greeting">Both sides sorted</h1>
+          <pre class="share-card share-card-offscreen" data-share-card="text" aria-label={mirrorwickFallback(run)}>{mirrorwickShare(run)}</pre>
           <div class="result-actions" data-actions>
             <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>
+            {run.mode === "story" && run.tutorial < 200 && (
+              <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "mirrorwick", mode: "story", level: run.tutorial + 1 })}>Next level</button>
+            )}
             <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
           </div>
         </div>

@@ -41,12 +41,12 @@ describe("Fyrn share stages", () => {
     const cases = [
       [120, "The coals cooled"],
       [200, "Kindled"],
-      [480, "Glowing"],
-      [660, "Blazing"],
+      [660, "Glowing"],
+      [1200, "Blazing"],
     ] as const;
     for (const [score, label] of cases) {
       expect(stageLabel(score)).toBe(label);
-      expect(dailyTier(score)).toBe(score >= 660 ? 3 : score >= 480 ? 2 : score >= 200 ? 1 : 0);
+      expect(dailyTier(score)).toBe(score >= 1200 ? 3 : score >= 660 ? 2 : score >= 200 ? 1 : 0);
       const text = shareCard(run(score), 8);
       if (score >= 200) expect(text).toContain(label);
       else expect(text).toContain("120 points");

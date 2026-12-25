@@ -127,7 +127,7 @@ export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Eleme
   if (over) return <FyrnResults mode={props.mode} run={run} header={header} />;
 
   const best = props.mode === "endless" ? save.hub.blockgame.endlessBestScore : save.hub.blockgame.dailyBestScore;
-  const fill = Math.min(100, (run.score / 660) * 100);
+  const fill = Math.min(100, (run.score / 1200) * 100);
   const moteCount = clearing ? Math.min(16, 10 + (clearing.bloom > 0 ? 3 : 0)) : 0;
 
   return (
@@ -154,11 +154,23 @@ export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Eleme
         </div>
       </div>
       {props.mode === "daily" && (
-        <div class="bg-meter" aria-label={`Score ${run.score} of 660`}>
-          <span class="bg-meter-fill" style={{ width: `${fill}%` }} />
-          {TIER_SCORES.map((mark) => (
-            <i key={mark} class={`bg-mark ${run.score >= mark ? "on" : ""}`} style={{ left: `${(mark / 660) * 100}%` }} data-mark={mark} />
-          ))}
+        <>
+          <div class="bg-meter" aria-label={`Score ${run.score} of 1200`}>
+            <span class="bg-meter-fill" style={{ width: `${fill}%` }} />
+            {TIER_SCORES.map((mark) => (
+              <i key={mark} class={`bg-mark ${run.score >= mark ? "on" : ""}`} style={{ left: `${(mark / 1200) * 100}%` }} data-mark={mark} />
+            ))}
+          </div>
+          {best > 0 && (
+            <div class="pb-bar" data-pb="fyrn" aria-label={`Personal best ${run.score} of ${best}`}>
+              <span style={{ width: `${Math.min(100, (run.score / best) * 100)}%` }} />
+            </div>
+          )}
+        </>
+      )}
+      {props.mode === "endless" && best > 0 && (
+        <div class="pb-bar" data-pb="fyrn" aria-label={`Personal best ${run.score} of ${best}`}>
+          <span style={{ width: `${Math.min(100, (run.score / best) * 100)}%` }} />
         </div>
       )}
       <div class="bg-combo">
@@ -284,7 +296,7 @@ function FyrnResults(props: { mode: "daily" | "endless"; run: NonNullable<Return
         <p class="help">Best combo ×{comboMult(run.maxCombo).toFixed(1)} · {run.linesTotal} lines kindled</p>
         {props.mode === "daily" && <p class="help">{run.blooms} dewdrops kindled</p>}
         {props.mode === "endless" && <p class="help">Previous best {best.toLocaleString("en-US")}</p>}
-        <Keepsake run={run} />
+        <div class="results-keepsake" data-keepsake="yes"><Keepsake run={run} /></div>
         {props.mode === "daily" && (
           <ol class="bg-flames" aria-label="Daily flame stages">
             {TIER_SCORES.map((score, index) => {

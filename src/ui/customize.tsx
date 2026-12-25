@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { applyTheme, THEMES } from "../core/themes";
 import { tierFor } from "../games/ember/skins";
 import { chooseCustomization, go, useSnap } from "../game/store";
-import { accessLabel, activeId, QUIET_SLOT, slotNeedsQuietLine, themeIdOf, visibleItems, type Customization, type CustomizationKind } from "../hub/catalog";
+import { accessLabel, activeId, themeIdOf, visibleItems, type Customization, type CustomizationKind } from "../hub/catalog";
 import { usd } from "../hub/pricing";
 import { TopBar } from "./shell";
 
@@ -85,7 +85,6 @@ export function Customize(): JSX.Element {
                 </article>
               );
             })}
-            {slotNeedsQuietLine(group.kind, group.gameId) && <p class="more-styles">{QUIET_SLOT}</p>}
           </section>
         );
       })}

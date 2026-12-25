@@ -167,7 +167,7 @@ export function anyFit(board: readonly number[], pi: number): boolean {
   return false;
 }
 
-export const TIER_SCORES = [200, 480, 660] as const;
+export const TIER_SCORES = [200, 660, 1200] as const;
 export const TIER_NAMES = [null, "Kindled", "Glowing", "Blazing"] as const;
 export const CHASE_COINS: Record<number, number> = { 2: 3, 3: 5 };
 export const HUB_DAILY_COIN_CAP = 30;

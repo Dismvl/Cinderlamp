@@ -235,6 +235,11 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         <button type="button" role="radio" data-hit aria-checked={props.mode === "journey"} class={props.mode === "journey" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "journey" })}>Journey</button>
         <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "endless" })}>Endless</button>
       </div>
+      {props.mode === "endless" && (
+        <div class="pb-bar" data-pb="starpeaks" aria-label={`Personal best ${run.maxStreak} of ${Math.max(save.hub.starpeaks.best, run.maxStreak, 1)}`}>
+          <span style={{ width: `${Math.min(100, (run.maxStreak / Math.max(1, save.hub.starpeaks.best, run.maxStreak)) * 100)}%` }} />
+        </div>
+      )}
       <div class="sp-title-row">
         <p class="sp-name">Tonight: {layout!.name}{props.mode === "journey" && run.level ? ` · Level ${run.level}` : ""}</p>
         <button class="pip-chip" type="button" onClick={() => setClassic((value) => !value)}>{classic ? "Celestial" : "Classic pips"}</button>
@@ -309,11 +314,12 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
             <h2 id="sp-end" data-headline>{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
             {run.won ? (
               <>
-                <p class="result-meta" data-headline>Par ✦{run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
+                <p class="result-meta" data-headline>Par {run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
                 {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
                 {run.maxStreak >= 3 && <p class="help">Peak cleared</p>}
                 {run.seals > 0 && <p class="seal-row celebrate" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
-                <pre class="share-card">{share}</pre>
+                <div class="results-keepsake" data-keepsake="yes"><img class="keepsake-art" src="/art/v1/cards/card-starpeaks@2x.webp" alt="" width="160" height="120" /></div>
+                <pre class="share-card share-card-offscreen" data-share-card="text">{share}</pre>
               </>
             ) : (
               <p class="help">{layout.n - run.removed.length} cards to go.</p>
@@ -433,11 +439,9 @@ function shareText(run: SpRun, name: string): string {
   const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : run.level ?? 1;
   if (!run.won) return `Starpeaks #${number} · the sky went quiet · ${layoutByKey(run.layout).n - run.removed.length} cards to go`;
   const left = run.starsLeft ?? 0;
-  const cells = Math.round((10 * left) / Math.max(1, run.stock.length));
-  const bar = `${"✨".repeat(cells)}${"⬛".repeat(Math.max(0, 10 - cells))}`;
   const clean = run.seals === 3 ? " · Clean" : "";
   const retry = run.attempt > 1 ? ` · try ${run.attempt}` : "";
-  return [`Starpeaks #${number} · Tonight: ${name}`, `✦${left} stars left (par ${run.par}) · best streak ${run.maxStreak}${retry}${clean}`, "🌕".repeat(run.seals), bar, "cinderlamp.app/s"].join("\n");
+  return [`Starpeaks #${number} · Tonight: ${name}`, `${left} stars left (par ${run.par}) · best streak ${run.maxStreak}${retry}${clean}`, `${run.seals} seals`, "cinderlamp.app/s"].join("\n");
 }
 
 function cover(save: SaveV2, today: string): Set<string> {

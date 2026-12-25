@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditHubDay, formatLongDate, greetingFor, heldMissDay, hubDay, isoWeekDates } from "../src/core/time";
+import { creditHubDay, formatLongDate, greetingFor, heldMissDay, hubDay, isoWeekDates, moodFor } from "../src/core/time";
 import { emptySave } from "../src/core/persist";
 import { archiveHubDailies } from "../src/game/store";
 import { hubSnapshot } from "../src/hub/light";
@@ -16,6 +16,16 @@ describe("hub greeting and date", () => {
     expect(hubDay(at)).toBe("2026-12-24");
     expect(formatLongDate(hubDay(at))).toBe("Thursday 24 December");
     expect(greetingFor(at.getHours())).toBe("Good evening");
+  });
+
+  it("uses local boundaries: afternoon at 17:59, evening at 18:00 and 02:59, morning at 03:00", () => {
+    expect(greetingFor(local(2026, 12, 24, 17, 59).getHours())).toBe("Good afternoon");
+    expect(greetingFor(local(2026, 12, 24, 18, 0).getHours())).toBe("Good evening");
+    expect(greetingFor(local(2026, 12, 25, 2, 59).getHours())).toBe("Good evening");
+    expect(greetingFor(local(2026, 12, 25, 3, 0).getHours())).toBe("Good morning");
+    expect(moodFor(18)).toBe("evening");
+    expect(moodFor(2)).toBe("evening");
+    expect(moodFor(3)).toBe("morning");
   });
 
   it("keeps the previous Hub day and an evening greeting at 02:30", () => {

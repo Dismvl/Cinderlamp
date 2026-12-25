@@ -141,6 +141,23 @@ export function greetingFor(hour: number): string {
   return "Good afternoon";
 }
 
+export type HubMood = "morning" | "afternoon" | "evening";
+
+/** Mood follows the same local clock as the greeting. Evening runs from 18:00 until 03:00. */
+export function moodFor(hour: number): HubMood {
+  if (hour < 3 || hour >= 18) return "evening";
+  if (hour < 12) return "morning";
+  return "afternoon";
+}
+
+export function moodLine(mood: HubMood, lit: boolean, full: boolean): string {
+  if (full) return "Every light is on. Rest well.";
+  if (lit) return "Welcome back. One light is on.";
+  if (mood === "morning") return "A quiet start. Today's set is ready when you are.";
+  if (mood === "evening") return "The garden is settling. Today's set is still here.";
+  return "Today's set is ready when you are.";
+}
+
 export function nextRollover(now: Date): Date {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 3, 0, 0, 0);
   if (now.getTime() >= next.getTime()) next.setDate(next.getDate() + 1);

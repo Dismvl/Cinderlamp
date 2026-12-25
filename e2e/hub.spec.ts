@@ -64,13 +64,14 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.locator("[data-avenue='blockgame']")).toContainText("Kindle rows and columns.");
   await expect(page.locator(".date-line")).not.toContainText("#");
   await expect(page.locator(".hero img").first()).toBeVisible();
-  await expect(page.getByText("Hub Light")).toBeVisible();
-  await expect(page.getByText("Full Lantern")).toBeVisible();
+  await expect(page.getByText("Today's lantern")).toBeVisible();
+  await expect(page.locator(".week-letter").first()).toHaveText("M");
   await expect(page.locator(".kicker-row")).toContainText("0 of 2");
   await waitForCardArt(page);
   await shot(page, "hub-390");
   expect(cardSharpness("/opt/cursor/artifacts/hub-previews/hub-390.png")).toBeGreaterThan(80);
 
+  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Plans" }).click();
   const paywall = page.locator("[data-screen='paywall']");
   await expect(paywall).toBeVisible();
@@ -96,6 +97,7 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
     await page.screenshot({ path: `${root}/paywall-390.png`, fullPage: true });
   }
   await page.getByRole("button", { name: "Keep playing free" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.locator("[data-screen='home']")).toBeVisible();
 
   await page.getByRole("button", { name: "Profile" }).click();
@@ -105,7 +107,7 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await shot(page, "achievements-390");
   await page.getByRole("button", { name: "Back", exact: true }).click();
 
-  await page.locator("[data-card='wardrobe']").click();
+  await page.getByRole("button", { name: "Wardrobe" }).click();
   await expect(page.locator("[data-screen='customize']")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Wardrobe" })).toBeVisible();
   await expect(page.getByText("Mistlit Garden")).toBeVisible();
@@ -115,6 +117,7 @@ test("hub home, plans, achievements, and customization", async ({ page }) => {
   await expect(page.getByText("Kindled Coal Bed")).toBeVisible();
   await expect(page.locator("[data-item='hub_theme.cathedral_glass']")).toContainText("$2.99");
   await shot(page, "customize-390");
+  await page.getByText("Kindled Coal Bed").scrollIntoViewIfNeeded();
   for (const root of roots) {
     mkdirSync(root, { recursive: true });
     await page.screenshot({ path: `${root}/wardrobe-full-390.png`, fullPage: true });

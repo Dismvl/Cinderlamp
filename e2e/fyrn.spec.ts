@@ -156,7 +156,7 @@ test("Fyrn line clear, kindled banner, and results stills", async ({ page }) => 
   }));
   await openDaily(page);
   await expect(page.locator("[data-results='yes']")).toBeVisible();
-  await expect(page.getByText("Blazing starts at 660")).toBeVisible();
+  await expect(page.getByText("Blazing starts at 1200")).toBeVisible();
   await expect(page.locator("canvas[data-share-size='1080x1350']")).toHaveAttribute("data-share-ready", "yes");
   const leaked = await page.evaluate(() => {
     const nodes = [...document.querySelectorAll("[data-share-card], .share-card, .fyrn-share, canvas[data-share-size]")];
