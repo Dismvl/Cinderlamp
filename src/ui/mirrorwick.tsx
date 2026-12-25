@@ -6,6 +6,8 @@ import type { SaveV2 } from "../core/persist";
 import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { planStuck, VIAL_COIN_COST, LIFE_REFILL_COST } from "../games/mirrorwick/stuck";
 import { go, showToast, updateSave, useSnap } from "../game/store";
+import { graceResultLine } from "../feel/grace";
+import { buzz } from "../feel/haptics";
 import { activeEntry } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
 import { AVENUE_NAME } from "./names";
@@ -44,6 +46,7 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
   const pour = (index: number) => {
     if (selected == null) {
       setSelected(index);
+      buzz(save.settings.haptics !== false, "select");
       return;
     }
     if (selected === index) {
@@ -59,7 +62,13 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
       draft.account = next.books.account;
       draft.hub = next.books.hub;
     });
-    if (!outcome.legal) showToast("That pour doesn't move either side.");
+    if (!outcome.legal) {
+      showToast("That pour doesn't move either side.");
+      buzz(save.settings.haptics !== false, "quietNudge");
+    } else {
+      buzz(save.settings.haptics !== false, "softLand");
+      if (currentMw(save.hub)?.won) buzz(save.settings.haptics !== false, "success");
+    }
   };
 
   if (!run || run.mode !== mode) {
@@ -138,6 +147,8 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
       )}
       {run.won && (
         <div class="result-stack result-enter">
+          {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
+          <span class="motes" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
           <pre class="share-card" aria-label={mirrorwickFallback(run)}>{mirrorwickShare(run)}</pre>
           <div class="result-actions" data-actions>
             <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>

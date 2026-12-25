@@ -7,7 +7,8 @@ import { maxTile, sealCount, valuesOf, type Dir } from "../games/ember/engine";
 import { beginRun, currentRun, keepGlowing, playDir, playUndo, resumeOrBegin, type EmberRun } from "../games/ember/session";
 import { tierFor } from "../games/ember/skins";
 import type { SaveV2 } from "../core/persist";
-import { haptic } from "../feel/haptics";
+import { graceResultLine } from "../feel/grace";
+import { buzz } from "../feel/haptics";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
@@ -41,6 +42,8 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
   const idRef = useRef(1);
   const dirRef = useRef<Dir | null>(null);
   const [tiles, setTiles] = useState<ViewTile[]>([]);
+  const [milestone, setMilestone] = useState<number | null>(null);
+  const seenMilestone = useRef(new Set<number>());
 
   useEffect(() => {
     updateSave((draft) => {
@@ -90,14 +93,26 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
 
   const act = (dir: Dir) => {
     dirRef.current = dir;
+    const beforeScore = run?.score ?? 0;
+    const beforeTile = run ? maxTile(run.board) : 0;
+    let afterScore = beforeScore;
+    let afterTile = beforeTile;
     updateSave((draft) => {
       const next = playDir({ account: draft.account, hub: draft.hub }, props.mode, dir, new Date().toISOString(), covered);
       draft.account = next.account;
       draft.hub = next.hub;
       const current = currentRun(next.hub, props.mode);
+      afterScore = current?.score ?? beforeScore;
+      afterTile = current ? maxTile(current.board) : beforeTile;
       if (current?.won && current.over && !current.afterglow) go({ name: "ember-result", mode: props.mode });
     });
-    haptic(save.settings.haptics !== false, 12);
+    if (afterScore > beforeScore) buzz(save.settings.haptics !== false, "softLand");
+    if (afterTile > beforeTile && afterTile >= 128 && !seenMilestone.current.has(afterTile)) {
+      seenMilestone.current.add(afterTile);
+      setMilestone(afterTile);
+      buzz(save.settings.haptics !== false, "light");
+      window.setTimeout(() => setMilestone(null), 520);
+    }
   };
 
   const undo = () => {
@@ -153,7 +168,12 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
         <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "ember", mode: "daily" })}>Daily</button>
         <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "ember", mode: "endless" })}>Endless</button>
       </div>
-      {maxTile(run.board) >= 128 && <p class="milestone-label" data-milestone={maxTile(run.board)}>{milestoneLabel(maxTile(run.board))}</p>}
+      {milestone != null && (
+        <p class="milestone-label milestone-moment" data-milestone={milestone}>
+          {milestoneLabel(milestone)}
+          <span class="motes" aria-hidden="true">{Array.from({ length: 10 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
+        </p>
+      )}
       {props.mode === "daily" ? (
         <div class="ember-stats" style={desktop ? { width: emberSpan(cell) } : undefined}>
           <div>
@@ -246,6 +266,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
 }
 
 function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }): JSX.Element {
+  const { save } = useSnap();
   const daily = props.run.mode === "daily";
   const moves = props.run.clearMoves ?? props.run.moves;
   const undos = props.run.clearUndos ?? props.run.undosUsed;
@@ -265,12 +286,12 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
           <p class="help">best {Math.max(props.best, props.run.score)} · tile {maxTile(props.run.board)}</p>
         </>
       )}
-      {props.run.pure && props.run.won && <p class="pure-badge pure-ring" data-pure="yes">✦ Pure run</p>}
-      <section class="best-mantel" data-best-tile={maxTile(props.run.board)}>
+      {props.run.pure && props.run.won && <PureRun tile={maxTile(props.run.board)} haptics={save.settings.haptics !== false} />}
+      {!(props.run.pure && props.run.won) && <section class="best-mantel" data-best-tile={maxTile(props.run.board)}>
         <span class="best-lantern-tile" data-rim={maxTile(props.run.board) >= 128 ? "brass" : undefined}>{maxTile(props.run.board)}</span>
         <span>Best tile · {maxTile(props.run.board)}</span>
-      </section>
-      {props.run.practice && <p class="help">This Hub day's lamps have reset, so this one is practice. Today's board is waiting.</p>}
+      </section>}
+      {graceResultLine(props.run) && <p class="help" data-grace="yes">{graceResultLine(props.run)}</p>}
       <CoinCount credited={props.run.credited} />
       {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
       {seals > 0 && <p class="seal-row celebrate" aria-label={`${seals} seals`}><SealMarks count={seals} /></p>}
@@ -282,6 +303,22 @@ function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }):
         <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
       </div>
     </main>
+  );
+}
+
+function PureRun(props: { tile: number; haptics: boolean }): JSX.Element {
+  const [skip, setSkip] = useState(false);
+  useEffect(() => {
+    buzz(props.haptics, "success");
+  }, [props.haptics]);
+  return (
+    <section class={`pure-run ${skip ? "settled" : ""}`} data-pure-run="yes" onClick={() => setSkip(true)}>
+      <span class="best-lantern-tile pure-rise" data-rim={props.tile >= 128 ? "brass" : undefined}>{props.tile}</span>
+      <span class="motes" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
+      <span class="pure-marks" aria-hidden="true"><i /><i /><i /></span>
+      <p class="pure-badge pure-ring" data-pure="yes">✦ Pure run</p>
+      <p class="help">Cleared with no undo.</p>
+    </section>
   );
 }
 

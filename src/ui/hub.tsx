@@ -6,6 +6,7 @@ import { streakStage } from "../feel/tokens";
 import { go, updateSave, useSnap } from "../game/store";
 import { costFor } from "../hub/account";
 import { AVENUES, type AvenueId } from "../hub/avenues";
+import { heldDayFor } from "../hub/hold";
 import { coverageDates, earliestCleared, hubSnapshot, type HubSnapshot } from "../hub/light";
 import { BLOCKGAME_ENABLED } from "../games/blockgame/flag";
 import { AVENUE_NAME, PRODUCT } from "./names";
@@ -19,16 +20,17 @@ function homeCovered(save: SaveV2, today: string): Set<string> {
     lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
     candles: day.candles?.status === "solved" ? "solved" : "miss",
   }));
-  return coverageDates({ today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
+  return coverageDates({ today, from, cleared: save.hub.cleared, opens: save.opens, trioResults, heldDay: heldDayFor(save.hub) });
 }
 
-function WeekRow(props: { today: string; cleared: Record<string, readonly string[]>; covered: ReadonlySet<string> }): JSX.Element {
+function WeekRow(props: { today: string; cleared: Record<string, readonly string[]>; covered: ReadonlySet<string>; heldDay: string | null }): JSX.Element {
   const days = isoWeekDates(props.today);
   return (
     <ol class="week-row" aria-label="This week">
       {days.map((date) => {
         const played = (props.cleared[date] ?? []).length > 0;
-        const state = played ? "cleared" : date > props.today ? "later" : props.covered.has(date) ? "covered" : date < props.today ? "missed" : "open";
+        const held = date === props.heldDay;
+        const state = played ? "cleared" : date > props.today || held ? "later" : props.covered.has(date) ? "covered" : date < props.today ? "missed" : "open";
         return <li key={date} data-day={state} aria-label={`${date}, ${state}`}>{state === "missed" ? "–" : state === "covered" ? "leaf" : state === "cleared" ? "●" : ""}</li>;
       })}
     </ol>
@@ -43,8 +45,18 @@ function homeModel(save: SaveV2, today: string): HubSnapshot {
     lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
     candles: day.candles?.status === "solved" ? "solved" : "miss",
   }));
-  const covered = coverageDates({ today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
-  return hubSnapshot({ today, cleared: save.hub.cleared, covered });
+  const heldDay = heldDayFor(save.hub);
+  const covered = coverageDates({ today, from, cleared: save.hub.cleared, opens: save.opens, trioResults, heldDay });
+  return hubSnapshot({ today, cleared: save.hub.cleared, covered, heldDay });
+}
+
+function Motes(props: { count: number }): JSX.Element {
+  const n = Math.min(16, props.count);
+  return (
+    <span class="motes" aria-hidden="true">
+      {Array.from({ length: n }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}
+    </span>
+  );
 }
 
 const REST_LINE: Record<AvenueId, string> = {
@@ -119,15 +131,22 @@ export function Home(): JSX.Element {
         <section class="panel hub-moment" data-moment={model.light.fullToday ? "full" : "light"}>
           <p>{model.light.fullToday ? "Every light is on" : "Today is lit"}</p>
           <p class="help">{model.light.fullToday ? "Two daily activities cleared today." : "One daily activity done. 1 of 2 for Full Lantern."}</p>
+          <Motes count={model.light.fullToday ? 12 : 6} />
+          {model.light.fullToday && (
+            <div class="row-actions">
+              <button class="play-btn" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText("Cinderlamp · Full Lantern · every light is on."); }}>Share Full Lantern</button>
+              <button class="play-btn ghost" type="button" data-hit onClick={() => updateSave((draft) => { draft.hub.handoffDismissedOn = view.today; })}>Close</button>
+            </div>
+          )}
         </section>
       )}
-      <WeekRow today={view.today} cleared={save.hub.cleared} covered={homeCovered(save, view.today)} />
+      <WeekRow today={view.today} cleared={save.hub.cleared} covered={homeCovered(save, view.today)} heldDay={heldDayFor(save.hub)} />
       {(() => {
         const yesterday = addDays(view.today, -1);
         const avenue = model.primary;
         const had = Object.entries(save.hub.cleared).some(([date, list]) => date < yesterday && list.includes(avenue));
         const missed = !(save.hub.cleared[yesterday] ?? []).includes(avenue);
-        if (!had || !missed || yesterday >= view.today) return null;
+        if (!had || !missed || yesterday >= view.today || heldDayFor(save.hub) === yesterday) return null;
         const covered = homeCovered(save, view.today).has(yesterday);
         return covered ? (
           <section class="panel" data-ember-rest="yes" data-rest={avenue}>

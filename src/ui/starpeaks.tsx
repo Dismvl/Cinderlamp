@@ -18,6 +18,8 @@ import {
   undoStarpeaks,
   type SpRun,
 } from "../games/starpeaks/session";
+import { graceResultLine } from "../feel/grace";
+import { buzz } from "../feel/haptics";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
 import { coverageDates, earliestCleared } from "../hub/light";
@@ -118,6 +120,7 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
       draft.account = next.books.account;
       draft.hub = next.books.hub;
     });
+    if (outcome.status === "ok") buzz(save.settings.haptics !== false, action.kind === "draw" ? "select" : "softLand");
     if (outcome.status === "illegal" && action.kind !== "draw" && action.id != null) {
       setShake(action.id);
       window.setTimeout(() => setShake(null), 140);
@@ -282,6 +285,8 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
             {run.won ? (
               <>
                 <p class="result-meta" data-headline>Par ✦{run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
+                {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
+                {run.maxStreak >= 3 && <p class="help">Peak cleared</p>}
                 {run.seals > 0 && <p class="seal-row celebrate" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
                 <pre class="share-card">{share}</pre>
               </>

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { buzz, HAPTIC } from "../src/feel/haptics";
 import { FEEL, emberRim, streakStage } from "../src/feel/tokens";
 import { tierFor } from "../src/games/ember/skins";
 
@@ -18,5 +19,10 @@ describe("feel hard rules", () => {
     expect(css).not.toMatch(/screen-shake|@keyframes\s+shake\b/);
     expect(css).not.toMatch(/#(?:f00|ff0000|e00|c00)\b/i);
     expect(css).toContain("min-height: 48px");
+  });
+
+  it("keeps haptics behind the setting", () => {
+    expect(HAPTIC.success).toEqual([20, 80, 10]);
+    expect(() => buzz(false, "success")).not.toThrow();
   });
 });

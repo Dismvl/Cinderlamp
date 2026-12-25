@@ -34,6 +34,7 @@ export function evaluateHubLight(opts: {
   from: string;
   cleared: Record<string, readonly string[]>;
   covered: ReadonlySet<string>;
+  heldDay?: string | null;
 }): HubLight {
   let current = 0;
   let best = 0;
@@ -50,7 +51,7 @@ export function evaluateHubLight(opts: {
     current = 0;
   };
   if (daysBetween(opts.from, opts.today) > 0) {
-    for (const date of dateRange(opts.from, addDays(opts.today, -1))) note(date, true);
+    for (const date of dateRange(opts.from, addDays(opts.today, -1))) note(date, date !== opts.heldDay);
   }
   note(opts.today, false);
   const todayCount = clearedCount(opts.cleared, opts.today);
@@ -62,6 +63,7 @@ export function singleStreak(opts: {
   from: string;
   has: (date: string) => boolean;
   forgive: (date: string) => boolean;
+  heldDay?: string | null;
 }): StreakPair {
   let current = 0;
   let best = 0;
@@ -75,7 +77,7 @@ export function singleStreak(opts: {
     current = 0;
   };
   if (daysBetween(opts.from, opts.today) > 0) {
-    for (const date of dateRange(opts.from, addDays(opts.today, -1))) note(date, true);
+    for (const date of dateRange(opts.from, addDays(opts.today, -1))) note(date, date !== opts.heldDay);
   }
   note(opts.today, false);
   return { current, best };
@@ -116,14 +118,21 @@ export function hubSnapshot(opts: {
   today: string;
   cleared: Record<string, readonly string[]>;
   covered: ReadonlySet<string>;
+  heldDay?: string | null;
 }): HubSnapshot {
   const from = earliestCleared(opts.cleared) ?? opts.today;
-  const light = evaluateHubLight({ today: opts.today, from, cleared: opts.cleared, covered: opts.covered });
+  const light = evaluateHubLight({ today: opts.today, from, cleared: opts.cleared, covered: opts.covered, heldDay: opts.heldDay });
   const streaks = {} as Record<AvenueId, StreakPair>;
   for (const id of AVENUE_IDS) {
     const played = Object.values(opts.cleared).some((list) => list.includes(id));
     const forgive = played ? mirrorwickForgive() : () => false;
-    streaks[id] = singleStreak({ today: opts.today, from, has: avenueHas(opts.cleared, id), forgive });
+    streaks[id] = singleStreak({
+      today: opts.today,
+      from,
+      has: avenueHas(opts.cleared, id),
+      forgive: (date) => date !== opts.heldDay && forgive(date),
+      heldDay: opts.heldDay,
+    });
   }
   return { light, streaks, primary: primaryAvenue(opts.cleared, opts.today) };
 }
@@ -158,6 +167,7 @@ export function coverageDates(opts: {
   cleared: Record<string, readonly string[]>;
   opens: { date: string; offset: number }[];
   trioResults: { date: string; panes?: string; lanterns?: string; candles?: string }[];
+  heldDay?: string | null;
 }): Set<string> {
   const covered = new Set<string>(detectTzSkips(opts.opens));
   if (opts.trioResults.length) {
@@ -178,6 +188,7 @@ export function coverageDates(opts: {
   for (const id of played) {
     const forgive = mirrorwickForgive();
     for (const date of span) {
+      if (date === opts.heldDay) continue;
       if ((opts.cleared[date] ?? []).includes(id)) continue;
       if (forgive(date)) covered.add(date);
     }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditHubDay, hubDay, isoWeekDates } from "../src/core/time";
+import { creditHubDay, heldMissDay, hubDay, isoWeekDates } from "../src/core/time";
 import { emptySave } from "../src/core/persist";
 import { archiveHubDailies } from "../src/game/store";
 import { hubSnapshot } from "../src/hub/light";
@@ -107,6 +107,21 @@ describe("weekly forgiveness on the Hub day", () => {
     archiveHubDailies(save, "2026-12-16");
     expect(save.hub.ember.daily).toBeNull();
     expect(save.hub.history).toEqual([{ date: "2026-12-14", avenue: "ember", board: { date: "2026-12-14", moves: 3 } }]);
+  });
+
+  it("holds a missed-day check while yesterday's board stays open until 03:30", () => {
+    const open = ["2026-12-15"];
+    expect(heldMissDay(local(2026, 12, 16, 3, 10), open)).toBe("2026-12-15");
+    expect(heldMissDay(local(2026, 12, 16, 3, 29, 59), open)).toBe("2026-12-15");
+    expect(heldMissDay(local(2026, 12, 16, 3, 30), open)).toBeNull();
+    const cleared = {
+      "2026-12-14": ["ember"],
+      "2026-12-16": ["ember"],
+      "2026-12-18": ["ember"],
+    };
+    const held = hubSnapshot({ today: "2026-12-18", cleared, covered: new Set(), heldDay: "2026-12-17" });
+    const closed = hubSnapshot({ today: "2026-12-18", cleared, covered: new Set() });
+    expect(held.streaks.ember.current).toBeGreaterThan(closed.streaks.ember.current);
   });
 
   it("lists the week Monday first", () => {

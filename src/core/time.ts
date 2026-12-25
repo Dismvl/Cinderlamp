@@ -94,6 +94,20 @@ export function creditHubDay(opts: {
   return null;
 }
 
+/**
+ * After the 03:00 close, a missed-day check waits while a daily of that Hub day is still open,
+ * until the board finishes or 03:30, whichever comes first.
+ */
+export function heldMissDay(now: Date, openStartDays: readonly string[]): string | null {
+  const today = hubDay(now);
+  const yesterday = addDays(today, -1);
+  if (!openStartDays.includes(yesterday)) return null;
+  const graceEnd = localAt(today, 3, 30, 0);
+  const rollover = localAt(today, 3, 0, 0);
+  if (now.getTime() < rollover.getTime() || now.getTime() >= graceEnd.getTime()) return null;
+  return yesterday;
+}
+
 /** Instant of a wall-clock time. When zoneOffset is set, that offset is used instead of the device zone. */
 function wallInZone(date: string, hour: number, minute: number, second: number, zoneOffset?: number): number {
   if (zoneOffset == null) return localAt(date, hour, minute, second).getTime();

@@ -39,6 +39,8 @@ test("round 8 stills", async ({ page }) => {
   await expect(page.locator("[data-screen='home']")).toBeVisible();
   await page.waitForTimeout(300);
   await shot(page, "hub-flame-light-390");
+  await expect(page.getByRole("button", { name: "Share Full Lantern" })).toBeVisible();
+  await shot(page, "hub-full-lantern-share-390");
   await shot(page, "hub-week-row-390");
   await expect(page.locator("[data-day='covered']")).toBeVisible();
   await expect(page.locator("[data-day='missed']")).toBeVisible();
@@ -87,6 +89,8 @@ test("round 8 stills", async ({ page }) => {
   await settleFade(page, ".result-enter");
   await page.waitForTimeout(500);
   await shot(page, "ember-pure-count-390");
+  await page.waitForTimeout(1000);
+  await shot(page, "ember-pure-run-390");
 
   await page.addInitScript((saved) => localStorage.setItem("cinderlamp.v1", saved), JSON.stringify({
     version: 3,

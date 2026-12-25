@@ -3,6 +3,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { weekdayOf } from "../core/time";
 import { THEMES } from "../core/themes";
 import { accessLabel, themeIdOf, visibleItems } from "../hub/catalog";
+import { heldDayFor } from "../hub/hold";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { usd } from "../hub/pricing";
 import { chooseCustomization, closeHelp, dismissToast, go, markHowToSeen, openPaywall, patchSettings, useSnap } from "../game/store";
@@ -171,8 +172,9 @@ export function Stats(): JSX.Element {
     lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
     candles: day.candles?.status === "solved" ? "solved" : "miss",
   }));
-  const covered = coverageDates({ today: view.today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
-  const model = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered });
+  const heldDay = heldDayFor(save.hub);
+  const covered = coverageDates({ today: view.today, from, cleared: save.hub.cleared, opens: save.opens, trioResults, heldDay });
+  const model = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered, heldDay });
   const full = model.light.fullDates.length;
   return (
     <main class="screen" data-screen="stats">

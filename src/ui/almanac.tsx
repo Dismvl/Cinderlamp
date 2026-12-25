@@ -17,6 +17,8 @@ import {
   type AlmanacRun,
 } from "../games/almanac/session";
 import { go, showToast, updateSave, useSnap } from "../game/store";
+import { graceResultLine } from "../feel/grace";
+import { buzz } from "../feel/haptics";
 import { activeEntry, isAdFree } from "../hub/account";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { AVENUE_NAME } from "./names";
@@ -204,11 +206,15 @@ export function AlmanacScreen(): JSX.Element {
               data-stone={index}
               disabled={used || clue.phase !== "play"}
               aria-label={`Letter stone ${letter}`}
-              onClick={() => updateSave((draft) => {
-                const next = placeAlmanac({ account: draft.account, hub: draft.hub }, index);
-                draft.account = next.account;
-                draft.hub = next.hub;
-              })}
+              onClick={() => {
+                buzz(save.settings.haptics !== false, "select");
+                updateSave((draft) => {
+                  const next = placeAlmanac({ account: draft.account, hub: draft.hub }, index);
+                  draft.account = next.account;
+                  draft.hub = next.hub;
+                });
+                buzz(save.settings.haptics !== false, "softLand");
+              }}
             >
               {used ? "" : letter}
             </button>
@@ -261,6 +267,8 @@ function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
     <main class="screen almanac-result" data-screen="almanac-result" data-solved={props.run.solved} data-seals={props.run.seals}>
       <TopBar title={`${AVENUE_NAME.almanac} #${props.run.n}`} onBack={() => go({ name: "home" })} />
       <h1 class="greeting">{props.run.solved > 0 ? `${props.run.solved} of 5 solved` : "Tomorrow's Almanac is waiting."}</h1>
+      {graceResultLine(props.run) && <p class="help" data-grace="yes">{graceResultLine(props.run)}</p>}
+      {props.run.solved > 0 && <span class="motes" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>}
       <p class="almanac-pips done-row" aria-label={card.fallback}>{pips.map((pip, index) => <PipMark key={index} pip={pip} />)}</p>
       <p class="result-meta">Streak {streak}</p>
       {props.run.seals > 0 && <p class="seal-row" aria-label={`${props.run.seals} seals`}>{Array.from({ length: props.run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5 14.2 8.2 20.2 9 15.6 13.2 16.8 19.2 12 16.2 7.2 19.2 8.4 13.2 3.8 9 9.8 8.2Z" fill="#F3A97A" /></svg>)}</p>}
