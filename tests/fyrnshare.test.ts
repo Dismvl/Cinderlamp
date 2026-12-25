@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dailyTier } from "../src/games/blockgame/engine";
 import { shareCard, type BlockRun } from "../src/games/blockgame/session";
-import { stageLabel } from "../src/ui/fyrnshare";
+import { HEARTH, stageLabel } from "../src/ui/fyrnshare";
 
 function run(score: number): BlockRun {
   return {
@@ -52,5 +52,13 @@ describe("Fyrn share stages", () => {
       else expect(text).toContain("120 points");
       expect(text).toContain("Fyrn");
     }
+  });
+
+  it("keeps the share grid on hearth coal tones", () => {
+    expect(HEARTH.coal).toBe("#4A3A30");
+    expect(HEARTH.amber).toBe("#F3A97A");
+    expect(HEARTH.ash).toBe("#2B2622");
+    const wax = ["#D66975", "#5C80D2", "#F9DC58", "#94E2E1"];
+    for (const fill of Object.values(HEARTH)) expect(wax).not.toContain(fill);
   });
 });

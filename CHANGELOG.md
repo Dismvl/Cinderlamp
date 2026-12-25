@@ -4,7 +4,7 @@
 
 - The Wardrobe shows five signature themes: Willow Lanterns, Snowberry Night, Paper Lantern Row, Fern Ink, and Kindled Coal Bed. Prices sit between $1.99 and $2.99. Paper Lantern Row is verified under the 2048-adjacent rule.
 - Paper Lantern Row uses the recoloured fills, light ink `#FFF8EE` on tile 32, tier motifs, and a 1.5 px `#E0C99C` rim on 128 and above.
-- Fyrn results draw a live share card at 1080×1350 and 1080×1080 for each flame stage.
+- Fyrn results draw a live share card at 1080×1350 and 1080×1080 for each flame stage. The card stays off the results page. Its grid and the results mini grid use hearth coal tones, with amber for kindled dewdrop cells.
 - Style-v2 tokens are the 06:09 UTC copy. Seafoam stays `#94E2E1`.
 
 ## Round 8e

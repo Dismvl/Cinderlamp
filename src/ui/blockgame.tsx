@@ -311,7 +311,7 @@ function FyrnResults(props: { mode: "daily" | "endless"; run: NonNullable<Return
         </section>
       )}
       {props.mode === "daily" && <FyrnShareCard run={run} dailyNumber={puzzleNumber(view.today, HUB_V1_EPOCH)} />}
-      <pre class="share-card" aria-label={share}>{share}</pre>
+      <pre class="share-card share-card-offscreen" data-share-card="text" aria-label={share}>{share}</pre>
       {props.mode === "endless" && run.continuesUsed < 1 && (
         <>
           <button class="play-btn" type="button" data-hit onClick={() => updateSave((draft) => {
@@ -347,8 +347,9 @@ function Keepsake(props: { run: NonNullable<ReturnType<typeof currentRun>> }): J
   return (
     <span class="bg-keepsake" aria-hidden="true">
       {rows.map((line, row) => [...line].map((cell, col) => {
-        const tone = props.run.paint?.[row * 8 + col] ?? 0;
-        return <i key={`${row}-${col}`} data-cell={cell} data-tone={cell === "#" || cell === "*" ? ["rose", "iris", "marigold", "seafoam"][tone] ?? "rose" : undefined} />;
+        const filled = cell === "#" || cell === "*";
+        const kindled = cell === "*" || cell === "o";
+        return <i key={`${row}-${col}`} data-cell={cell} data-tone={kindled ? "kindled" : filled ? "coal" : "ash"} />;
       }))}
     </span>
   );
