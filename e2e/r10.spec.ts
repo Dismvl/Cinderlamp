@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { puzzleDateFrom } from "../src/core/time";
 import { newDaily as newFyrn } from "../src/games/blockgame/engine";
 import { newDaily, parMoves, targetValue } from "../src/games/ember/engine";
+import { settleFade } from "./settle";
 
 const roots = ["/opt/cursor/artifacts/hub-previews", "/cursor/stores/self/artifacts/hub-previews", "/cursor/stores/self/hub-previews"];
 
@@ -230,7 +231,20 @@ test("R10 cards, story progress, sprint used, loss, and five results", async ({ 
   await page.locator("[data-avenue='mirrorwick']").click();
   await expect(page.getByText("Both sides are sorted.")).toBeVisible();
   await expect(page.locator(".segmented")).toHaveCount(0);
-  await shot(page, "r10-results-mirrorwick-390");
+  await settleFade(page, ".results-shared");
+  const painted = await page.locator(".results-shared").evaluate((node) => {
+    const root = node as HTMLElement;
+    const art = root.querySelector(".keepsake-art") as HTMLImageElement | null;
+    return {
+      opacity: getComputedStyle(root).opacity,
+      headline: getComputedStyle(root.querySelector(".greeting")!).color,
+      artOpacity: art ? getComputedStyle(art).opacity : "0",
+    };
+  });
+  expect(painted.opacity).toBe("1");
+  expect(painted.headline).toBe("rgb(238, 244, 239)");
+  expect(painted.artOpacity).toBe("1");
+  await shot(page, "r10-results-mirrorwick-390", false);
 
   await page.goto("/");
   await page.locator("[data-avenue='starpeaks']").click();

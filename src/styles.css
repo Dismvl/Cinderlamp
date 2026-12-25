@@ -347,7 +347,12 @@ h1, h2, .greeting, .streak-num, .top-title {
   z-index: 3;
 }
 .results-shared .learn { padding-bottom: 8px; }
-.results-shared .greeting { font-family: var(--font-display); }
+.results-shared { color: #EEF4EF; }
+.results-shared .greeting { font-family: var(--font-display); color: #EEF4EF; opacity: 1; }
+.results-shared .help, .results-shared .results-subline, .results-shared .lantern-progress { color: #D7E4E4; opacity: 1; }
+.results-shared .stat-k { color: #C5D4D4; }
+.results-shared .stat-v { color: #EEF4EF; }
+.results-shared .keepsake-art { opacity: 1; filter: none; }
 .results-subline { margin-top: 0; }
 .lantern-progress { text-align: center; }
 .level-map { display: flex; flex-direction: column; gap: 0; list-style: none; padding: 8px 0 88px; position: relative; }
@@ -538,7 +543,8 @@ h1, h2, .greeting, .streak-num, .top-title {
   animation: none !important; transition: none !important;
 }
 :root[data-motion="reduced"] .result-enter {
-  animation: result-in 240ms linear !important;
+  animation: none !important;
+  opacity: 1;
 }
 :root[data-theme="dusk-almanac"] .tile:not([data-color]) { background: #f7f1ea; }
 :root[data-theme="dusk-almanac"] .lantern-cell.lantern { background: #2b1d35; color: #fbf7fa; }
@@ -1119,7 +1125,7 @@ button.quiet { margin-top: 8px; background: transparent; color: var(--c-text-2);
   .screen.hub { padding-bottom: calc(40px + var(--toast-slot, 0px)); width: min(1080px, 100%); }
 }
 .wax-glyph { width: 18px; height: 18px; display: block; }
-.result-enter { animation: result-in 240ms ease-out; }
+.result-enter { animation: result-in 240ms ease-out both; opacity: 1; }
 .celebrate { animation: celebrate 3s ease-out; }
 @keyframes result-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes celebrate {
@@ -1141,10 +1147,10 @@ button.quiet { margin-top: 8px; background: transparent; color: var(--c-text-2);
 }
 @media (prefers-reduced-motion: reduce) {
   .celebrate, .particles, .particles i { animation: none; display: none; }
-  .result-enter { animation: result-in 240ms linear; }
+  .result-enter { animation: none; opacity: 1; }
   .avenue-photo { opacity: 1; transition: none; }
 }
-:root[data-motion="full"] .result-enter { animation: result-in 240ms ease-out; }
+:root[data-motion="full"] .result-enter { animation: result-in 240ms ease-out both; }
 :root[data-motion="full"] .celebrate { animation: celebrate 3s ease-out; }
 :root[data-motion="full"] .screen.sp-play { animation: board-in 200ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
