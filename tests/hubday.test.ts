@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { creditHubDay, hubDay, isoWeekDates } from "../src/core/time";
 import { hubSnapshot } from "../src/hub/light";
+import { dailyBand, storyTier } from "../src/games/mirrorwick/daily";
+import { packedDaily } from "../src/games/starpeaks/content";
 
 function local(y: number, m: number, d: number, hh: number, mm: number, ss = 0): Date {
   return new Date(y, m - 1, d, hh, mm, ss, 0);
@@ -73,6 +75,24 @@ describe("weekly forgiveness on the Hub day", () => {
     };
     const snap = hubSnapshot({ today: "2026-12-18", cleared, covered: new Set() });
     expect(snap.streaks.starpeaks.current).toBe(1);
+  });
+
+  it("uses the weekday Daily tier and the gentler story ramp", () => {
+    expect(dailyBand("2026-12-14").band).toBe("E");
+    expect(dailyBand("2026-12-16").band).toBe("F");
+    expect(dailyBand("2026-12-19").tier).toBe("BOSS");
+    expect(dailyBand("2026-12-20").band).toBe("D");
+    expect(storyTier(7)).toBe("CALM");
+    expect(storyTier(25)).toBe("TENSE");
+    expect(storyTier(40)).toBe("BOSS");
+    expect(storyTier(31)).toBe("CALM");
+  });
+
+  it("ships the new Daily par and streak par", () => {
+    expect(packedDaily("2026-12-17")?.par_left).toBe(9);
+    expect(packedDaily("2026-12-17")?.streak_par).toBe(14);
+    expect(packedDaily("2026-12-18")?.par_left).toBe(11);
+    expect(packedDaily("2026-12-18")?.streak_par).toBe(10);
   });
 
   it("lists the week Monday first", () => {

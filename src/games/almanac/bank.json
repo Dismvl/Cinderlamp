@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "pack_version": "v1.0-90day",
+  "pack_version": "v1.2-90day-retier",
   "launch_note": "Almanac curated clue bank: 90 daily themes x 5 clues.",
   "days": [
     {
@@ -90,23 +90,23 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Sea sparkle: a single-celled drifter that makes waves glow blue-green.",
-          "answer": "NOCTILUCA",
+          "clue": "Deep-sea fish that dangles a glowing lure above its mouth to attract prey in the dark.",
+          "answer": "ANGLERFISH",
           "letter_bank": [
-            "T",
-            "U",
-            "O",
-            "S",
-            "L",
-            "A",
-            "I",
-            "A",
-            "C",
-            "H",
             "N",
-            "C"
+            "A",
+            "M",
+            "I",
+            "G",
+            "S",
+            "E",
+            "R",
+            "H",
+            "L",
+            "E",
+            "F"
           ],
-          "fact_note": "Noctiluca scintillans, called sea sparkle, is a dinoflagellate whose bioluminescence makes waves glow at night."
+          "fact_note": "Many deep-sea anglerfish have a glowing lure, lit by bioluminescent bacteria, that they dangle above the mouth to attract prey."
         }
       ]
     },
@@ -241,61 +241,62 @@
         {
           "order": 2,
           "difficulty": 2,
-          "clue": "Four o'clock flower, which opens its blooms in the late afternoon.",
-          "answer": "MIRABILIS",
+          "clue": "Garden flowers named for a time of day, whose blooms usually open late in the day or in the evening.",
+          "answer": "FOUROCLOCK",
           "letter_bank": [
+            "C",
+            "O",
+            "F",
             "L",
-            "L",
+            "O",
+            "K",
             "R",
-            "A",
-            "S",
-            "B",
-            "M",
+            "U",
+            "O",
+            "C",
             "I",
-            "L",
-            "M",
-            "I",
-            "I"
+            "S"
           ],
-          "fact_note": "Mirabilis jalapa, the four o'clock flower, opens its blooms in the late afternoon."
+          "fact_note": "Four o'clocks (Mirabilis jalapa) are named for the time of day when their flowers open; they usually open late in the day or in the evening."
         },
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Large night-blooming cactus whose flowers last only one night.",
-          "answer": "CEREUS",
+          "clue": "Pale garden flower whose evening variety opens its fragrant blooms around dusk.",
+          "answer": "PRIMROSE",
           "letter_bank": [
-            "C",
-            "S",
-            "L",
-            "L",
-            "C",
-            "E",
-            "E",
-            "U",
             "R",
-            "E"
+            "R",
+            "M",
+            "T",
+            "I",
+            "E",
+            "S",
+            "E",
+            "P",
+            "O",
+            "I"
           ],
-          "fact_note": "The night-blooming cereus opens large, fragrant flowers at night that usually wilt by morning."
+          "fact_note": "The evening primrose opens its pale, fragrant flowers in the evening and is pollinated by night-flying moths."
         },
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Plant also known as lady of the night, grown for its evening perfume.",
-          "answer": "CESTRUM",
+          "clue": "Flowering plant grown for its leaves, whose pale blooms open and scent the air at night.",
+          "answer": "TOBACCO",
           "letter_bank": [
-            "R",
-            "E",
+            "A",
+            "N",
             "C",
             "S",
-            "T",
-            "E",
-            "U",
-            "R",
-            "M",
-            "N"
+            "C",
+            "O",
+            "B",
+            "O",
+            "O",
+            "T"
           ],
-          "fact_note": "Cestrum nocturnum is called night-blooming jessamine or lady of the night and is strongly fragrant after dark."
+          "fact_note": "Flowering tobacco (Nicotiana alata) opens its pale, fragrant flowers in the evening and is often grown as an ornamental."
         },
         {
           "order": 5,
@@ -1247,21 +1248,23 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Swan constellation, also called the Northern Cross.",
-          "answer": "CYGNUS",
+          "clue": "Famous star pattern shaped like a ladle, whose two end stars point to the North Star.",
+          "answer": "BIGDIPPER",
           "letter_bank": [
-            "S",
+            "E",
+            "P",
+            "I",
+            "R",
+            "R",
             "H",
-            "M",
-            "C",
-            "U",
-            "S",
-            "Y",
-            "S",
+            "B",
+            "D",
+            "I",
             "G",
-            "N"
+            "A",
+            "P"
           ],
-          "fact_note": "Cygnus, the Swan, contains a cross-shaped pattern of stars called the Northern Cross."
+          "fact_note": "The Big Dipper is part of Ursa Major; its two outer stars, the Pointers, point toward Polaris, the North Star."
         }
       ]
     },
@@ -1437,23 +1440,21 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Beast with a lion's body, a human face, and a scorpion's tail.",
-          "answer": "MANTICORE",
+          "clue": "Creature with a lion's body and a human head, famous for asking riddles near Thebes.",
+          "answer": "SPHINX",
           "letter_bank": [
-            "C",
-            "A",
-            "N",
-            "T",
-            "O",
-            "M",
-            "N",
-            "E",
-            "C",
+            "R",
             "I",
-            "I",
-            "R"
+            "H",
+            "P",
+            "R",
+            "N",
+            "C",
+            "S",
+            "C",
+            "X"
           ],
-          "fact_note": "The manticore of Persian and later European legend had a lion's body, a human-like face, and a tail with stingers."
+          "fact_note": "The Sphinx of Greek mythology had a lion's body and a human head and asked travelers a riddle near Thebes."
         },
         {
           "order": 5,
@@ -1904,21 +1905,21 @@
         {
           "order": 1,
           "difficulty": 1,
-          "clue": "Water nymph of Slavic folklore, often the spirit of a drowned maiden.",
-          "answer": "RUSALKA",
+          "clue": "Undead being of Slavic folklore that rises from its grave to drink blood.",
+          "answer": "VAMPIRE",
           "letter_bank": [
+            "I",
+            "E",
+            "I",
+            "V",
             "A",
-            "U",
             "A",
-            "L",
-            "K",
+            "M",
+            "P",
             "R",
-            "L",
-            "A",
-            "S",
-            "L"
+            "M"
           ],
-          "fact_note": "Rusalki are female spirits in Slavic folklore, often associated with water."
+          "fact_note": "Vampire legends draw heavily on Slavic folklore of southeastern Europe, where tales told of the dead rising to harm the living."
         },
         {
           "order": 2,
@@ -1963,40 +1964,42 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Immortal villain of Russian tales who hides his death in a needle.",
-          "answer": "KOSCHEI",
+          "clue": "Cold season whose harsh Russian form is nicknamed General Frost and helped foil invading armies.",
+          "answer": "WINTER",
           "letter_bank": [
-            "S",
-            "A",
-            "H",
-            "S",
-            "I",
+            "R",
+            "N",
+            "T",
             "E",
-            "D",
-            "K",
-            "C",
-            "O"
+            "W",
+            "M",
+            "A",
+            "I",
+            "L",
+            "M"
           ],
-          "fact_note": "Koschei the Deathless hides his soul, which can be destroyed, inside a needle within an egg."
+          "fact_note": "The Russian winter is sometimes personified as General Frost or General Winter, and it contributed to the defeat of invading armies such as Napoleon's in 1812."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Russian winter gift-giver, a frosty grandfather figure.",
-          "answer": "MOROZ",
+          "clue": "Icy ruler of a Hans Christian Andersen tale, who carries a boy off in her sleigh.",
+          "answer": "SNOWQUEEN",
           "letter_bank": [
-            "C",
+            "E",
+            "U",
+            "W",
             "O",
-            "M",
-            "H",
-            "R",
-            "M",
             "N",
-            "A",
-            "Z",
-            "O"
+            "H",
+            "E",
+            "S",
+            "Q",
+            "N",
+            "M",
+            "E"
           ],
-          "fact_note": "Ded Moroz, or Father Frost, is a winter gift-giver in Slavic tradition."
+          "fact_note": "In Hans Christian Andersen's The Snow Queen (1844), the Snow Queen carries the boy Kay away in her sleigh."
         }
       ]
     },
@@ -2486,25 +2489,25 @@
           "order": 4,
           "difficulty": 4,
           "clue": "Mysterious light seen over marshes, called will-o'-the-____.",
-          "answer": "IGNIS",
+          "answer": "WISP",
           "letter_bank": [
-            "D",
+            "P",
+            "L",
+            "L",
+            "L",
+            "W",
+            "S",
             "I",
-            "S",
-            "M",
             "I",
-            "N",
-            "S",
-            "O",
-            "S",
-            "G"
+            "I",
+            "A"
           ],
-          "fact_note": "Ignis fatuus, Latin for 'foolish fire', is another name for the will-o'-the-wisp."
+          "fact_note": "A will-o'-the-wisp is a mysterious light seen over marshes, also called ignis fatuus."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Wandering soul of the dead, often said to haunt the living.",
+          "clue": "Haunting figure in a white sheet, the classic Halloween costume of a restless spirit.",
           "answer": "GHOST",
           "letter_bank": [
             "T",
@@ -2518,7 +2521,7 @@
             "O",
             "G"
           ],
-          "fact_note": "Ghosts are spirits of the dead in folklore around the world."
+          "fact_note": "The ghost in a white sheet comes from the idea of a spirit wrapped in its burial shroud, and it is a classic Halloween costume."
         }
       ]
     },
@@ -2867,23 +2870,23 @@
         {
           "order": 2,
           "difficulty": 2,
-          "clue": "Plant family including tomato, potato, and deadly nightshade.",
-          "answer": "SOLANACEAE",
+          "clue": "Plant family that includes the tomato, the potato, and the deadly member named for the dark.",
+          "answer": "NIGHTSHADE",
           "letter_bank": [
-            "C",
-            "E",
-            "L",
-            "A",
             "D",
-            "L",
-            "O",
-            "N",
-            "E",
-            "A",
+            "H",
             "S",
-            "A"
+            "T",
+            "E",
+            "N",
+            "I",
+            "A",
+            "N",
+            "G",
+            "E",
+            "H"
           ],
-          "fact_note": "The nightshade family, Solanaceae, includes tomatoes, potatoes, and deadly nightshade."
+          "fact_note": "The nightshade family includes tomatoes, potatoes, eggplants, and deadly nightshade."
         },
         {
           "order": 3,
@@ -3350,21 +3353,21 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Red supergiant at the heart of the Scorpion.",
-          "answer": "ANTARES",
+          "clue": "Star that sits almost directly above the North Pole, so it barely moves while the sky turns.",
+          "answer": "POLARIS",
           "letter_bank": [
-            "A",
-            "A",
-            "N",
-            "C",
             "R",
-            "R",
+            "L",
+            "O",
+            "P",
             "S",
-            "T",
+            "I",
+            "S",
             "A",
-            "E"
+            "M",
+            "M"
           ],
-          "fact_note": "Antares is a red supergiant and the brightest star in Scorpius; its name means 'rival of Ares (Mars)'."
+          "fact_note": "Polaris, the North Star, lies almost directly above Earth's North Pole, so it appears nearly fixed while other stars circle it."
         }
       ]
     },
@@ -3520,22 +3523,23 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Wingless, two-legged dragon or serpent in heraldry and old tales.",
-          "answer": "LINDWORM",
+          "clue": "Legendary monster of sailors' tales, sometimes pictured among the sea monsters on old maps.",
+          "answer": "SEASERPENT",
           "letter_bank": [
-            "T",
-            "N",
-            "I",
-            "U",
-            "O",
-            "I",
-            "W",
+            "S",
             "R",
-            "M",
-            "L",
-            "D"
+            "N",
+            "P",
+            "E",
+            "E",
+            "A",
+            "E",
+            "S",
+            "U",
+            "T",
+            "T"
           ],
-          "fact_note": "The lindworm is a wingless serpentine dragon of Germanic and Scandinavian folklore and heraldry."
+          "fact_note": "Sea serpents appear in sailors' legends, and old maps sometimes pictured sea monsters, including giant serpents."
         },
         {
           "order": 4,
@@ -3769,7 +3773,7 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Beeswax and wick rolled by hand, once a household winter craft.",
+          "clue": "Long, slender candle, often lit from another flame and carried in church processions.",
           "answer": "TAPER",
           "letter_bank": [
             "D",
@@ -3783,7 +3787,7 @@
             "E",
             "A"
           ],
-          "fact_note": "A taper is a slender candle; older tapers were made by hand-dipping or rolling."
+          "fact_note": "A taper is a long, slender candle, often used to light other candles and carried in processions."
         }
       ]
     },
@@ -3980,22 +3984,21 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Primitive plant with tiny overlapping leaves, a relative of ferns.",
-          "answer": "CLUBMOSS",
+          "clue": "Tiny dust-like cells that ferns and mosses release instead of seeds.",
+          "answer": "SPORES",
           "letter_bank": [
-            "I",
-            "L",
-            "O",
-            "B",
+            "T",
             "H",
             "S",
-            "M",
-            "S",
-            "U",
+            "E",
+            "P",
+            "R",
+            "O",
+            "E",
             "L",
-            "C"
+            "S"
           ],
-          "fact_note": "Clubmosses (family Lycopodiaceae) are vascular plants that reproduce by spores."
+          "fact_note": "Ferns, mosses, and clubmosses reproduce by spores rather than seeds."
         }
       ]
     },
@@ -4027,21 +4030,21 @@
         {
           "order": 2,
           "difficulty": 2,
-          "clue": "Long-nosed mountain spirit of Japan, sometimes with a red face.",
-          "answer": "TENGU",
+          "clue": "Japanese raccoon dog of folklore, a jolly shapeshifter often shown as a chubby statue outside restaurants.",
+          "answer": "TANUKI",
           "letter_bank": [
-            "E",
-            "G",
-            "R",
-            "M",
+            "K",
             "T",
+            "H",
+            "A",
+            "A",
             "I",
+            "D",
+            "H",
             "U",
-            "M",
-            "R",
             "N"
           ],
-          "fact_note": "Tengu are legendary beings of Japanese folklore, often shown with long noses or bird-like features."
+          "fact_note": "Tanuki, the Japanese raccoon dog, is a shapeshifting trickster in folklore, and chubby tanuki statues are often placed outside restaurants and homes for good luck."
         },
         {
           "order": 3,
@@ -4065,41 +4068,40 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Raccoon dog of Japanese folklore that shapeshifts and drums on its belly.",
-          "answer": "TANUKI",
+          "clue": "Japanese name for the supernatural beings of folklore, such as spirits, demons, and shapeshifters.",
+          "answer": "YOKAI",
           "letter_bank": [
-            "K",
+            "O",
             "I",
+            "M",
+            "E",
+            "E",
             "A",
+            "D",
             "T",
-            "I",
-            "N",
-            "I",
-            "U",
-            "U",
-            "R"
+            "Y",
+            "K"
           ],
-          "fact_note": "Tanuki, the Japanese raccoon dog, is depicted in folklore as a jolly shapeshifter."
+          "fact_note": "Yokai are a class of supernatural beings in Japanese folklore, including spirits, demons, ghosts, and shapeshifters such as kitsune and tanuki."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Snow woman of Japanese legend who appears on snowy nights.",
-          "answer": "YUKIONNA",
+          "clue": "Moon princess of an ancient Japanese tale, found as a tiny baby inside a glowing stalk of bamboo.",
+          "answer": "KAGUYA",
           "letter_bank": [
-            "K",
-            "N",
+            "G",
             "Y",
-            "S",
-            "L",
+            "M",
             "A",
-            "I",
+            "R",
+            "A",
             "N",
+            "A",
             "U",
-            "O",
-            "N"
+            "K"
           ],
-          "fact_note": "Yuki-onna, the snow woman, is a spirit of Japanese folklore who appears on snowy nights."
+          "fact_note": "In The Tale of the Bamboo Cutter, one of Japan's oldest stories, the princess Kaguya is found as a baby inside a glowing bamboo stalk and later returns to the Moon."
         }
       ]
     },
@@ -4255,21 +4257,23 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Tide with the smallest range, at the quarter moons.",
-          "answer": "NEAP",
+          "clue": "Spiraling current of water, like the famous maelstrom off Norway.",
+          "answer": "WHIRLPOOL",
           "letter_bank": [
-            "P",
-            "A",
-            "U",
-            "T",
-            "N",
-            "E",
-            "C",
-            "A",
+            "W",
+            "L",
             "O",
-            "H"
+            "O",
+            "R",
+            "A",
+            "D",
+            "H",
+            "P",
+            "L",
+            "S",
+            "I"
           ],
-          "fact_note": "Neap tides occur near the first and third quarter moons, when the Sun and Moon pull at right angles."
+          "fact_note": "A whirlpool is a spiraling current of water; the Maelstrom off Norway is a famous example."
         },
         {
           "order": 4,
@@ -4293,18 +4297,20 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Tall wave that travels up a river when the tide comes in.",
-          "answer": "BORE",
+          "clue": "Wave that travels upstream along a river or narrow bay as the incoming tide arrives.",
+          "answer": "TIDALBORE",
           "letter_bank": [
+            "R",
+            "L",
+            "T",
+            "D",
+            "M",
+            "I",
             "E",
             "R",
-            "R",
-            "B",
-            "R",
             "O",
-            "M",
-            "T",
-            "I",
+            "A",
+            "B",
             "E"
           ],
           "fact_note": "A tidal bore is a wave that travels up a river or narrow bay on the incoming tide."
@@ -4360,59 +4366,59 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Southern constellation named for the keel of a ship.",
-          "answer": "CARINA",
+          "clue": "Shape traced by the stars of a famous southern pattern that appears on several national flags.",
+          "answer": "CROSS",
           "letter_bank": [
-            "N",
-            "I",
-            "I",
+            "O",
+            "S",
+            "T",
+            "H",
             "C",
+            "U",
             "R",
-            "A",
-            "I",
-            "A",
-            "A",
-            "D"
+            "R",
+            "D",
+            "S"
           ],
-          "fact_note": "Carina, the Keel, was once part of the great ship constellation Argo Navis."
+          "fact_note": "The Southern Cross (Crux) appears on the flags of Australia, New Zealand, Brazil, Papua New Guinea, and Samoa."
         },
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Peacock constellation of the southern sky.",
-          "answer": "PAVO",
+          "clue": "Southern constellation named for the bird that fans out its bright tail feathers.",
+          "answer": "PEACOCK",
           "letter_bank": [
-            "T",
-            "O",
-            "M",
-            "U",
-            "I",
-            "P",
-            "V",
-            "I",
             "A",
-            "A"
+            "O",
+            "K",
+            "C",
+            "A",
+            "E",
+            "P",
+            "O",
+            "I",
+            "C"
           ],
-          "fact_note": "Pavo is Latin for peacock; the constellation was introduced by Petrus Plancius."
+          "fact_note": "The constellation Pavo is named for the peacock; Pavo is Latin for peacock."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Southern constellation named for the toucan.",
-          "answer": "TUCANA",
+          "clue": "Southern constellation named for the big-billed tropical bird.",
+          "answer": "TOUCAN",
           "letter_bank": [
-            "T",
-            "L",
-            "U",
-            "C",
-            "T",
-            "N",
+            "O",
             "T",
             "A",
-            "O",
-            "A"
+            "D",
+            "N",
+            "M",
+            "R",
+            "C",
+            "I",
+            "U"
           ],
-          "fact_note": "Tucana, the Toucan, is a southern constellation containing the Small Magellanic Cloud."
+          "fact_note": "The constellation Tucana is named for the toucan; it contains the Small Magellanic Cloud."
         }
       ]
     },
@@ -4482,21 +4488,23 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Small rosette succulent, also called stonecrop.",
-          "answer": "SEDUM",
+          "clue": "Small rosette succulent, also called sedum, often grown in rock gardens.",
+          "answer": "STONECROP",
           "letter_bank": [
-            "E",
-            "L",
-            "H",
+            "N",
+            "R",
+            "O",
+            "O",
             "E",
             "R",
-            "S",
-            "N",
-            "U",
-            "D",
-            "M"
+            "T",
+            "E",
+            "M",
+            "P",
+            "C",
+            "S"
           ],
-          "fact_note": "Sedum is a large genus of succulent plants commonly called stonecrops."
+          "fact_note": "Stonecrop is the common name for sedum, a group of small succulents often grown in rock gardens."
         },
         {
           "order": 5,
@@ -4812,21 +4820,21 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Lustrous coating inside some shells, also called mother-of-pearl.",
-          "answer": "NACRE",
+          "clue": "Sea snail whose shells are lined with shimmering mother-of-pearl.",
+          "answer": "ABALONE",
           "letter_bank": [
-            "I",
-            "H",
-            "N",
-            "R",
-            "R",
-            "R",
+            "O",
             "E",
-            "T",
-            "C",
-            "A"
+            "A",
+            "L",
+            "N",
+            "B",
+            "D",
+            "A",
+            "A",
+            "L"
           ],
-          "fact_note": "Nacre, or mother-of-pearl, is the iridescent inner layer of some mollusk shells."
+          "fact_note": "Abalone shells are lined with iridescent nacre, or mother-of-pearl, and are used in jewelry and decoration."
         }
       ]
     },
@@ -4878,23 +4886,22 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "January meteor shower, the first major one of the year.",
-          "answer": "QUADRANTID",
+          "clue": "Very bright meteor, sometimes called a bolide, that can light up the whole sky.",
+          "answer": "FIREBALL",
           "letter_bank": [
-            "A",
-            "I",
-            "D",
-            "U",
-            "Q",
-            "A",
-            "A",
-            "O",
-            "N",
-            "T",
+            "L",
+            "L",
             "R",
-            "D"
+            "B",
+            "D",
+            "R",
+            "I",
+            "A",
+            "E",
+            "L",
+            "F"
           ],
-          "fact_note": "The Quadrantids peak in early January and are named after the former constellation Quadrans Muralis."
+          "fact_note": "A fireball is an unusually bright meteor; very bright ones are sometimes called bolides."
         },
         {
           "order": 4,
@@ -4919,23 +4926,23 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "May meteor shower caused by debris from Halley's Comet.",
-          "answer": "AQUARIIDS",
+          "clue": "Small rocky bodies drifting through space, including the comet debris that causes meteor showers.",
+          "answer": "METEOROIDS",
           "letter_bank": [
-            "S",
-            "D",
-            "A",
-            "S",
             "I",
-            "U",
+            "E",
             "R",
-            "Q",
-            "A",
-            "I",
             "T",
-            "C"
+            "D",
+            "E",
+            "T",
+            "C",
+            "M",
+            "S",
+            "O",
+            "O"
           ],
-          "fact_note": "The Eta Aquariids peak in early May and are produced by debris from Halley's Comet."
+          "fact_note": "Meteoroids are small rocky or metallic bodies in space; meteor showers occur when Earth passes through streams of debris, often left by comets."
         }
       ]
     },
@@ -4948,21 +4955,23 @@
         {
           "order": 1,
           "difficulty": 1,
-          "clue": "Evergreen climber with lobed leaves, covering old walls.",
-          "answer": "HEDERA",
+          "clue": "Evergreen climber with lobed leaves that covers old walls, and a common kind is named after a country.",
+          "answer": "ENGLISHIVY",
           "letter_bank": [
-            "E",
-            "D",
-            "A",
-            "E",
+            "V",
+            "N",
             "H",
-            "C",
-            "U",
-            "R",
+            "I",
+            "I",
+            "D",
             "E",
-            "A"
+            "Y",
+            "L",
+            "G",
+            "S",
+            "L"
           ],
-          "fact_note": "Common ivy is Hedera helix, an evergreen climber that attaches to walls with aerial roots."
+          "fact_note": "English ivy (Hedera helix) is an evergreen climber that attaches to walls with aerial roots."
         },
         {
           "order": 2,
@@ -5026,7 +5035,7 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Vine that bears bunches of fruit used to make wine.",
+          "clue": "Vine whose bunches of fruit are pressed to make wine, and dried to make raisins.",
           "answer": "GRAPE",
           "letter_bank": [
             "R",
@@ -5040,7 +5049,7 @@
             "G",
             "P"
           ],
-          "fact_note": "Grapes grow on woody vines of the genus Vitis and are used to make wine."
+          "fact_note": "Grapes grow on woody vines of the genus Vitis; they are pressed to make wine and dried to make raisins."
         }
       ]
     },
@@ -5091,42 +5100,40 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Shapeshifting fairy of Irish and Scottish folklore, also spelled pooka.",
-          "answer": "PUCA",
+          "clue": "Small, often ugly and mischievous creature of folklore, sometimes said to live underground.",
+          "answer": "GOBLIN",
           "letter_bank": [
-            "U",
-            "P",
-            "E",
-            "O",
-            "A",
-            "C",
             "O",
             "L",
-            "E",
-            "N"
+            "L",
+            "N",
+            "H",
+            "H",
+            "I",
+            "B",
+            "G",
+            "T"
           ],
-          "fact_note": "The puca is a shapeshifting creature of Irish folklore, also known as the pooka in England."
+          "fact_note": "Goblins are small, grotesque, mischievous creatures in European folklore, often said to live underground."
         },
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Irish fairy shoemaker, cousin of the leprechaun, known as a cobbler.",
-          "answer": "CLURICHAUN",
+          "clue": "Mischievous creature of modern folklore, jokingly blamed when machines break down.",
+          "answer": "GREMLIN",
           "letter_bank": [
-            "I",
-            "U",
-            "U",
-            "U",
+            "E",
             "N",
-            "L",
-            "H",
-            "C",
-            "A",
             "I",
-            "C",
-            "R"
+            "M",
+            "L",
+            "G",
+            "U",
+            "R",
+            "L",
+            "A"
           ],
-          "fact_note": "The clurichaun is a solitary fairy of Irish folklore, often described as a drunken cobbler."
+          "fact_note": "A gremlin is a mischievous creature of modern folklore, jokingly blamed for mechanical faults."
         },
         {
           "order": 5,
@@ -5323,40 +5330,40 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Hindu god of the Moon, who rides a chariot across the night sky.",
-          "answer": "CHANDRA",
+          "clue": "Roman goddess of the Moon, whose name is also the Latin word for the Moon.",
+          "answer": "LUNA",
           "letter_bank": [
-            "M",
+            "N",
             "I",
+            "D",
+            "E",
             "C",
             "A",
-            "H",
-            "U",
-            "A",
-            "R",
-            "N",
-            "D"
+            "L",
+            "I",
+            "S",
+            "U"
           ],
-          "fact_note": "Chandra is the Hindu god of the Moon."
+          "fact_note": "Luna was the Roman goddess of the Moon; the words lunar and lunatic come from her name."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Titan goddess later identified with the Moon, mother of Leto.",
-          "answer": "PHOEBE",
+          "clue": "Greek goddess of witchcraft and crossroads, often shown carrying torches at night.",
+          "answer": "HECATE",
           "letter_bank": [
-            "L",
-            "B",
-            "O",
-            "I",
-            "A",
-            "P",
-            "E",
-            "E",
             "H",
-            "S"
+            "E",
+            "A",
+            "A",
+            "H",
+            "T",
+            "N",
+            "E",
+            "E",
+            "C"
           ],
-          "fact_note": "Phoebe was a Titan in Greek mythology, later identified with the Moon; she was the mother of Leto."
+          "fact_note": "Hecate is a Greek goddess associated with witchcraft, crossroads, and the night, and she is often shown carrying torches."
         }
       ]
     },
@@ -5514,61 +5521,62 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Large-flowered orchid genus named for a Victorian English grower.",
-          "answer": "CATTLEYA",
+          "clue": "Popular potted orchid sold in many stores, whose broad flowers are said to look like a moth in flight.",
+          "answer": "MOTHORCHID",
           "letter_bank": [
             "T",
-            "Y",
-            "T",
-            "E",
-            "N",
-            "A",
-            "I",
-            "L",
-            "L",
             "C",
-            "A"
+            "U",
+            "I",
+            "O",
+            "H",
+            "D",
+            "E",
+            "M",
+            "O",
+            "H",
+            "R"
           ],
-          "fact_note": "Cattleya orchids are named after William Cattley, an English horticulturist."
+          "fact_note": "Phalaenopsis orchids are also called moth orchids and are among the most popular orchids sold as potted plants."
         },
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Orchid genus with flat-topped clusters, popular as cut flowers.",
-          "answer": "VANDA",
+          "clue": "Plant that grows on another plant for support, as many orchids do on the branches of trees.",
+          "answer": "EPIPHYTE",
           "letter_bank": [
-            "L",
-            "I",
-            "A",
-            "A",
-            "D",
             "N",
-            "D",
-            "V",
             "T",
-            "U"
+            "E",
+            "I",
+            "P",
+            "E",
+            "H",
+            "Y",
+            "N",
+            "A",
+            "P"
           ],
-          "fact_note": "Vanda is a genus of orchids native to Asia and Australia."
+          "fact_note": "An epiphyte is a plant that grows on another plant for support; many orchids are epiphytes that grow on tree branches."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Group of orchids with pouch-shaped lips.",
-          "answer": "MOCCASIN",
+          "clue": "Orchids produce huge numbers of these, so tiny and dust-like that they rely on fungi to sprout.",
+          "answer": "SEEDS",
           "letter_bank": [
-            "D",
-            "M",
+            "N",
+            "R",
+            "S",
+            "H",
             "C",
-            "C",
-            "U",
             "S",
             "E",
-            "A",
-            "O",
-            "N",
-            "I"
+            "D",
+            "E",
+            "E"
           ],
-          "fact_note": "Lady's slipper orchids are also called moccasin flowers."
+          "fact_note": "Orchid seeds are extremely small and dust-like, and they rely on fungal partners to germinate."
         }
       ]
     },
@@ -5639,21 +5647,22 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Italian Christmas witch who brings gifts to children.",
-          "answer": "BEFANA",
+          "clue": "Antlered animal of the snowy north, famous for pulling Santa's sleigh on Christmas Eve.",
+          "answer": "REINDEER",
           "letter_bank": [
-            "B",
+            "M",
+            "H",
+            "E",
             "E",
             "N",
-            "T",
-            "F",
-            "A",
-            "A",
-            "L",
+            "D",
+            "E",
             "R",
-            "T"
+            "I",
+            "E",
+            "R"
           ],
-          "fact_note": "La Befana is a witch-like figure in Italian folklore who delivers gifts on Epiphany Eve."
+          "fact_note": "In Christmas tradition, Santa Claus's sleigh is pulled by reindeer, an idea popularized by the 1823 poem A Visit from St. Nicholas."
         },
         {
           "order": 5,
@@ -5848,22 +5857,23 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Time from one new moon to the next.",
-          "answer": "LUNATION",
+          "clue": "Time from one new moon to the next, about 29.5 days.",
+          "answer": "MOONCYCLE",
           "letter_bank": [
-            "O",
             "T",
-            "E",
-            "N",
-            "U",
-            "S",
+            "C",
+            "T",
+            "O",
             "A",
-            "I",
+            "O",
+            "Y",
             "N",
+            "C",
+            "E",
             "L",
-            "S"
+            "M"
           ],
-          "fact_note": "A lunation is the period from one new moon to the next, averaging about 29.53 days."
+          "fact_note": "The cycle from one new moon to the next, called a lunation, averages about 29.53 days."
         },
         {
           "order": 5,
@@ -5938,20 +5948,21 @@
           "order": 3,
           "difficulty": 3,
           "clue": "Lens at the viewing end of a telescope, through which the observer looks.",
-          "answer": "OCULAR",
+          "answer": "EYEPIECE",
           "letter_bank": [
-            "A",
-            "R",
-            "O",
-            "O",
-            "U",
+            "I",
             "C",
+            "Y",
+            "L",
             "E",
-            "D",
-            "D",
-            "L"
+            "E",
+            "E",
+            "I",
+            "E",
+            "P",
+            "O"
           ],
-          "fact_note": "The eyepiece of a telescope is also called the ocular."
+          "fact_note": "The eyepiece of a telescope is the lens the observer looks through; it is also called the ocular."
         },
         {
           "order": 4,
@@ -6341,21 +6352,22 @@
         {
           "order": 2,
           "difficulty": 2,
-          "clue": "Winged mammal of the order named for hands, many of which hunt by sound.",
-          "answer": "NOCTULE",
+          "clue": "Winged mammal that is the only mammal capable of true flight, and some large kinds are nicknamed flying foxes.",
+          "answer": "FRUITBAT",
           "letter_bank": [
-            "L",
-            "N",
-            "U",
+            "H",
             "I",
-            "C",
-            "E",
-            "O",
-            "D",
+            "U",
+            "A",
+            "B",
+            "F",
+            "R",
+            "M",
+            "L",
             "T",
-            "L"
+            "T"
           ],
-          "fact_note": "The noctule (Nyctalus noctula) is a large insect-eating bat; bats are the only mammals capable of true flight."
+          "fact_note": "Bats are the only mammals capable of true flight; large fruit bats are often called flying foxes."
         },
         {
           "order": 3,
@@ -6398,7 +6410,7 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Small spiny mammal, also called a hedgepig, that snuffles through gardens at night.",
+          "clue": "Small spiny night wanderer, also called a hedgepig, whose name joins a hedgerow with a pig.",
           "answer": "HEDGEHOG",
           "letter_bank": [
             "E",
@@ -6413,7 +6425,7 @@
             "C",
             "E"
           ],
-          "fact_note": "The European hedgehog (Erinaceus europaeus) is nocturnal and was historically called a hedgepig."
+          "fact_note": "The European hedgehog is nocturnal and was historically called a hedgepig; its name joins hedge and hog."
         }
       ]
     },
@@ -6708,21 +6720,21 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Water nymph of Greek myth, a spirit of springs and streams.",
-          "answer": "NAIAD",
+          "clue": "Minor nature goddess of Greek myth, often a spirit of springs, streams, and trees.",
+          "answer": "NYMPH",
           "letter_bank": [
-            "I",
-            "R",
             "A",
-            "D",
-            "A",
-            "U",
-            "M",
+            "H",
             "N",
-            "T",
+            "A",
+            "Y",
+            "S",
+            "M",
+            "R",
+            "P",
             "M"
           ],
-          "fact_note": "In Greek mythology, naiads were nymphs of fresh water such as springs, streams, and rivers."
+          "fact_note": "In Greek mythology, nymphs were minor goddesses of nature, including naiads of springs and streams and dryads of trees."
         }
       ]
     },
@@ -6983,60 +6995,61 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Distant dwarf planet whose discovery helped prompt Pluto's reclassification.",
-          "answer": "ERIS",
+          "clue": "Kind of small planet, such as Pluto, that is not quite a full-sized planet.",
+          "answer": "DWARF",
           "letter_bank": [
-            "L",
+            "R",
             "A",
-            "A",
+            "M",
             "S",
-            "I",
+            "W",
+            "T",
+            "F",
             "A",
-            "I",
-            "I",
-            "E",
-            "R"
+            "D",
+            "O"
           ],
-          "fact_note": "Eris was discovered in 2005; its size, similar to Pluto's, helped drive the 2006 dwarf planet definition."
+          "fact_note": "A dwarf planet, such as Pluto or Ceres, orbits the Sun but has not cleared its orbital neighborhood."
         },
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Egg-shaped dwarf planet named for a Hawaiian goddess.",
-          "answer": "HAUMEA",
+          "clue": "Icy region beyond Neptune, home to Pluto and many other dwarf planets.",
+          "answer": "KUIPERBELT",
           "letter_bank": [
-            "A",
-            "A",
+            "E",
+            "T",
+            "E",
             "L",
-            "E",
-            "E",
-            "E",
-            "U",
-            "H",
-            "A",
-            "M"
+            "C",
+            "I",
+            "P",
+            "R",
+            "B",
+            "K",
+            "D",
+            "U"
           ],
-          "fact_note": "Haumea is an elongated dwarf planet beyond Neptune, named after the Hawaiian goddess of childbirth."
+          "fact_note": "The Kuiper belt is a region of icy bodies beyond Neptune that includes Pluto and other dwarf planets."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Reddish dwarf planet with a small moon named MK2.",
-          "answer": "MAKEMAKE",
+          "clue": "Largest moon of Pluto, named for the ferryman of the dead in Greek myth.",
+          "answer": "CHARON",
           "letter_bank": [
+            "N",
             "O",
-            "K",
-            "E",
-            "K",
-            "M",
-            "A",
-            "E",
             "C",
-            "U",
+            "R",
             "A",
-            "M"
+            "O",
+            "T",
+            "S",
+            "R",
+            "H"
           ],
-          "fact_note": "Makemake is a dwarf planet in the Kuiper belt, discovered in 2005, with a small moon nicknamed MK2."
+          "fact_note": "Charon is Pluto's largest moon, named after the ferryman who carried souls across the river Styx in Greek mythology."
         }
       ]
     },
@@ -7419,21 +7432,23 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Evening prayer service in the Christian tradition.",
-          "answer": "VESPERS",
+          "clue": "Moment when daylight fades and darkness settles in, also called dusk.",
+          "answer": "NIGHTFALL",
           "letter_bank": [
+            "L",
+            "S",
+            "T",
             "A",
-            "S",
-            "E",
-            "E",
-            "S",
-            "P",
+            "L",
+            "I",
             "N",
-            "R",
-            "R",
-            "V"
+            "F",
+            "H",
+            "D",
+            "G",
+            "L"
           ],
-          "fact_note": "Vespers is the evening prayer service in the liturgies of Christian churches."
+          "fact_note": "Nightfall is the close of the day, when darkness begins; it is another word for dusk."
         },
         {
           "order": 5,
@@ -7541,21 +7556,23 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Danish noble who made precise naked-eye observations of the planets.",
-          "answer": "BRAHE",
+          "clue": "Polish astronomer who proposed that the Earth and other planets revolve around the Sun.",
+          "answer": "COPERNICUS",
           "letter_bank": [
+            "P",
+            "U",
+            "C",
+            "O",
             "R",
-            "H",
             "E",
-            "B",
-            "E",
+            "I",
             "A",
-            "L",
-            "H",
-            "A",
-            "T"
+            "N",
+            "C",
+            "S",
+            "E"
           ],
-          "fact_note": "Tycho Brahe made highly accurate astronomical observations before the telescope was invented."
+          "fact_note": "Nicolaus Copernicus proposed that the Earth and the other planets revolve around the Sun, in his book published in 1543."
         }
       ]
     },
@@ -8134,23 +8151,22 @@
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Orange-flowered pot marigold, used in salves.",
-          "answer": "CALENDULA",
+          "clue": "Orange or yellow garden flower, whose pot variety is used in herbal salves.",
+          "answer": "MARIGOLD",
           "letter_bank": [
-            "S",
+            "M",
+            "R",
+            "L",
+            "G",
             "A",
-            "U",
             "D",
-            "N",
-            "E",
-            "L",
             "C",
+            "U",
             "A",
-            "L",
-            "I",
-            "C"
+            "O",
+            "I"
           ],
-          "fact_note": "Calendula officinalis, the pot marigold, has been used in traditional herbal salves."
+          "fact_note": "Calendula, the pot marigold, has orange or yellow flowers and has been used in traditional herbal salves."
         },
         {
           "order": 4,
@@ -8575,21 +8591,21 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Angle measured eastward along the horizon from north.",
-          "answer": "AZIMUTH",
+          "clue": "Line where the sky seems to meet the Earth, the starting line for measuring a star's height.",
+          "answer": "HORIZON",
           "letter_bank": [
+            "H",
             "M",
-            "A",
-            "H",
-            "T",
-            "H",
             "Z",
-            "H",
+            "O",
             "I",
+            "R",
             "N",
-            "U"
+            "A",
+            "D",
+            "O"
           ],
-          "fact_note": "Azimuth is the horizontal angle of a direction, usually measured from north."
+          "fact_note": "The horizon is where the sky appears to meet the Earth; a star's altitude is its angle above the horizon."
         },
         {
           "order": 5,
@@ -9093,42 +9109,40 @@
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Icy moon of Saturn that sprays water from its south pole.",
-          "answer": "ENCELADUS",
+          "clue": "Sideways-spinning ice giant planet, whose largest moon is named for the fairy queen.",
+          "answer": "URANUS",
           "letter_bank": [
-            "A",
-            "O",
-            "L",
-            "C",
             "N",
-            "D",
-            "S",
-            "E",
-            "E",
-            "C",
+            "A",
+            "A",
             "U",
-            "E"
+            "I",
+            "U",
+            "H",
+            "S",
+            "R",
+            "D"
           ],
-          "fact_note": "Enceladus, a moon of Saturn, shoots plumes of water ice from its south pole."
+          "fact_note": "Uranus rotates on its side; its largest moon, Titania, is named after the fairy queen in Shakespeare's A Midsummer Night's Dream."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Largest moon of Uranus, named for the fairy queen.",
-          "answer": "TITANIA",
+          "clue": "Outermost planet, named for the Roman god of the sea, whose largest moon is named Triton.",
+          "answer": "NEPTUNE",
           "letter_bank": [
-            "A",
-            "I",
-            "N",
-            "R",
-            "T",
-            "N",
-            "T",
-            "I",
             "E",
-            "A"
+            "T",
+            "I",
+            "P",
+            "M",
+            "E",
+            "N",
+            "N",
+            "U",
+            "M"
           ],
-          "fact_note": "Titania is the largest moon of Uranus, discovered by William Herschel in 1787 and named after the fairy queen in Shakespeare's A Midsummer Night's Dream."
+          "fact_note": "Neptune is the eighth and outermost planet, named for the Roman god of the sea; its largest moon, Triton, is named after a sea god."
         }
       ]
     },
@@ -9267,80 +9281,78 @@
         {
           "order": 2,
           "difficulty": 2,
-          "clue": "Forest spirit of Slavic folklore, a guardian of the woods.",
-          "answer": "LESHY",
+          "clue": "Small bearded garden figure of folklore, often seen as a statue with a pointed hat.",
+          "answer": "GNOME",
           "letter_bank": [
-            "R",
-            "L",
-            "H",
             "E",
-            "A",
-            "H",
-            "Y",
+            "M",
+            "G",
+            "M",
+            "O",
+            "R",
+            "N",
+            "M",
             "D",
-            "S",
-            "S"
+            "T"
           ],
-          "fact_note": "The leshy is a forest spirit in Slavic mythology who protects the woods and can mislead travelers."
+          "fact_note": "Gnomes are small earth spirits in European folklore, popular today as garden statues with pointed hats."
         },
         {
           "order": 3,
           "difficulty": 3,
-          "clue": "Oak nymph of Greek mythology, a kind of dryad.",
-          "answer": "HAMADRYAD",
+          "clue": "Magical beings of folklore and fantasy, often said to dwell in forests and woods.",
+          "answer": "ELVES",
           "letter_bank": [
-            "T",
+            "L",
             "H",
-            "Y",
+            "E",
+            "U",
             "D",
-            "A",
-            "M",
-            "A",
-            "A",
-            "N",
-            "D",
-            "H",
-            "R"
+            "S",
+            "E",
+            "R",
+            "V",
+            "U"
           ],
-          "fact_note": "Hamadryads were dryads bound to a particular tree, often an oak."
+          "fact_note": "Elves are magical beings of European folklore and fantasy, often linked with forests and woodland realms."
         },
         {
           "order": 4,
           "difficulty": 4,
-          "clue": "Guardian spirit of a place in Roman religion.",
-          "answer": "GENIUS",
+          "clue": "Sherwood woodland in England where Robin Hood and his band of outlaws are said to have lived.",
+          "answer": "FOREST",
           "letter_bank": [
-            "S",
-            "U",
-            "L",
-            "N",
+            "F",
+            "O",
+            "D",
             "E",
-            "G",
+            "T",
+            "S",
+            "R",
+            "S",
             "I",
-            "M",
-            "U",
-            "I"
+            "R"
           ],
-          "fact_note": "In Roman religion, a genius loci was the protective spirit of a place."
+          "fact_note": "Sherwood Forest in England is the legendary home of Robin Hood and his band of outlaws."
         },
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Nymph of Greek myth who lived in mountains and caves.",
-          "answer": "OREAD",
+          "clue": "Half-man, half-goat follower of Dionysus in Greek myth, who roamed the wild woods.",
+          "answer": "SATYR",
           "letter_bank": [
-            "R",
-            "E",
-            "O",
             "A",
-            "N",
-            "N",
             "D",
-            "E",
+            "R",
+            "O",
             "I",
-            "O"
+            "A",
+            "T",
+            "Y",
+            "M",
+            "S"
           ],
-          "fact_note": "Oreads were nymphs of mountains and grottoes in Greek mythology."
+          "fact_note": "Satyrs were woodland followers of Dionysus in Greek mythology, usually shown with a man's upper body and the legs of a goat."
         }
       ]
     },
@@ -9434,23 +9446,22 @@
         {
           "order": 5,
           "difficulty": 5,
-          "clue": "Instrument that measures humidity.",
-          "answer": "HYGROMETER",
+          "clue": "Amount of moisture in the air, measured by a hygrometer.",
+          "answer": "HUMIDITY",
           "letter_bank": [
-            "E",
-            "M",
             "Y",
-            "E",
-            "R",
-            "R",
-            "G",
-            "D",
-            "R",
             "T",
-            "O",
-            "H"
+            "T",
+            "D",
+            "I",
+            "I",
+            "U",
+            "M",
+            "H",
+            "C",
+            "E"
           ],
-          "fact_note": "A hygrometer measures humidity in the air."
+          "fact_note": "Humidity is the amount of water vapor in the air; a hygrometer measures it."
         }
       ]
     }

@@ -13,6 +13,8 @@ export interface PackedBoard {
   tableau: Card[];
   stock: Card[];
   par_left: number;
+  par_left_legacy?: number;
+  streak_par?: number;
   solver_best_left: number | null;
   solution: Move[];
   solution_stock_left: number;

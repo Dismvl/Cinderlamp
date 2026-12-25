@@ -325,7 +325,8 @@ function settle(books: SpBooks, run: SpRun, at: string, covered: ReadonlySet<str
   if (cleared) {
     const stars = run.stock.length - run.drawn;
     const within = stars >= run.par;
-    const clean = within && run.undosUsed === 0 && run.hintsUsed === 0 && run.attempt === 1;
+    const streakOk = run.streakPar == null || run.maxStreak >= run.streakPar;
+    const clean = within && run.undosUsed === 0 && run.hintsUsed === 0 && run.attempt === 1 && (run.mode !== "daily" || streakOk);
     next = { ...run, won: true, starsLeft: stars, seals: clean ? 3 : within ? 2 : 1, score: run.score + 100 };
     if (run.mode === "daily" && !run.credited && run.date) {
       const credit = creditFor(run, at);
@@ -356,7 +357,7 @@ function hintTarget(run: SpRun, layout: Layout): number | "stock" {
 }
 
 function fromBoard(board: PackedBoard, mode: SpRun["mode"], date: string | null, level: number | null): SpRun {
-  return fromGenerated(board.layout, board.tableau, board.stock, board.par_left, mode, date, level, null, 0, board.id);
+  return { ...fromGenerated(board.layout, board.tableau, board.stock, board.par_left, mode, date, level, null, 0, board.id), streakPar: board.streak_par };
 }
 
 function fromGenerated(

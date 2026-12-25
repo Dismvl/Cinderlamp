@@ -363,6 +363,7 @@ export function pickBoard(
 export function dailyBoard(date: string): { key: string; deal: Deal } {
   const key = DAILY_ROTATION[((dailyIndex(date) - 1) % DAILY_ROTATION.length + DAILY_ROTATION.length) % DAILY_ROTATION.length]!;
   const deal = pickBoard(layoutByKey(key), rngFor(date + SALT), DAILY_STOCK, 3, [0.3, 0.7], 14, date);
+  deal.par_left = Math.max(3, (deal.solver_best_left ?? 3) - 1);
   return { key, deal };
 }
 
