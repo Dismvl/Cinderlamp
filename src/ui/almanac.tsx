@@ -23,35 +23,69 @@ import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { activeEntry } from "../hub/account";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
+
+const SPRINT_GLYPH: Record<SprintCategory, string> = {
+  moonlight: "/art/v1/glyphs/glyph-lanternskin.svg",
+  botany: "/art/v1/glyphs/glyph-almanac.svg",
+  astronomy: "/art/v1/glyphs/glyph-starpeaks.svg",
+  folklore: "/art/v1/glyphs/glyph-stonebook.svg",
+  curiosities: "/art/v1/glyphs/glyph-hint.svg",
+  mixed: "/art/v1/glyphs/glyph-all.svg",
+};
 
 export function SprintLobby(): JSX.Element {
   const { save, view } = useSnap();
   const member = save.account.isAllAccessMember;
   const used = save.hub.almanac.sprintDay === view.today ? save.hub.almanac.sprintsToday : 0;
-  const left = member ? "Unlimited with All-Access" : used >= 1 ? "Today's free set is done" : "1 free set today";
+  const spent = !member && used >= 1;
+  const left = member ? "Unlimited with All-Access" : spent ? "Used today. All-Access unlocks more" : "1 free set today";
+  const [picked, setPicked] = useState<SprintCategory>("mixed");
+  const start = (category: SprintCategory) => {
+    let ok = false;
+    updateSave((draft) => {
+      const next = beginSprint({ account: draft.account, hub: draft.hub }, view.today, category, draft.account.isAllAccessMember);
+      ok = next.ok;
+      if (next.ok) {
+        draft.account = next.books.account;
+        draft.hub = next.books.hub;
+      }
+    });
+    if (ok) go({ name: "almanac", sprint: true });
+    else if (!save.account.isAllAccessMember && used >= 1) openPaywall("all-access");
+  };
   return (
     <main class="screen" data-screen="sprint">
       <TopBar title="Theme Sprint" onBack={() => go({ name: "home" })} />
       <p class="help" data-sprint-limit="yes">{left}. Sprints never change the streak or Hub Light.</p>
       <div class="sprint-cats">
-        {(["moonlight", "botany", "astronomy", "folklore", "curiosities", "mixed"] as SprintCategory[]).map((category) => (
-          <button key={category} class="play-btn wide" type="button" data-hit data-sprint={category} onClick={() => {
-            let ok = false;
-            updateSave((draft) => {
-              const next = beginSprint({ account: draft.account, hub: draft.hub }, view.today, category, draft.account.isAllAccessMember);
-              ok = next.ok;
-              if (next.ok) {
-                draft.account = next.books.account;
-                draft.hub = next.books.hub;
-              }
-            });
-            if (ok) go({ name: "almanac", sprint: true });
-            else if (!save.account.isAllAccessMember && used >= 1) openPaywall("all-access");
-          }}>{category === "mixed" ? "Mixed" : category[0]!.toUpperCase() + category.slice(1)}</button>
-        ))}
+        {(["moonlight", "botany", "astronomy", "folklore", "curiosities", "mixed"] as SprintCategory[]).map((category) => {
+          const name = category === "mixed" ? "Mixed" : category[0]!.toUpperCase() + category.slice(1);
+          return (
+            <button
+              key={category}
+              class={`sprint-card ${picked === category ? "on" : ""}`}
+              type="button"
+              data-hit
+              data-sprint={category}
+              data-state={spent ? "used" : "available"}
+              onClick={() => setPicked(category)}
+            >
+              <img src={SPRINT_GLYPH[category]} alt="" width="28" height="28" />
+              <span>
+                <strong>{name}</strong>
+                <span class="help">5 words</span>
+              </span>
+              <span class="status">{spent ? "Used today" : "Available"}</span>
+            </button>
+          );
+        })}
       </div>
+      <button class="play-btn wide" type="button" data-hit data-sprint-start="yes" onClick={() => start(picked)}>
+        {spent ? "Unlock more sets" : "Start sprint"}
+      </button>
     </main>
   );
 }
@@ -332,26 +366,33 @@ function AlmanacResult(props: { run: AlmanacRun }): JSX.Element {
   const card = shareCard(props.run.n, props.run.theme, pips);
   const streak = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered: cover(save, view.today) }).streaks.almanac.current;
   return (
-    <main class="screen almanac-result" data-screen="almanac-result" data-solved={props.run.solved} data-seals={props.run.seals}>
-      <TopBar title={`${AVENUE_NAME.almanac} #${props.run.n}`} onBack={() => go({ name: "home" })} />
-      <h1 class="greeting">{props.run.solved > 0 ? `${props.run.solved} of 5 solved` : "Tomorrow's Almanac is waiting."}</h1>
+    <ResultsLayout
+      screen="almanac-result"
+      title={`${AVENUE_NAME.almanac} #${props.run.n}`}
+      headline={props.run.solved > 0 ? `${props.run.solved} of 5 solved` : "Tomorrow's Almanac is waiting."}
+      subline={props.run.theme}
+      keepsake={<KeepsakeArt src="/art/v1/cards/card-almanac@2x.webp" alt="" />}
+      stats={[
+        { label: "Solved", value: `${props.run.solved} of 5` },
+        { label: "Seals", value: String(props.run.seals) },
+        { label: "Streak", value: streak > 0 ? `${streak}-day` : "–" },
+      ]}
+      lantern={lanternProgressLine(save, view.today)}
+      streak={streak}
+      share={card.text}
+      attrs={{ "data-solved": props.run.solved, "data-seals": props.run.seals }}
+      header={<TopBar title={`${AVENUE_NAME.almanac} #${props.run.n}`} onBack={() => go({ name: "home" })} />}
+    >
       {graceResultLine(props.run) && <p class="help" data-grace="yes">{graceResultLine(props.run)}</p>}
-      {props.run.solved > 0 && <span class="motes" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>}
       <p class="almanac-pips done-row" aria-label={card.fallback}>{pips.map((pip, index) => <PipMark key={index} pip={pip} />)}</p>
-      <p class="result-meta">Streak {streak}</p>
-      {props.run.seals > 0 && <p class="seal-row" aria-label={`${props.run.seals} seals`}>{Array.from({ length: props.run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2.5 14.2 8.2 20.2 9 15.6 13.2 16.8 19.2 12 16.2 7.2 19.2 8.4 13.2 3.8 9 9.8 8.2Z" fill="#F3A97A" /></svg>)}</p>}
       <ul class="learn">
         {day.clues.map((clue, index) => (
           <li key={clue.order} data-clue={index + 1}><strong>{clue.answer}</strong> {clue.fact_note} <span class="meta">{pips[index] === "clean" ? "Clean" : pips[index] === "hinted" ? "Hinted" : "Revealed"}</span></li>
         ))}
       </ul>
-      <div class="results-keepsake" data-keepsake="yes"><img class="keepsake-art" src="/art/v1/cards/card-almanac@2x.webp" alt="" width="160" height="120" /></div>
-      <pre class="share-card share-card-offscreen" data-share-card="text" aria-label={card.fallback}>{card.text}</pre>
-      <div class="result-actions result-enter" data-actions>
-        <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(card.text); }}>Share</button>
-        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
-      </div>
-    </main>
+      <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(card.text); }}>Share</button>
+      <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+    </ResultsLayout>
   );
 }
 

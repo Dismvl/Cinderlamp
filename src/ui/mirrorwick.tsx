@@ -10,7 +10,8 @@ import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { activeEntry } from "../hub/account";
-import { coverageDates, earliestCleared } from "../hub/light";
+import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
@@ -118,6 +119,35 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
     if (outcome.broke) showToast("Not enough Coins to rewind.");
     setSelected(null);
   };
+  if (run.won && !holdBoard) {
+    const streak = hubSnapshot({ today, cleared: save.hub.cleared, covered }).streaks.mirrorwick.current;
+    return (
+      <ResultsLayout
+        screen="mirrorwick"
+        title={AVENUE_NAME.mirrorwick}
+        headline="Both sides sorted"
+        subline="Both sides are sorted."
+        keepsake={<KeepsakeArt src="/art/v1/cards/card-mirrorwick@2x.webp" alt="" />}
+        stats={[
+          { label: "Moves", value: String(run.moves) },
+          { label: "Par", value: run.par != null ? String(run.par) : "–" },
+          { label: "Streak", value: streak > 0 ? `${streak}-day` : "–" },
+        ]}
+        lantern={lanternProgressLine(save, today)}
+        streak={streak}
+        share={mirrorwickShare(run)}
+        mode={mode}
+        header={<TopBar title={AVENUE_NAME.mirrorwick} onBack={() => go({ name: "home" })} />}
+      >
+        {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
+        <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>
+        {run.mode === "story" && run.tutorial < 200 && (
+          <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "mirrorwick", mode: "story", level: run.tutorial + 1 })}>Next level</button>
+        )}
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+      </ResultsLayout>
+    );
+  }
   return (
     <main class="screen mw-play" data-theme-skin={skin.endsWith("willow_lanterns") ? "willow" : "default"} data-screen="mirrorwick" data-mode={mode} data-moves={run.moves} data-stuck={stuck ? "yes" : "no"}>
       <TopBar title={AVENUE_NAME.mirrorwick} onBack={() => go({ name: "home" })} trailing={<span class="moves-label">Moves {run.moves}</span>} />
@@ -146,36 +176,16 @@ export function MirrorwickScreen(props: { mode?: "daily" | "practice" | "story";
             : "One pour moves the room and the reflection."}
         {run.par != null ? <span>{" "}Par&nbsp;{run.par}.</span> : null}
       </p>
-      {(!run.won || holdBoard) && (
-        <>
-          <Board title="The room" board={run.room} capacity={run.C} sorted={counts.room} total={counts.total} skin={skin} selected={selected} onPick={pour} side="room" />
-          <Board title="The reflection" board={run.mirror} capacity={run.C} sorted={counts.mirror} total={counts.total} skin={skin} selected={selected} onPick={pour} side="mirror" />
-          <div class="mw-tools">
-            <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("rewind")}>
-              {run.freeRewinds > 0 ? `Rewind · ${run.freeRewinds}` : "Rewind"}
-            </button>
-            <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("restart")}>
-              Restart
-            </button>
-          </div>
-        </>
-      )}
-      {run.won && !holdBoard && (
-        <div class="result-stack result-enter">
-          {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
-          <span class="motes" aria-hidden="true">{Array.from({ length: 12 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
-          <div class="results-keepsake" data-keepsake="yes"><img class="keepsake-art" src="/art/v1/cards/card-mirrorwick@2x.webp" alt="" width="160" height="120" /></div>
-          <h1 class="greeting">Both sides sorted</h1>
-          <pre class="share-card share-card-offscreen" data-share-card="text" aria-label={mirrorwickFallback(run)}>{mirrorwickShare(run)}</pre>
-          <div class="result-actions" data-actions>
-            <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(mirrorwickShare(run)); }}>Share</button>
-            {run.mode === "story" && run.tutorial < 200 && (
-              <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "mirrorwick", mode: "story", level: run.tutorial + 1 })}>Next level</button>
-            )}
-            <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
-          </div>
-        </div>
-      )}
+      <Board title="The room" board={run.room} capacity={run.C} sorted={counts.room} total={counts.total} skin={skin} selected={selected} onPick={pour} side="room" />
+      <Board title="The reflection" board={run.mirror} capacity={run.C} sorted={counts.mirror} total={counts.total} skin={skin} selected={selected} onPick={pour} side="mirror" />
+      <div class="mw-tools">
+        <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("rewind")}>
+          {run.freeRewinds > 0 ? `Rewind · ${run.freeRewinds}` : "Rewind"}
+        </button>
+        <button class="play-btn ghost" type="button" data-hit onClick={() => actTool("restart")}>
+          Restart
+        </button>
+      </div>
       {showSheet && (
         <Stuck
           run={run}
@@ -201,11 +211,6 @@ function mirrorwickShare(run: MwRun): string {
   const par = run.par != null ? ` · par ${run.par}` : "";
   const pours = run.moves === 1 ? "1 pour" : `${run.moves} pours`;
   return [`Mirrorwick #${number} · Both sides sorted${par}`, pours, "cinderlamp.app/m"].join("\n");
-}
-
-function mirrorwickFallback(run: MwRun): string {
-  const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : run.tutorial + 1;
-  return `Cinderlamp Mirrorwick #${number}: both sides sorted in ${run.moves} pours`;
 }
 
 function Board(props: {

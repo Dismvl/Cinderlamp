@@ -4,6 +4,8 @@ import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { motionReduced } from "../feel/flight";
 import { activeEntry } from "../hub/account";
+import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import {
   CONTINUE_COST,
   DAILY_TARGET,
@@ -283,47 +285,56 @@ function FyrnResults(props: { mode: "daily" | "endless"; run: NonNullable<Return
   const coins = dailyCoinsEarned(tier);
   const earned = save.hub.coinDay?.earned ?? coins;
   const best = save.hub.blockgame.endlessBestScore;
+  const from = earliestCleared(save.hub.cleared) ?? view.today;
+  const trioResults = Object.entries(save.results).map(([date, day]) => ({
+    date,
+    panes: day.panes?.status === "solved" ? "solved" : "miss",
+    lanterns: day.lanterns?.status === "solved" ? "solved" : "miss",
+    candles: day.candles?.status === "solved" ? "solved" : "miss",
+  }));
+  const covered = coverageDates({ today: view.today, from, cleared: save.hub.cleared, opens: save.opens, trioResults });
+  const streak = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered }).streaks.blockgame.current;
+  const headline = tier === 3 ? "Blazing!" : tier === 2 ? "Glowing!" : tier === 1 ? "Kindled" : "The coals cooled";
   return (
-    <main class="screen blockgame" data-screen="blockgame" data-mode={props.mode} data-results="yes">
-      {props.header}
-      <p class="bg-kicker">{props.mode === "daily" ? "DAILY · TARGET 200" : "ENDLESS"}</p>
-      <h1 class="greeting">{tier === 3 ? "Blazing!" : tier === 2 ? "Glowing!" : tier === 1 ? "Kindled" : "The coals cooled"}</h1>
-      <p class="help">Board filled</p>
-      <section class="bg-result-card">
-        <p class="bg-stat-label">{props.mode === "daily" ? "FINAL SCORE" : "SCORE"}</p>
-        <p class="bg-stat-value">{run.score.toLocaleString("en-US")}</p>
-        {props.mode === "endless" && run.score >= best && <p class="bg-new-best">New best</p>}
-        <p class="help">Best combo ×{comboMult(run.maxCombo).toFixed(1)} · {run.linesTotal} lines kindled</p>
-        {props.mode === "daily" && <p class="help">{run.blooms} dewdrops kindled</p>}
-        {props.mode === "endless" && <p class="help">Previous best {best.toLocaleString("en-US")}</p>}
-        <div class="results-keepsake" data-keepsake="yes"><Keepsake run={run} /></div>
-        {props.mode === "daily" && (
-          <ol class="bg-flames" aria-label="Daily flame stages">
-            {TIER_SCORES.map((score, index) => {
-              const stage = index + 1;
-              const lit = tier >= stage;
-              const name = TIER_NAMES[stage]!;
-              const file = STAGE_FILE[index]!;
-              return (
-                <li key={score} data-stage={lit ? "lit" : "outline"} data-flame={name}>
-                  <img src={`/art/v2/flame-stages/flame-${file}-${lit ? "lit" : "unreached"}.svg`} alt="" width="64" height="64" />
-                  <span>{name}</span>
-                  <span class="help">{lit ? "Reached" : `${name} starts at ${score}`}</span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
-      {props.mode === "daily" && coins > 0 && (
-        <section class="panel">
-          <p>+{coins} Coins</p>
-          <p class="help">Daily clear +10{tier >= 2 ? " · Glowing +3" : ""}{tier >= 3 ? " · Blazing +5" : ""}</p>
-          <p class="help">{Math.min(30, earned)} of 30 today</p>
-        </section>
+    <ResultsLayout
+      screen="blockgame"
+      title={AVENUE_NAME.blockgame}
+      headline={headline}
+      subline="Board filled"
+      keepsake={<KeepsakeArt src="/art/v1/cards/card-fyrn@2x.webp" alt="" />}
+      stats={[
+        { label: props.mode === "daily" ? "Score" : "Score", value: run.score.toLocaleString("en-US") },
+        { label: "Combo", value: `×${comboMult(run.maxCombo).toFixed(1)}` },
+        { label: props.mode === "daily" ? "Lines" : "Best", value: props.mode === "daily" ? String(run.linesTotal) : best.toLocaleString("en-US") },
+      ]}
+      lantern={lanternProgressLine(save, view.today)}
+      streak={streak}
+      coins={props.mode === "daily" && coins > 0 ? `+${coins} Coins · ${Math.min(30, earned)} of 30 today` : undefined}
+      share={share}
+      mode={props.mode}
+      header={props.header}
+    >
+      <div class="results-keepsake" data-keepsake="mini"><Keepsake run={run} /></div>
+      {props.mode === "daily" && (
+        <ol class="bg-flames" aria-label="Daily flame stages">
+          {TIER_SCORES.map((score, index) => {
+            const stage = index + 1;
+            const lit = tier >= stage;
+            const name = TIER_NAMES[stage]!;
+            const file = STAGE_FILE[index]!;
+            return (
+              <li key={score} data-stage={lit ? "lit" : "outline"} data-flame={name}>
+                <img src={`/art/v2/flame-stages/flame-${file}-${lit ? "lit" : "unreached"}.svg`} alt="" width="64" height="64" />
+                <span>{name}</span>
+                <span class="help">{lit ? "Reached" : `${name} starts at ${score}`}</span>
+              </li>
+            );
+          })}
+        </ol>
       )}
+      {props.mode === "endless" && run.score >= best && <p class="bg-new-best">New best</p>}
+      {props.mode === "daily" && <p class="help">{run.blooms} dewdrops kindled</p>}
       {props.mode === "daily" && <FyrnShareCard run={run} dailyNumber={puzzleNumber(view.today, HUB_V1_EPOCH)} />}
-      <pre class="share-card share-card-offscreen" data-share-card="text" aria-label={share}>{share}</pre>
       {props.mode === "endless" && run.continuesUsed < 1 && (
         <>
           <button class="play-btn" type="button" data-hit onClick={() => updateSave((draft) => {
@@ -350,7 +361,7 @@ function FyrnResults(props: { mode: "daily" | "endless"; run: NonNullable<Return
         })}>New run</button>
       )}
       <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
-    </main>
+    </ResultsLayout>
   );
 }
 

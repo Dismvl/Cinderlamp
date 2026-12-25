@@ -180,7 +180,7 @@ test("mirrorwick results toast clears the buttons", async ({ page }) => {
   await page.getByRole("button", { name: "The room vial 1" }).click();
   await page.getByRole("button", { name: "The room vial 2" }).click();
   await expect(page.getByText("Both sides are sorted.")).toBeVisible();
-  await expect(page.locator(".result-stack")).toBeVisible();
+  await expect(page.locator("[data-results='yes']")).toBeVisible();
   await toastClearsButtons(page);
 });
 

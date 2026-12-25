@@ -1,5 +1,5 @@
 import type { JSX } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
 import { addDays, formatLongDate, greetingFor, isoWeek, isoWeekDates, moodFor, moodLine } from "../core/time";
 import { litDaysThisWeek } from "../hub/weekly";
@@ -41,7 +41,7 @@ function WeekRow(props: { today: string; cleared: Record<string, readonly string
         const letter = ["M", "T", "W", "T", "F", "S", "S"][days.indexOf(date)] ?? "";
         return (
           <li key={date} data-day={state} data-today={date === props.today ? "yes" : "no"} aria-label={`${letter}, ${date}, ${state}`}>
-            <span class="week-mark">{state === "missed" ? "–" : state === "covered" ? "leaf" : state === "cleared" ? "●" : ""}</span>
+            <span class="week-mark" aria-hidden="true" />
             <span class="week-letter">{letter}</span>
           </li>
         );
@@ -151,15 +151,17 @@ export function Home(): JSX.Element {
       />
       <Hero date={formatLongDate(view.today)} greeting={greetingFor(hour)} mood={moodLine(moodFor(hour), model.light.litToday, model.light.fullToday)} />
       <section class="lantern-card" data-lantern="today" aria-label="Today's lantern">
-        <div class="lantern-head">
-          <p class="kicker">Today's lantern</p>
-          <span>{Math.min(model.light.todayCount, 2)} of 2</span>
-        </div>
+        <p class="kicker">Today's lantern</p>
         <p class="lantern-title">{model.light.fullToday ? "Full Lantern" : model.light.litToday ? "Hub Light" : "Not yet lit"}</p>
-        <div class="lantern-track" aria-hidden="true"><span style={{ width: `${Math.min(100, model.light.todayCount * 50)}%` }} /></div>
-        <div class="lantern-dots" aria-hidden="true">
-          <i class={model.light.todayCount >= 1 ? "on" : ""} />
-          <i class={model.light.todayCount >= 2 ? "on" : ""} />
+        <div class="lantern-pips" data-progress="pips" aria-label={model.light.fullToday ? "Full Lantern" : model.light.litToday ? "Hub Light" : "Not yet lit"}>
+          <span class={`lantern-pip ${model.light.todayCount >= 1 ? "on" : ""}`} data-pip="light">
+            <img src="/art/v1/glyphs/glyph-lanternskin.svg" alt="" width="22" height="22" />
+            Hub Light
+          </span>
+          <span class={`lantern-pip ${model.light.todayCount >= 2 ? "on" : ""}`} data-pip="full">
+            <img src="/art/v1/glyphs/glyph-lanternskin.svg" alt="" width="22" height="22" />
+            Full Lantern
+          </span>
         </div>
         {model.streaks[model.primary].best > 0 && (
           <span class="pill" data-flame={streakStage(model.streaks[model.primary].current).id}>{model.streaks[model.primary].current}-day streak · {streakStage(model.streaks[model.primary].current).name}</span>
@@ -169,7 +171,9 @@ export function Home(): JSX.Element {
           <p>Light 5 days this week</p>
           <ol class="stamp-row" aria-label="Weekly keepsake stamps">
             {Array.from({ length: 5 }, (_, index) => (
-              <li key={index} data-stamp={litDaysThisWeek(save.hub.cleared, view.today).length > index ? "yes" : "no"} />
+              <li key={index} data-stamp={litDaysThisWeek(save.hub.cleared, view.today).length > index ? "yes" : "no"}>
+                <img src="/art/v1/cards/card-ember2048@1x.webp" alt="" />
+              </li>
             ))}
           </ol>
           <p class="help">{save.hub.weeklyStamps.includes(isoWeek(view.today)) ? "Keepsake stamp earned. No Coins." : `${Math.min(5, litDaysThisWeek(save.hub.cleared, view.today).length)} of 5 days lit`}</p>
@@ -231,7 +235,7 @@ export function Home(): JSX.Element {
           if (avenue.id === "blockgame") {
             return (
               <button key={avenue.id} type="button" class="avenue avenue-wide" data-avenue={avenue.id} onClick={() => openAvenue(avenue.id)}>
-                <SlotArt art={avenue.art} glyph={avenue.glyph} fallback={avenue.fallback} />
+                <SlotArt art={avenue.art} glyph={avenue.glyph} fallback={avenue.fallback} wide />
                 <span class="avenue-copy">
                   <span class="avenue-name">{AVENUE_NAME[avenue.id]}</span>
                   <span class="avenue-hook">{avenue.hook}</span>
@@ -257,21 +261,19 @@ export function Home(): JSX.Element {
         })}
       </div>
       <div class="hub-cards">
-        <article class="hub-card" data-card="glade">
-          <img src="/art/v1/glyphs/glyph-glade.svg" alt="" width="24" height="24" />
-          <span>
-            <strong>Glade Search</strong>
-            <span class="help">A search through the garden, later.</span>
-          </span>
-          <span class="status soon">Coming soon</span>
-        </article>
         <button type="button" class="hub-card" data-card="story" onClick={() => go({ name: "story" })}>
-          <img src="/art/v1/glyphs/glyph-mirrorwick.svg" alt="" width="24" height="24" />
-          <span><strong>Mirrorwick Story</strong><span class="help">{save.hub.mirrorwick.storyCleared} of 200 lit.</span></span>
+          <img src="/art/v1/glyphs/glyph-mirrorwick.svg" alt="" width="28" height="28" />
+          <span>
+            <strong>Mirrorwick Story</strong>
+            <span class="help">{save.hub.mirrorwick.storyCleared >= 200 ? "All 200 lit" : `Level ${save.hub.mirrorwick.storyCleared + 1} next`}</span>
+          </span>
         </button>
         <button type="button" class="hub-card" data-card="sprint" onClick={() => go({ name: "sprint" })}>
-          <img src="/art/v1/glyphs/glyph-almanac.svg" alt="" width="24" height="24" />
-          <span><strong>Theme Sprint</strong><span class="help">One free set each Hub day.</span></span>
+          <img src="/art/v1/glyphs/glyph-stonebook.svg" alt="" width="28" height="28" />
+          <span>
+            <strong>Theme Sprint</strong>
+            <span class="help">{save.account.isAllAccessMember ? "All-Access sets ready" : save.hub.almanac.sprintDay === view.today && save.hub.almanac.sprintsToday >= 1 ? "Used today" : "Free set ready"}</span>
+          </span>
         </button>
       </div>
       <BottomNav />
@@ -304,24 +306,42 @@ export function CoinsScreen(): JSX.Element {
 export function StoryScreen(): JSX.Element {
   const { save } = useSnap();
   const cleared = save.hub.mirrorwick.storyCleared;
-  const openThrough = Math.min(200, Math.max(12, cleared + 1));
+  const current = Math.min(200, cleared + 1);
+  const openThrough = Math.min(200, Math.max(16, cleared + 6));
+  const currentRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    currentRef.current?.scrollIntoView({ block: "center", inline: "nearest" });
+  }, [current]);
   return (
-    <main class="screen" data-screen="story">
+    <main class="screen story-screen" data-screen="story">
       <TopBar title="Mirrorwick Story" onBack={() => go({ name: "home" })} />
-      <p class="help">{cleared} of 200 levels lit. Seafoam arrives at level 56.</p>
+      <p class="help" data-story-progress="yes">{cleared} of 200 levels lit. Seafoam arrives at level 56.</p>
       <ol class="level-map" data-level-map="yes">
         {Array.from({ length: openThrough }, (_, index) => {
           const level = index + 1;
-          const state = level <= cleared ? "lit" : level === cleared + 1 ? "current" : "locked";
+          const state = level <= cleared ? "lit" : level === current ? "current" : "locked";
           return (
-            <li key={level}>
-              <button type="button" data-hit data-level={level} data-state={state} disabled={state === "locked"} onClick={() => go({ name: "mirrorwick", mode: "story", level })}>
+            <li key={level} data-side={level % 2 === 0 ? "right" : "left"}>
+              <button
+                ref={state === "current" ? currentRef : undefined}
+                type="button"
+                data-hit
+                data-level={level}
+                data-state={state}
+                disabled={state === "locked"}
+                onClick={() => go({ name: "mirrorwick", mode: "story", level })}
+              >
                 {level}
               </button>
             </li>
           );
         })}
       </ol>
+      <div class="story-sticky">
+        <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "mirrorwick", mode: "story", level: current })}>
+          {cleared > 0 ? `Play level ${current}` : "Play level 1"}
+        </button>
+      </div>
     </main>
   );
 }
@@ -329,30 +349,44 @@ export function StoryScreen(): JSX.Element {
 export function BottomNav(): JSX.Element {
   return (
     <nav class="bottom-nav" aria-label="Hub" data-actions>
-      <button type="button" data-hit onClick={() => go({ name: "home" })}>Hub</button>
-      <button type="button" data-hit onClick={() => go({ name: "customize" })}>Wardrobe</button>
-      <button type="button" data-hit onClick={() => go({ name: "stats" })}>Ledger</button>
-      <button type="button" data-hit onClick={() => go({ name: "settings" })}>Settings</button>
+      <button type="button" data-hit onClick={() => go({ name: "home" })}>
+        <img src="/art/v1/glyphs/glyph-lanternskin.svg" alt="" width="22" height="22" />
+        Hub
+      </button>
+      <button type="button" data-hit onClick={() => go({ name: "customize" })}>
+        <img src="/art/v1/glyphs/glyph-wardrobe.svg" alt="" width="22" height="22" />
+        Wardrobe
+      </button>
+      <button type="button" data-hit onClick={() => go({ name: "stats" })}>
+        <img src="/art/v1/glyphs/glyph-stonebook.svg" alt="" width="22" height="22" />
+        Ledger
+      </button>
+      <button type="button" data-hit onClick={() => go({ name: "settings" })}>
+        <img src="/art/v1/glyphs/glyph-theme.svg" alt="" width="22" height="22" />
+        Settings
+      </button>
     </nav>
   );
 }
 
-export function SlotArt(props: { art: { file: string; alt: string; focal: { x: number; y: number } }; glyph: string; fallback: string }): JSX.Element {
+export function SlotArt(props: { art: { file: string; alt: string; focal: { x: number; y: number } }; glyph: string; fallback: string; wide?: boolean }): JSX.Element {
   const [failed, setFailed] = useState(false);
   const base = `/art/v1/cards/${props.art.file}`;
+  const fyrn = props.art.file.startsWith("card-fyrn");
+  const max = props.wide ? "2x" : "3x";
   if (!failed) {
     return (
       <span class={`avenue-art ${props.fallback}`}>
         <img class="avenue-blur" src={`${base}@1x.webp`} alt="" aria-hidden="true" />
         <picture>
-          <source type="image/avif" srcSet={`${base}@1x.avif 1x, ${base}@2x.avif 2x, ${base}@3x.avif 3x`} />
-          <source type="image/webp" srcSet={`${base}@1x.webp 1x, ${base}@2x.webp 2x, ${base}@3x.webp 3x`} />
-          {props.art.file === "card-fyrn" && <source type="image/jpeg" srcSet={`${base}@1x.jpg 1x, ${base}@2x.jpg 2x, ${base}@3x.jpg 3x`} />}
+          <source type="image/avif" srcSet={props.wide ? `${base}@1x.avif 1x, ${base}@2x.avif 2x` : `${base}@1x.avif 1x, ${base}@2x.avif 2x, ${base}@3x.avif 3x`} />
+          <source type="image/webp" srcSet={props.wide ? `${base}@1x.webp 1x, ${base}@2x.webp 2x` : `${base}@1x.webp 1x, ${base}@2x.webp 2x, ${base}@3x.webp 3x`} />
+          {fyrn && <source type="image/jpeg" srcSet={props.wide ? `${base}@1x.jpg 1x, ${base}@2x.jpg 2x` : `${base}@1x.jpg 1x, ${base}@2x.jpg 2x, ${base}@3x.jpg 3x`} />}
           <img
-            src={props.art.file === "card-fyrn" ? `${base}@2x.jpg` : `${base}@2x.webp`}
+            src={fyrn ? `${base}@${max}.jpg` : `${base}@2x.webp`}
             alt={props.art.alt}
             class="avenue-photo"
-            style={{ objectPosition: `${props.art.focal.x * 100}% ${props.art.focal.y * 100}%` }}
+            style={{ objectPosition: props.wide ? "center bottom" : `${props.art.focal.x * 100}% ${props.art.focal.y * 100}%` }}
             onLoad={(event) => event.currentTarget.classList.add("in")}
             ref={(img) => {
               if (img?.complete && img.naturalWidth > 0) img.classList.add("in");

@@ -23,7 +23,8 @@ import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { getSave, go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
-import { coverageDates, earliestCleared } from "../hub/light";
+import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
@@ -227,6 +228,34 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
   const share = shareText(run, layout.name);
   const perk = isAdFree(save.account, "starpeaks");
   const freeUndo = props.mode === "daily" ? 1 : perk ? 3 : 1;
+  if (run.won && !holdBoard) {
+    const streak = hubSnapshot({ today, cleared: save.hub.cleared, covered: cover(save, today) }).streaks.starpeaks.current;
+    return (
+      <ResultsLayout
+        screen="starpeaks"
+        title={AVENUE_NAME.starpeaks}
+        headline="Peak cleared"
+        subline={`${run.starsLeft ?? 0} stars left`}
+        keepsake={<KeepsakeArt src="/art/v1/cards/card-starpeaks@2x.webp" alt="" />}
+        stats={[
+          { label: "Stars left", value: String(run.starsLeft ?? 0) },
+          { label: "Par", value: String(run.par) },
+          { label: "Best streak", value: String(run.maxStreak) },
+        ]}
+        lantern={lanternProgressLine(save, today)}
+        streak={streak}
+        share={share}
+        mode={props.mode}
+        attrs={{ "data-won": "yes", "data-result": "win" }}
+        header={<TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />}
+      >
+        {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
+        <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
+        {props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+      </ResultsLayout>
+    );
+  }
   return (
     <main class="screen sp-play" data-theme-skin={snowberry ? "snowberry" : "default"} data-screen="starpeaks" data-mode={props.mode} data-layout={run.layout} data-top={run.topRank} data-stars={stars} data-removed={run.removed.join(",")} data-won={run.won ? "yes" : "no"}>
       <TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />
@@ -308,27 +337,14 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         <button class="play-btn ghost" type="button" data-hit onClick={hint}>Hint</button>
         {props.mode !== "daily" && <button class="play-btn ghost" type="button" data-hit disabled={run.won} onClick={rescue}>+3 stars · 75</button>}
       </div>}
-      {(run.won || run.over) && !holdBoard && (
+      {run.over && !run.won && !holdBoard && (
         <div class="scrim solid" role="presentation">
-          <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
-            <h2 id="sp-end" data-headline>{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
-            {run.won ? (
-              <>
-                <p class="result-meta" data-headline>Par {run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
-                {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
-                {run.maxStreak >= 3 && <p class="help">Peak cleared</p>}
-                {run.seals > 0 && <p class="seal-row celebrate" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
-                <div class="results-keepsake" data-keepsake="yes"><img class="keepsake-art" src="/art/v1/cards/card-starpeaks@2x.webp" alt="" width="160" height="120" /></div>
-                <pre class="share-card share-card-offscreen" data-share-card="text">{share}</pre>
-              </>
-            ) : (
-              <p class="help">{layout.n - run.removed.length} cards to go.</p>
-            )}
+          <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result="loss">
+            <h2 id="sp-end" data-headline>The sky goes quiet</h2>
+            <p class="help">{layout.n - run.removed.length} cards to go.</p>
             <div class="result-actions" data-actions>
-              {run.won && <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>}
-              {run.won && props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}
-              {run.undo && !run.won && <button class="play-btn wide ghost" type="button" data-hit onClick={undo}>Undo</button>}
-              {!run.won && props.mode !== "daily" && <button class="play-btn wide" type="button" data-hit onClick={rescue}>+3 stars · 75</button>}
+              {run.undo && <button class="play-btn wide ghost" type="button" data-hit onClick={undo}>Undo</button>}
+              {props.mode !== "daily" && <button class="play-btn wide" type="button" data-hit onClick={rescue}>+3 stars · 75</button>}
               <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>{props.mode === "endless" ? "New run" : "Try again"}</button>
               <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
             </div>
