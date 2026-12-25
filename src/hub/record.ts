@@ -1,5 +1,6 @@
 import { applyEvents, dailyCoin, dailyCoinCap, earn, type AccountState, type GameEvent } from "./account";
 import type { AvenueId } from "./avenues";
+import { BLOCKGAME_ENABLED } from "../games/blockgame/flag";
 import { clearDaily } from "./light";
 import type { HubState } from "./state";
 
@@ -13,6 +14,7 @@ const AVENUE_METRIC: Record<AvenueId, string> = {
   starpeaks: "starpeaks.daily_constellations_cleared_total",
   ember: "ember2048.daily_targets_reached_total",
   almanac: "almanac.daily_completed_total",
+  blockgame: "blockgame.daily_targets_reached_total",
 };
 
 /** First daily clear of an avenue on a date lights the hub and pays Coins, capped per day. */
@@ -24,7 +26,10 @@ export function applyDailyClear(books: DailyBooks, date: string, avenue: AvenueI
   let account = pay > 0 ? earn(books.account, pay, `daily:${avenue}`, at) : books.account;
   const seen = new Set<string>();
   for (const list of Object.values(result.cleared)) {
-    for (const id of list) seen.add(id);
+    for (const id of list) {
+      if (id === "blockgame" && !BLOCKGAME_ENABLED) continue;
+      seen.add(id);
+    }
   }
   const events: GameEvent[] = [
     { metric: "hub.daily_activities_completed_total", amount: 1 },

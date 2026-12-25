@@ -13,6 +13,7 @@ export const AVENUE_NAME = {
   starpeaks: names.starpeaks,
   ember: names.ember,
   almanac: names.almanac,
+  blockgame: names.blockgame,
 } as const;
 
 export function customizationName(key: string): string {

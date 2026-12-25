@@ -1,5 +1,31 @@
 import type { AvenueId } from "./avenues";
 
+export interface BlockSlot {
+  daily: unknown | null;
+  endless: unknown | null;
+  endlessBestScore: number;
+  endlessBestCombo: number;
+  endlessBestLines: number;
+  dailyBestScore: number;
+  endlessStarts: number;
+  dailyTierDay: string | null;
+  dailyBestTier: number;
+}
+
+export function emptyBlockSlot(): BlockSlot {
+  return {
+    daily: null,
+    endless: null,
+    endlessBestScore: 0,
+    endlessBestCombo: 0,
+    endlessBestLines: 0,
+    dailyBestScore: 0,
+    endlessStarts: 0,
+    dailyTierDay: null,
+    dailyBestTier: 0,
+  };
+}
+
 export interface EmberSlot {
   best: number;
   pureClears: number;
@@ -36,6 +62,7 @@ export interface HubState {
   mirrorwick: MirrorwickSlot;
   starpeaks: StarpeaksSlot;
   almanac: AlmanacSlot;
+  blockgame: BlockSlot;
 }
 
 export function emptyHub(): HubState {
@@ -48,10 +75,11 @@ export function emptyHub(): HubState {
     mirrorwick: { solved: 0, run: null },
     starpeaks: { best: 0, journeyLevel: 1, daily: null, journey: null, endless: null },
     almanac: { taught: false, daily: null },
+    blockgame: emptyBlockSlot(),
   };
 }
 
-const AVENUES = new Set<AvenueId>(["mirrorwick", "starpeaks", "ember", "almanac"]);
+const AVENUES = new Set<AvenueId>(["mirrorwick", "starpeaks", "ember", "almanac", "blockgame"]);
 
 export function mergeHub(raw: unknown): HubState {
   const base = emptyHub();
@@ -69,6 +97,7 @@ export function mergeHub(raw: unknown): HubState {
   const mirrorwick = row.mirrorwick && typeof row.mirrorwick === "object" ? row.mirrorwick : null;
   const starpeaks = row.starpeaks && typeof row.starpeaks === "object" ? row.starpeaks : null;
   const almanac = row.almanac && typeof row.almanac === "object" ? row.almanac : null;
+  const blockgame = row.blockgame && typeof row.blockgame === "object" ? row.blockgame : null;
   return {
     cleared,
     credited: Array.isArray(row.credited) ? row.credited.filter((id) => typeof id === "string") : [],
@@ -94,6 +123,12 @@ export function mergeHub(raw: unknown): HubState {
     almanac: {
       taught: almanac?.taught === true,
       daily: almanac?.daily ?? null,
+    },
+    blockgame: {
+      ...emptyBlockSlot(),
+      ...(blockgame ?? {}),
+      daily: blockgame?.daily ?? null,
+      endless: blockgame?.endless ?? null,
     },
   };
 }

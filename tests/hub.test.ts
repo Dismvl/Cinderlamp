@@ -20,7 +20,7 @@ import { emptyHub } from "../src/hub/state";
 import { evaluateHubLight, hubSnapshot, mirrorwickForgive, singleStreak } from "../src/hub/light";
 import { AVENUE_NAME } from "../src/ui/names";
 import { memoryStorage } from "../src/game/store";
-import { ACHIEVEMENTS } from "../src/hub/account";
+import { ACHIEVEMENTS, achievementById } from "../src/hub/account";
 import { CATALOG } from "../src/hub/catalog";
 
 const future: Customization = {
@@ -117,8 +117,9 @@ describe("account coins and achievements", () => {
     account = applyEvent(account, { metric: "ember2048.endless_highest_tile", amount: 512 }, at);
     expect(progressOf(account, "e2_reach_512").status).toBe("claimed");
     expect(account.coins).toBe(75);
-    expect(ACHIEVEMENTS).toHaveLength(16);
+    expect(ACHIEVEMENTS).toHaveLength(19);
     expect(visibleAchievements(account)).toHaveLength(16);
+    expect(achievementById("hub_garden_tour")?.target).toBe(4);
     expect(claim(account, "e2_first_target", at).ok).toBe(false);
   });
 });

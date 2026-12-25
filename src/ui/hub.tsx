@@ -7,6 +7,7 @@ import { go, updateSave, useSnap } from "../game/store";
 import { costFor } from "../hub/account";
 import { AVENUES, type AvenueId } from "../hub/avenues";
 import { coverageDates, earliestCleared, hubSnapshot, type HubSnapshot } from "../hub/light";
+import { BLOCKGAME_ENABLED } from "../games/blockgame/flag";
 import { AVENUE_NAME, PRODUCT } from "./names";
 import { TopBar } from "./shell";
 
@@ -46,7 +47,19 @@ function homeModel(save: SaveV2, today: string): HubSnapshot {
   return hubSnapshot({ today, cleared: save.hub.cleared, covered });
 }
 
+const REST_LINE: Record<AvenueId, string> = {
+  mirrorwick: "Your reflection rests",
+  starpeaks: "Your stars rest",
+  ember: "Your ember rests",
+  almanac: "Your almanac rests",
+  blockgame: "Your embers rest",
+};
+
 function openAvenue(id: AvenueId): void {
+  if (id === "blockgame") {
+    go({ name: "blockgame", mode: "daily" });
+    return;
+  }
   if (id === "almanac") {
     go({ name: "almanac" });
     return;
@@ -67,7 +80,8 @@ export function Home(): JSX.Element {
   const model = homeModel(save, view.today);
   const hour = new Date().getHours();
   const done = new Set(save.hub.cleared[view.today] ?? []);
-  const readyLeft = AVENUES.filter((avenue) => avenue.ready && !done.has(avenue.id));
+  const lineup = AVENUES.filter((avenue) => avenue.id !== "blockgame" || BLOCKGAME_ENABLED);
+  const readyLeft = lineup.filter((avenue) => avenue.ready && !done.has(avenue.id));
   const showHandoff = done.size === 1 && readyLeft.length > 0 && save.hub.handoffDismissedOn !== view.today;
   const next = readyLeft[0];
   return (
@@ -108,12 +122,25 @@ export function Home(): JSX.Element {
         </section>
       )}
       <WeekRow today={view.today} cleared={save.hub.cleared} covered={homeCovered(save, view.today)} />
-      {homeCovered(save, view.today).has(addDays(view.today, -1)) && !(save.hub.cleared[addDays(view.today, -1)] ?? []).includes("ember") && (save.hub.cleared[addDays(view.today, -2)] ?? []).includes("ember") && (
-        <section class="panel" data-ember-rest="yes">
-          <p>Your ember rests</p>
-          <p class="help">It will warm again whenever you return.</p>
-        </section>
-      )}
+      {(() => {
+        const yesterday = addDays(view.today, -1);
+        const avenue = model.primary;
+        const had = Object.entries(save.hub.cleared).some(([date, list]) => date < yesterday && list.includes(avenue));
+        const missed = !(save.hub.cleared[yesterday] ?? []).includes(avenue);
+        if (!had || !missed || yesterday >= view.today) return null;
+        const covered = homeCovered(save, view.today).has(yesterday);
+        return covered ? (
+          <section class="panel" data-ember-rest="yes" data-rest={avenue}>
+            <p>{REST_LINE[avenue]}</p>
+            <p class="help">It will warm again whenever you return.</p>
+          </section>
+        ) : (
+          <section class="panel" data-fresh-start="yes">
+            <p>A fresh start</p>
+            <p class="help">Every streak begins with one quiet day.</p>
+          </section>
+        );
+      })()}
       {showHandoff && next && (
         <section class="panel handoff">
           <p>
@@ -144,7 +171,7 @@ export function Home(): JSX.Element {
       </div>
       {model.light.fullToday && <p class="full-note">Full Lantern · every light is on. Any two dailies today.</p>}
       <div class="avenue-grid">
-        {AVENUES.map((avenue) => {
+        {lineup.map((avenue) => {
           const lit = done.has(avenue.id);
           const played = model.streaks[avenue.id].best > 0;
           const status = !avenue.ready ? "Coming soon" : lit ? "Cleared" : "Play";

@@ -1,4 +1,4 @@
-export type AvenueId = "mirrorwick" | "starpeaks" | "ember" | "almanac";
+export type AvenueId = "mirrorwick" | "starpeaks" | "ember" | "almanac" | "blockgame";
 
 export interface AvenueArt {
   file: string;
@@ -68,6 +68,19 @@ export const AVENUES: readonly AvenueDef[] = [
     },
     glyph: "/art/v1/glyphs/glyph-almanac.svg",
     fallback: "fallback-almanac",
+  },
+  {
+    id: "blockgame",
+    hook: "Kindle a row or a column.",
+    ready: true,
+    image: null,
+    art: {
+      file: "card-blockgame",
+      alt: "Placeholder hearth board.",
+      focal: { x: 0.5, y: 0.5 },
+    },
+    glyph: "/art/v1/glyphs/glyph-ember2048.svg",
+    fallback: "fallback-ember",
   },
 ];
 

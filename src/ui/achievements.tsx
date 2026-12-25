@@ -25,6 +25,7 @@ const SCOPE_NAME: Record<string, string> = {
   starpeaks: AVENUE_NAME.starpeaks,
   ember2048: AVENUE_NAME.ember,
   almanac: AVENUE_NAME.almanac,
+  blockgame: AVENUE_NAME.blockgame,
 };
 
 export function Achievements(): JSX.Element {

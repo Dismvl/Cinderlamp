@@ -9,6 +9,7 @@ export const PRICING = {
     starpeaks: 2.99,
     ember: 2.99,
     almanac: 2.99,
+    blockgame: 2.99,
   },
   themeMin: 1.99,
   themeMax: 2.99,

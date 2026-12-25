@@ -206,6 +206,39 @@ h1, h2, .greeting, .streak-num, .top-title {
   display: flex; justify-content: center; pointer-events: none;
   padding: 0 16px;
 }
+.blockgame { padding-bottom: 24px; }
+.bg-score { display: flex; justify-content: space-between; gap: 8px; padding: 8px 13px; font-variant-numeric: tabular-nums; }
+.bg-meter { height: 8px; margin: 0 13px 8px; border-radius: 99px; background: var(--c-surface-2); overflow: hidden; }
+.bg-meter span { display: block; height: 100%; background: var(--c-primary); }
+.bg-board {
+  width: 352px; height: 352px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(8, 44px); grid-template-rows: repeat(8, 44px);
+  padding: 6px; box-sizing: content-box;
+  background: var(--c-surface); border: 1px solid var(--c-border-subtle); border-radius: 12px;
+}
+.bg-cell {
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  border: 1px solid var(--c-border-subtle); background: transparent; padding: 0;
+}
+.bg-cell.filled { background: #c9845a; border-style: solid; }
+.bg-cell.dew { box-shadow: inset 0 0 0 2px #9ad7f0; }
+.bg-cell.ghost { outline: 2px dashed #f3a97a; outline-offset: -4px; }
+.bg-cell.blocked { outline: 2px dotted #afc4c4; outline-offset: -4px; }
+.bg-tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 13px; }
+.bg-slot {
+  min-height: 124px; min-width: 44px; border-radius: 12px;
+  border: 1px solid var(--c-border); background: var(--c-surface-2); color: var(--c-text);
+}
+.bg-slot.on { outline: 2px solid var(--c-primary); }
+.bg-piece { display: grid; grid-auto-rows: 16px; grid-auto-columns: 16px; justify-content: center; gap: 2px; font-size: 12px; }
+.bg-banner { margin: 8px 13px; padding: 8px 12px; border-radius: 12px; background: var(--c-surface-2); }
+.bg-flames { list-style: none; padding: 0; display: grid; gap: 8px; }
+.bg-flames li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.bg-flames li[data-stage="outline"] { opacity: 0.45; }
+.bg-flame { display: inline-block; background: var(--c-primary); }
+.bg-flame.shape-1 { width: 10px; height: 16px; border-radius: 10px 10px 4px 4px; }
+.bg-flame.shape-2 { width: 16px; height: 18px; border-radius: 12px 12px 3px 3px; box-shadow: 0 4px 0 #c9845a; }
+.bg-flame.shape-3 { width: 22px; height: 24px; border-radius: 14px 14px 4px 4px; box-shadow: 0 0 0 3px rgba(243, 169, 122, 0.35); }
 .toast {
   min-height: 48px;
   display: flex;

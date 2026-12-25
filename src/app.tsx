@@ -10,6 +10,7 @@ import { CoinsScreen, Home, StoryScreen } from "./ui/hub";
 import { StarpeaksScreen } from "./ui/starpeaks";
 import { MirrorwickScreen } from "./ui/mirrorwick";
 import { BLOCKGAME_ENABLED } from "./games/blockgame/flag";
+import { BlockgameScreen } from "./ui/blockgame";
 import { Paywall } from "./ui/paywall";
 import { LiveConfirm } from "./ui/play";
 import { DistrictsStub, HowTo, Settings, Stats, Toast } from "./ui/shell";
@@ -50,7 +51,7 @@ export function App(): JSX.Element {
       {route.name === "ember" && <EmberScreen mode={route.mode} />}
       {route.name === "ember-result" && <EmberScreen mode={route.mode} result />}
       {route.name === "mirrorwick" && <MirrorwickScreen />}
-      {route.name === "blockgame" && BLOCKGAME_ENABLED && <main class="screen" data-screen="blockgame" />}
+      {route.name === "blockgame" && BLOCKGAME_ENABLED && <BlockgameScreen mode={route.mode} />}
       {sheet === "confirm-live" && <LiveConfirm />}
       <Toast />
     </div>

@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { addDays, formatLongDate } from "../core/time";
 import { closePaywall, showToast, useSnap, type PaywallReason } from "../game/store";
 import { PRICING, usd } from "../hub/pricing";
+import { BLOCKGAME_ENABLED } from "../games/blockgame/flag";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
@@ -71,6 +72,7 @@ export function Paywall(props: { reason: PaywallReason }): JSX.Element {
           <li>{AVENUE_NAME.starpeaks} {usd(PRICING.noAds.starpeaks)}</li>
           <li>{AVENUE_NAME.ember} {usd(PRICING.noAds.ember)}</li>
           <li>{AVENUE_NAME.almanac} {usd(PRICING.noAds.almanac)}</li>
+          {BLOCKGAME_ENABLED && <li>{AVENUE_NAME.blockgame} {usd(PRICING.noAds.blockgame)} · included in All-Access</li>}
         </ul>
       </section>
       <section class="panel">

@@ -33,7 +33,7 @@ export type RouteName =
   | { name: "starpeaks"; mode: "daily" | "journey" | "endless" }
   | { name: "almanac" }
   | { name: "mirrorwick"; mode: "daily" | "practice" }
-  | { name: "blockgame" }
+  | { name: "blockgame"; mode: "daily" | "endless" }
   | { name: "coins" }
   | { name: "story" };
 

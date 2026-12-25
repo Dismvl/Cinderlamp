@@ -140,7 +140,7 @@ test("ember results show the moves, the par, and a pure clear", async ({ page })
   await settleFade(page, ".result-enter");
   await expect(page.locator(".ember-result-score")).toHaveText(String(moveFloor(date)));
   await expect(page.locator(".share-card")).toContainText(`${moveFloor(date)} moves`);
-  await expect(page.locator(".pure-badge")).toHaveText("✦ Pure");
+  await expect(page.locator(".pure-badge")).toHaveText("✦ Pure run");
   await expect(page.locator(".share-card")).toContainText("moves");
   await shot(page, "ember-results-390");
   await page.setViewportSize({ width: 1440, height: 900 });

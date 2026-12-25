@@ -1,4 +1,6 @@
 import achievementsRaw from "./achievements-v1.json";
+import blockAddon from "./achievements-block-addon.json";
+import { BLOCKGAME_ENABLED } from "../games/blockgame/flag";
 import costsRaw from "./costs.json";
 import { activeId, canonicalId, CATALOG, defaultActive, isUnlockedEntry, itemById, type Customization, type UnlockOptions } from "./catalog";
 
@@ -62,11 +64,16 @@ export interface GameEvent {
 }
 
 function modeOf(metric: string): ProgressMode {
-  if (metric.includes("highest") || metric.includes("distinct")) return "reach";
+  if (metric.includes("highest") || metric.includes("distinct") || metric.includes("max_combo")) return "reach";
   return "count";
 }
 
-const FILE = achievementsRaw as { achievements: AchievementFileItem[] };
+const FILE = {
+  achievements: [
+    ...(achievementsRaw as { achievements: AchievementFileItem[] }).achievements,
+    ...(blockAddon as { achievements: AchievementFileItem[] }).achievements,
+  ],
+};
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = FILE.achievements.map((item) => ({
   id: item.id,
@@ -81,7 +88,14 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = FILE.achievements.map((it
   reward: item.reward_coins,
   tier: item.tier,
   hidden: item.hidden,
-}));
+})).map((item) => {
+  if (item.id !== "hub_garden_tour" || BLOCKGAME_ENABLED) return item;
+  return {
+    ...item,
+    target: 4,
+    description: "Complete a daily in each of the 4 Hub games.",
+  };
+});
 
 const ACH_BY_ID = new Map(ACHIEVEMENTS.map((item) => [item.id, item]));
 const LEDGER_CAP = costsRaw.ledgerCap;
@@ -244,7 +258,7 @@ export function progressOf(account: AccountState, id: string): AchievementProgre
 }
 
 export function visibleAchievements(account: AccountState): AchievementDef[] {
-  return ACHIEVEMENTS.filter((def) => !def.hidden || progressOf(account, def.id).status !== "locked");
+  return ACHIEVEMENTS.filter((def) => (BLOCKGAME_ENABLED || def.scope !== "blockgame") && (!def.hidden || progressOf(account, def.id).status !== "locked"));
 }
 
 export function selectCustomization(account: AccountState, id: string, opts?: UnlockOptions): { account: AccountState; ok: boolean } {
