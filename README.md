@@ -1,20 +1,14 @@
 # Cinderlamp
 
-Cosy garden-at-night daily puzzle hub with five games (Mirrorwick, Starpeaks, Ember 2048, Almanac, Fyrn).
+Updated build with retention improvements (bandit feedback, streak toasts, week progress).
 
-## Current state (secure baseline)
-- Full production build recovered from Netlify source zip and committed here.
-- Private GitHub repository is now the source of truth.
-- Minified Preact + Vite bundle (`assets/index-B42aNkU7.js`).
-- Ready for continuous deployment once the Netlify site is linked to this repo.
+## Playable version
+The latest improved static build is available as a zip in the workspace artifacts.
+Deploy the contents of the `cinderlamp` folder to Netlify (or any static host) to play.
 
-## Next steps for long-term security & development
-1. In Netlify dashboard: Site configuration → Build & deploy → Continuous deployment → Link this GitHub repository.
-2. Future changes are made via Git commits (history, rollbacks, collaboration).
-3. Optionally rebuild a clean source project (Preact/Vite) and replace the minified bundle.
-
-## Known issues from analysis
-- Some achievements never update
-- Mirrorwick "Buy 3 & rewind" only gives 1
-- Starpeaks undo issues
-- Placeholder payment/ad buttons
+Key additions:
+- Contextual bandit re-engagement rewards
+- Streak milestone messages
+- Week progress tracking & toasts
+- Mirrorwick rewind fix
+- Client-side retention event log
