@@ -1,4 +1,15 @@
-/* Retention polish */
-.play-btn { transition: transform .12s ease, box-shadow .12s ease; }
-.play-btn:active { transform: scale(0.97); }
-.app { --toast-bg: #1e3340; }
+/* Diverse visual polish */
+:root {
+  --accent: #ffb74d;
+  --glow: #ff9800;
+}
+.app {
+  transition: background 0.6s ease, color 0.4s ease;
+}
+.play-btn, button {
+  box-shadow: 0 0 12px var(--glow, #ff9800);
+  transition: transform 0.12s ease, box-shadow 0.2s ease;
+}
+.play-btn:hover, button:hover {
+  box-shadow: 0 0 20px var(--glow, #ff9800);
+}
