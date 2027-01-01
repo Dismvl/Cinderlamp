@@ -18,6 +18,11 @@ test("All-Access can open a past daily from the archive", async ({ page }) => {
   });
   await page.goto("/");
   await page.getByRole("button", { name: "Ledger" }).click();
+  await expect(page.locator("[data-insights='yes']")).toContainText("Insights");
+  for (const root of roots) {
+    mkdirSync(root, { recursive: true });
+    await page.screenshot({ path: `${root}/r10-ledger-insights-390.png` });
+  }
   await page.getByRole("button", { name: "Past dailies" }).click();
   await expect(page.locator("[data-screen='archive']")).toBeVisible();
   await expect(page.locator("[data-screen='archive']")).toContainText("Replay a past daily");

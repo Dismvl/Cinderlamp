@@ -5,6 +5,7 @@ import { THEMES } from "../core/themes";
 import { accessLabel, themeIdOf, visibleItems } from "../hub/catalog";
 import { heldDayFor } from "../hub/hold";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { litDaysThisWeek } from "../hub/weekly";
 import { usd } from "../hub/pricing";
 import { chooseCustomization, closeHelp, dismissToast, go, markHowToSeen, openPaywall, patchSettings, updateSave, useSnap } from "../game/store";
 import { AVENUE_NAME, PRODUCT, PUZZLE_NAME } from "./names";
@@ -204,6 +205,19 @@ export function Stats(): JSX.Element {
         ))}
       </section>
       <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "archive" })}>Past dailies</button>
+      {save.account.isAllAccessMember ? (
+        <section class="panel" data-insights="yes">
+          <h2>Insights</h2>
+          <div class="stat-row">
+            <Stat k="Lit this week" v={litDaysThisWeek(save.hub.cleared, view.today).length} />
+            <Stat k="Full Lanterns" v={full} />
+            <Stat k="Best streak" v={Math.max(...Object.values(model.streaks).map((streak) => streak.best))} />
+          </div>
+          <p class="help">Archive replays stay practice. These counts use daily clears only.</p>
+        </section>
+      ) : (
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => openPaywall("all-access")}>Insights with All-Access</button>
+      )}
       <p class="help">Streaks on the hub are counted from each game's own dailies. Endless scores stay on that game.</p>
     </main>
   );
