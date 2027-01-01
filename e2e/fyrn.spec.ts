@@ -116,6 +116,46 @@ test("Fyrn hub card and daily play stills", async ({ page }) => {
   await openDaily(page);
   await expect(page.locator(".fyrn-wordmark")).toBeVisible();
   await expect(page.locator("[data-combo]")).toContainText("Combo ×1.0");
+  const coal = await page.locator(".bg-board .bg-coal").first().evaluate((node) => {
+    const el = node as HTMLElement;
+    const style = getComputedStyle(el);
+    const glow = getComputedStyle(el, "::before");
+    const crack = el.querySelector(".bg-crack path");
+    const glyph = el.querySelector(".bg-glyph");
+    const shape = glyph?.querySelector("circle, path, rect");
+    return {
+      radius: style.borderRadius,
+      shadow: style.boxShadow,
+      glow: glow.backgroundImage,
+      pattern: style.backgroundImage,
+      crackStroke: crack?.getAttribute("stroke"),
+      crackWidth: crack?.getAttribute("stroke-width"),
+      crackOpacity: crack?.getAttribute("opacity"),
+      glyphW: glyph ? getComputedStyle(glyph).width : "",
+      glyphH: glyph ? getComputedStyle(glyph).height : "",
+      stroke: shape ? getComputedStyle(shape).stroke : "",
+      strokeWidth: shape ? getComputedStyle(shape).strokeWidth : "",
+      fill: shape ? getComputedStyle(shape).fill : "",
+      tone: style.backgroundColor,
+    };
+  });
+  expect(coal.radius).toBe("9px");
+  expect(coal.shadow).toContain("rgb(36, 29, 24)");
+  expect(coal.shadow).toContain("rgba(18, 12, 8, 0.55)");
+  expect(coal.shadow).toContain("rgba(255, 245, 220, 0.22)");
+  expect(coal.glow).toContain("42% 38%");
+  expect(coal.glow).toContain("rgba(255, 245, 220, 0.28)");
+  expect(coal.pattern).toContain("rgba(23, 17, 31, 0.16)");
+  expect(coal.crackStroke).toBe("#3B281E");
+  expect(coal.crackWidth).toBe("1.5");
+  expect(coal.crackOpacity).toBe("0.38");
+  expect(coal.glyphW).toBe("18px");
+  expect(coal.glyphH).toBe("18px");
+  expect(coal.stroke).toBe("rgb(23, 17, 31)");
+  expect(coal.strokeWidth).toBe("2.25px");
+  expect(coal.fill).toBe("none");
+  expect(["rgb(214, 105, 117)", "rgb(92, 128, 210)", "rgb(249, 220, 88)", "rgb(148, 226, 225)"]).toContain(coal.tone);
+  await page.locator(".bg-board").screenshot({ path: "/opt/cursor/artifacts/hub-previews/r10-fyrn-coal-390.png" });
   await shot(page, "fyrn-daily-play-390");
 });
 

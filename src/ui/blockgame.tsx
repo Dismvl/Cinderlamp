@@ -403,7 +403,7 @@ function Coal(props: { tone: string; glyph: string; mini?: boolean }): JSX.Eleme
 }
 
 function WaxGlyph(props: { name: string }): JSX.Element {
-  const stroke = { fill: "none", stroke: "#17111F", strokeWidth: 2.25 };
+  const stroke = { fill: "none", stroke: "#17111F", "stroke-width": "2.25" };
   if (props.name === "circle") return <svg class="bg-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5.2" {...stroke} /></svg>;
   if (props.name === "triangle") return <svg class="bg-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M9 3.4 15 14.2H3Z" {...stroke} /></svg>;
   if (props.name === "square") return <svg class="bg-glyph" viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="10" height="10" {...stroke} /></svg>;
