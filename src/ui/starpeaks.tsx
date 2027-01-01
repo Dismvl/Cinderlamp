@@ -21,9 +21,11 @@ import {
 import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
-import { go, showToast, updateSave, useSnap } from "../game/store";
+import { getSave, go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
-import { coverageDates, earliestCleared } from "../hub/light";
+import { playDay } from "../hub/archive";
+import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
@@ -36,18 +38,22 @@ const BACK: Record<string, string> = {
   "starpeaks_card_back.astral_brass": "back-brass",
   "starpeaks_card_back.pressed_fern": "back-fern",
   "starpeaks_card_back.silver_crescent": "back-crescent",
+  "starpeaks_card_back.snowberry_night": "back-snowberry",
 };
 
 export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }): JSX.Element {
   const { save, view } = useSnap();
-  const today = view.today;
+  const today = playDay(save, view.today, "starpeaks");
   const run = currentRun(save.hub, props.mode);
   const [classic, setClassic] = useState(false);
   const [shake, setShake] = useState<number | null>(null);
+  const [holdBoard, setHoldBoard] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
   const [desktop, setDesktop] = useState(false);
-  const back = BACK[activeEntry(save.account, "starpeaks", "card-back")?.id ?? ""] ?? "back-starlit";
+  const backId = activeEntry(save.account, "starpeaks", "card-back")?.id ?? "";
+  const back = BACK[backId] ?? "back-starlit";
+  const snowberry = backId.endsWith("snowberry_night");
 
   useEffect(() => {
     updateSave((draft) => {
@@ -130,9 +136,16 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
           from: cardNode.getBoundingClientRect(),
           to: discard.getBoundingClientRect(),
           className: "sp-flight",
+          html: cardNode.innerHTML,
+          rotateDeg: 6,
           ms: 220,
+          landMs: 160,
           reduced: motionReduced(save.settings.reducedMotion),
         });
+      }
+      if (currentRun(getSave().hub, props.mode)?.won) {
+        setHoldBoard(true);
+        window.setTimeout(() => setHoldBoard(false), motionReduced(save.settings.reducedMotion) ? 200 : 380);
       }
     }
     if (outcome.status === "illegal" && action.kind !== "draw" && action.id != null) {
@@ -216,14 +229,47 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
   const share = shareText(run, layout.name);
   const perk = isAdFree(save.account, "starpeaks");
   const freeUndo = props.mode === "daily" ? 1 : perk ? 3 : 1;
+  if (run.won && !holdBoard) {
+    const streak = hubSnapshot({ today, cleared: save.hub.cleared, covered: cover(save, today) }).streaks.starpeaks.current;
+    return (
+      <ResultsLayout
+        screen="starpeaks"
+        title={AVENUE_NAME.starpeaks}
+        headline="Peak cleared"
+        subline={`${run.starsLeft ?? 0} stars left`}
+        keepsake={<KeepsakeArt src="/art/v1/cards/card-starpeaks@2x.webp" alt="" />}
+        stats={[
+          { label: "Stars left", value: String(run.starsLeft ?? 0) },
+          { label: "Par", value: String(run.par) },
+          { label: "Best streak", value: String(run.maxStreak) },
+        ]}
+        lantern={lanternProgressLine(save, today)}
+        streak={streak}
+        share={share}
+        mode={props.mode}
+        attrs={{ "data-won": "yes", "data-result": "win" }}
+        header={<TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />}
+      >
+        {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
+        <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
+        {props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}
+        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+      </ResultsLayout>
+    );
+  }
   return (
-    <main class="screen sp-play" data-screen="starpeaks" data-mode={props.mode} data-layout={run.layout} data-top={run.topRank} data-stars={stars} data-removed={run.removed.join(",")} data-won={run.won ? "yes" : "no"}>
+    <main class="screen sp-play" data-theme-skin={snowberry ? "snowberry" : "default"} data-screen="starpeaks" data-mode={props.mode} data-layout={run.layout} data-top={run.topRank} data-stars={stars} data-removed={run.removed.join(",")} data-won={run.won ? "yes" : "no"}>
       <TopBar title={AVENUE_NAME.starpeaks} onBack={() => go({ name: "home" })} />
       <div class="segmented" role="radiogroup" aria-label="Starpeaks mode">
         <button type="button" role="radio" data-hit aria-checked={props.mode === "daily"} class={props.mode === "daily" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "daily" })}>Daily</button>
         <button type="button" role="radio" data-hit aria-checked={props.mode === "journey"} class={props.mode === "journey" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "journey" })}>Journey</button>
         <button type="button" role="radio" data-hit aria-checked={props.mode === "endless"} class={props.mode === "endless" ? "on" : ""} onClick={() => go({ name: "starpeaks", mode: "endless" })}>Endless</button>
       </div>
+      {props.mode === "endless" && (
+        <div class="pb-bar" data-pb="starpeaks" aria-label={`Personal best ${run.maxStreak} of ${Math.max(save.hub.starpeaks.best, run.maxStreak, 1)}`}>
+          <span style={{ width: `${Math.min(100, (run.maxStreak / Math.max(1, save.hub.starpeaks.best, run.maxStreak)) * 100)}%` }} />
+        </div>
+      )}
       <div class="sp-title-row">
         <p class="sp-name">Tonight: {layout!.name}{props.mode === "journey" && run.level ? ` · Level ${run.level}` : ""}</p>
         <button class="pip-chip" type="button" onClick={() => setClassic((value) => !value)}>{classic ? "Celestial" : "Classic pips"}</button>
@@ -276,13 +322,13 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         </div>
         </div>
       </div>
-      {!(run.won || run.over) && <div class="sp-tray">
+      {(!(run.won || run.over) || holdBoard) && <div class="sp-tray">
         <button class={`sp-pile ${run.pulse === "stock" ? "pulse" : ""}`} type="button" data-hit aria-label="Draw" disabled={run.drawn >= run.stock.length || run.won} onClick={() => act({ kind: "draw" })}>
           <span class={`sp-mini ${back}`} />
           <span class="sp-count">{stars}</span>
         </button>
         <div class="sp-discard" aria-label={`Discard ${RANKS[run.topRank]}`}>
-          <MiniCard rank={run.topRank} suit={run.topSuit} classic={classic} />
+          <MiniCard rank={run.topRank} suit={run.topSuit} classic={classic} snowberry={snowberry} />
         </div>
         <button class={`sp-moon ${run.wild ? "ready" : ""} ${run.armed ? "armed" : ""}`} type="button" data-hit aria-label={run.wild ? "Moon Wild" : `Moon gauge ${run.gauge}`} style={{ ["--gauge" as string]: `${(run.gauge / 5) * 100}%` }} disabled={!run.wild} onClick={moon}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 3.2a8 8 0 1 0 5.6 12.4A7 7 0 0 1 15 3.2z" fill="#F3A97A" /></svg>
@@ -292,26 +338,14 @@ export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }
         <button class="play-btn ghost" type="button" data-hit onClick={hint}>Hint</button>
         {props.mode !== "daily" && <button class="play-btn ghost" type="button" data-hit disabled={run.won} onClick={rescue}>+3 stars · 75</button>}
       </div>}
-      {(run.won || run.over) && (
+      {run.over && !run.won && !holdBoard && (
         <div class="scrim solid" role="presentation">
-          <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result={run.won ? "win" : "loss"}>
-            <h2 id="sp-end" data-headline>{run.won ? `${run.starsLeft} stars left` : "The sky goes quiet"}</h2>
-            {run.won ? (
-              <>
-                <p class="result-meta" data-headline>Par ✦{run.par} · best streak {run.maxStreak}{run.attempt > 1 ? ` · try ${run.attempt}` : ""}</p>
-                {graceResultLine(run) && <p class="help" data-grace="yes">{graceResultLine(run)}</p>}
-                {run.maxStreak >= 3 && <p class="help">Peak cleared</p>}
-                {run.seals > 0 && <p class="seal-row celebrate" aria-label={`${run.seals} seals`}>{Array.from({ length: run.seals }, (_, index) => <svg key={index} viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#F3A97A" /></svg>)}</p>}
-                <pre class="share-card">{share}</pre>
-              </>
-            ) : (
-              <p class="help">{layout.n - run.removed.length} cards to go.</p>
-            )}
+          <div class="sheet result-enter" role="dialog" aria-labelledby="sp-end" data-result="loss">
+            <h2 id="sp-end" data-headline>The sky goes quiet</h2>
+            <p class="help">{layout.n - run.removed.length} cards to go.</p>
             <div class="result-actions" data-actions>
-              {run.won && <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>}
-              {run.won && props.mode === "endless" && <button class="play-btn wide" type="button" data-hit onClick={carry}>Next constellation</button>}
-              {run.undo && !run.won && <button class="play-btn wide ghost" type="button" data-hit onClick={undo}>Undo</button>}
-              {!run.won && props.mode !== "daily" && <button class="play-btn wide" type="button" data-hit onClick={rescue}>+3 stars · 75</button>}
+              {run.undo && <button class="play-btn wide ghost" type="button" data-hit onClick={undo}>Undo</button>}
+              {props.mode !== "daily" && <button class="play-btn wide" type="button" data-hit onClick={rescue}>+3 stars · 75</button>}
               <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>{props.mode === "endless" ? "New run" : "Try again"}</button>
               <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
             </div>
@@ -401,13 +435,14 @@ function CardFace(props: {
         if (props.open) props.onPlay();
       }}
     >
-      {props.open && <MiniCard rank={face[0]} suit={face[1]} classic={props.classic} />}
+      {props.open && <MiniCard rank={face[0]} suit={face[1]} classic={props.classic} snowberry={props.back === "back-snowberry"} />}
     </button>
   );
 }
 
-function MiniCard(props: { rank: number; suit: number; classic: boolean }): JSX.Element {
-  const ink = INK[props.suit] ?? INK[0];
+function MiniCard(props: { rank: number; suit: number; classic: boolean; snowberry?: boolean }): JSX.Element {
+  const snow = ["#1F2A44", "#B44818", "#3C3C78", "#24786C"];
+  const ink = (props.snowberry ? snow[props.suit] : INK[props.suit]) ?? INK[0];
   const pip = props.classic ? CLASSIC[props.suit] : SUIT[props.suit];
   return (
     <span class="sp-face" style={{ color: ink }}>
@@ -421,11 +456,9 @@ function shareText(run: SpRun, name: string): string {
   const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : run.level ?? 1;
   if (!run.won) return `Starpeaks #${number} · the sky went quiet · ${layoutByKey(run.layout).n - run.removed.length} cards to go`;
   const left = run.starsLeft ?? 0;
-  const cells = Math.round((10 * left) / Math.max(1, run.stock.length));
-  const bar = `${"✨".repeat(cells)}${"⬛".repeat(Math.max(0, 10 - cells))}`;
   const clean = run.seals === 3 ? " · Clean" : "";
   const retry = run.attempt > 1 ? ` · try ${run.attempt}` : "";
-  return [`Starpeaks #${number} · Tonight: ${name}`, `✦${left} stars left (par ${run.par}) · best streak ${run.maxStreak}${retry}${clean}`, "🌕".repeat(run.seals), bar, "cinderlamp.app/s"].join("\n");
+  return [`Starpeaks #${number} · Tonight: ${name}`, `${left} stars left (par ${run.par}) · best streak ${run.maxStreak}${retry}${clean}`, `${run.seals} seals`, "cinderlamp.app/s"].join("\n");
 }
 
 function cover(save: SaveV2, today: string): Set<string> {

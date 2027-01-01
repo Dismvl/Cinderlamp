@@ -5,7 +5,8 @@ import { achievementById } from "./hub/account";
 import { Achievements } from "./ui/achievements";
 import { Customize } from "./ui/customize";
 import { EmberScreen } from "./ui/ember";
-import { AlmanacScreen } from "./ui/almanac";
+import { AlmanacScreen, SprintLobby } from "./ui/almanac";
+import { ArchiveScreen } from "./ui/archive";
 import { CoinsScreen, Home, StoryScreen } from "./ui/hub";
 import { StarpeaksScreen } from "./ui/starpeaks";
 import { MirrorwickScreen } from "./ui/mirrorwick";
@@ -39,6 +40,7 @@ export function App(): JSX.Element {
       {route.name === "home" && <Home />}
       {route.name === "coins" && <CoinsScreen />}
       {route.name === "story" && <StoryScreen />}
+      {route.name === "archive" && <ArchiveScreen />}
       {route.name === "settings" && <Settings />}
       {route.name === "howto" && <HowTo />}
       {route.name === "stats" && <Stats />}
@@ -47,7 +49,8 @@ export function App(): JSX.Element {
       {route.name === "achievements" && <Achievements />}
       {route.name === "customize" && <Customize />}
       {route.name === "starpeaks" && <StarpeaksScreen mode={route.mode} />}
-      {route.name === "almanac" && <AlmanacScreen />}
+      {route.name === "almanac" && <AlmanacScreen sprint={route.sprint === true} />}
+      {route.name === "sprint" && <SprintLobby />}
       {route.name === "ember" && <EmberScreen mode={route.mode} />}
       {route.name === "ember-result" && <EmberScreen mode={route.mode} result />}
       {route.name === "mirrorwick" && <MirrorwickScreen mode={route.mode} level={route.level} />}

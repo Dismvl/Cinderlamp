@@ -145,6 +145,7 @@ export function playDir(
   if (events.length) account = applyEvents(account, events, at);
   if (mode === "daily" && next.target && tile >= next.target && !next.won) {
     next = lockClear(next);
+    if (next.practice) return store({ account, hub: books.hub }, next);
     const credit = creditFor(next, at);
     if (!next.credited && credit) {
       const cleared = applyDailyClear({ hub: books.hub, account }, credit, "ember", at, covered);
@@ -155,7 +156,7 @@ export function playDir(
     }
     if (!credit) next = { ...next, practice: true };
   }
-  const hub = bestHub(books.hub, next);
+  const hub = next.practice ? books.hub : bestHub(books.hub, next);
   return store({ account, hub }, next);
 }
 
@@ -187,6 +188,32 @@ export function playUndo(books: EmberBooks, mode: EmberRun["mode"], at: string):
     seals: run.seals,
   };
   return { books: store({ ...books, account }, next), status };
+}
+
+/** Replay today's daily board. Practice never credits, and it leaves streak and Coins unchanged. */
+export function practiceDaily(books: EmberBooks, date: string): EmberBooks {
+  const game = newDaily(date);
+  const run: EmberRun = {
+    ...game,
+    mode: "daily",
+    date,
+    runSeed: null,
+    target: targetValue(date),
+    par: parMoves(date),
+    attempt: 1,
+    won: false,
+    over: !canMove(game.board),
+    pure: true,
+    credited: false,
+    clearMoves: null,
+    clearUndos: 0,
+    seals: 0,
+    afterglow: false,
+    afterglowMax: maxTile(game.board),
+    practice: true,
+    ...stampOpen(date),
+  };
+  return store(books, run);
 }
 
 export function keepGlowing(books: EmberBooks, mode: EmberRun["mode"]): EmberBooks {

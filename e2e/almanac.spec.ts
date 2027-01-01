@@ -39,13 +39,13 @@ test("the daily page takes the keyboard and shares a result", async ({ page }) =
   await expect(screen).toContainText(day.theme_title);
   await expect(screen).toContainText("1 of 5");
   await expect(screen).toContainText("Tap stones to spell the answer.");
-  await page.keyboard.type(day.clues[0]!.answer.slice(0, 3));
+  await page.keyboard.type(day.clues[0]!.answer.slice(0, 3), { delay: 220 });
   await expect(page.locator("[data-blank='2']")).toHaveText(day.clues[0]!.answer[2]!);
   await shot(page, "almanac-mid-390");
   for (let index = 0; index < day.clues.length; index++) {
     const clue = day.clues[index]!;
-    if (index === 0) await page.keyboard.type(clue.answer.slice(3));
-    else await page.keyboard.type(clue.answer);
+    if (index === 0) await page.keyboard.type(clue.answer.slice(3), { delay: 220 });
+    else await page.keyboard.type(clue.answer, { delay: 220 });
     await page.evaluate(() => {
       const active = document.activeElement;
       if (active instanceof HTMLElement) active.blur();

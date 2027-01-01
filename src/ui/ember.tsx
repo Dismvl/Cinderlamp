@@ -4,14 +4,16 @@ import { emberCell, emberOffset, emberSpan } from "../core/layout";
 import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { EMBER } from "../games/ember/config";
 import { maxTile, sealCount, valuesOf, type Dir } from "../games/ember/engine";
-import { beginRun, currentRun, keepGlowing, playDir, playUndo, resumeOrBegin, type EmberRun } from "../games/ember/session";
+import { beginRun, currentRun, keepGlowing, playDir, playUndo, practiceDaily, resumeOrBegin, type EmberRun } from "../games/ember/session";
 import { tierFor } from "../games/ember/skins";
 import type { SaveV2 } from "../core/persist";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
-import { coverageDates, earliestCleared } from "../hub/light";
+import { playDay } from "../hub/archive";
+import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
+import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
 import { TopBar } from "./shell";
 
@@ -31,7 +33,7 @@ interface ViewTile {
 
 export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean }): JSX.Element {
   const { save, view } = useSnap();
-  const today = view.today;
+  const today = playDay(save, view.today, "ember");
   const run = currentRun(save.hub, props.mode);
   const skin = activeEntry(save.account, "ember", "tile-skin")?.id ?? "ember2048_tile_skin.ember_default";
   const covered = cover(save, today);
@@ -178,7 +180,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
         <div class="ember-stats" style={desktop ? { width: emberSpan(cell) } : undefined}>
           <div>
             <span>Target</span>
-            <strong class="target-line">{run.target}{run.target != null && <GhostTile value={run.target} />}</strong>
+            <strong class="target-line">{run.target}</strong>
           </div>
           <div><span>Moves</span><strong>{run.moves}</strong></div>
           <div><span>Par</span><strong>{run.par}</strong></div>
@@ -221,6 +223,7 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
                 data-digits={digits}
                 style={{ background: tier.fill, color: tier.ink, fontSize: font, boxShadow: tier.rim ? `inset 0 0 0 1.5px ${tier.rim}` : undefined }}
                 data-rim={tier.rim ? "brass" : undefined}
+                data-motif={tile.value <= 64 ? "spark" : tile.value === 128 ? "ember" : tile.value <= 512 ? "flame" : "lantern"}
               >
                 <TileMotif value={tile.value} />
                 {tile.value}
@@ -231,8 +234,8 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       </div>
       <div class="ember-actions" style={desktop ? { width: emberSpan(cell) } : undefined}>
         <button class="play-btn ghost" type="button" data-hit disabled={!run.undo} onClick={undo}>{undoLabel}</button>
-        <button class="play-btn ghost ad-hook" type="button" data-hit data-hook="rewarded-ad" onClick={() => showToast("The store build plays the ad.")}>Watch an ad</button>
       </div>
+      {props.mode === "endless" && <PbBar label="Personal best" value={run.score} best={Math.max(save.hub.ember.best, 1)} />}
       {run.won && !run.afterglow && !run.over && (
         <div class="scrim solid" role="presentation" data-sheet="target">
           <div class="sheet result-enter" role="dialog" aria-labelledby="ember-clear">
@@ -252,11 +255,22 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
       )}
       {run.over && !run.won && (
         <div class="scrim" role="presentation">
-          <div class="sheet" role="dialog" aria-labelledby="ember-dim">
+          <div class="sheet" role="dialog" aria-labelledby="ember-dim" data-loss="yes">
             <h2 id="ember-dim">The lamps dim</h2>
-            <p class="help">No slide remains. The same board is here whenever you try again.</p>
-            {run.undo && <button class="play-btn wide ghost" type="button" data-hit onClick={undo}>{undoLabel}</button>}
+            <p class="help" data-near-miss="yes">{nearMiss(run)}</p>
+            <EmberChip value={maxTile(run.board)} skin={skin} />
+            <div class="pb-bar" data-pb="ember" aria-label={`Best tile ${maxTile(run.board)} of target ${run.target ?? maxTile(run.board)}`}>
+              <span style={{ width: `${Math.min(100, (maxTile(run.board) / Math.max(1, run.target ?? maxTile(run.board))) * 100)}%` }} />
+            </div>
+            {props.mode === "daily" && run.date && (
+              <button class="play-btn wide" type="button" data-hit onClick={() => updateSave((draft) => {
+                const next = practiceDaily({ account: draft.account, hub: draft.hub }, run.date!);
+                draft.account = next.account;
+                draft.hub = next.hub;
+              })}>Practice</button>
+            )}
             <button class="play-btn wide ghost" type="button" data-hit onClick={restart}>Try again</button>
+            {run.undo && <button class="play-btn wide ghost" type="button" data-hit onClick={undo}>{undoLabel}</button>}
             <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
           </div>
         </div>
@@ -266,43 +280,45 @@ export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean
 }
 
 function EmberResult(props: { run: EmberRun; best: number; onNew: () => void }): JSX.Element {
-  const { save } = useSnap();
+  const { save, view } = useSnap();
   const daily = props.run.mode === "daily";
   const moves = props.run.clearMoves ?? props.run.moves;
   const undos = props.run.clearUndos ?? props.run.undosUsed;
   const seals = sealCount(moves, props.run.par, undos, props.run.attempt);
   const share = shareText(props.run, moves, seals);
+  const streak = hubSnapshot({ today: view.today, cleared: save.hub.cleared, covered: cover(save, view.today) }).streaks.ember.current;
   return (
-    <main class="screen ember-result" data-screen="ember-result" data-mode={props.run.mode}>
-      <TopBar title={AVENUE_NAME.ember} onBack={() => go({ name: "home" })} />
-      {daily ? (
-        <>
-          <p class="ember-result-score">{moves}</p>
-          <p class="help">moves · par {props.run.par} · target {props.run.target}</p>
-        </>
-      ) : (
-        <>
-          <p class="ember-result-score">{props.run.score}</p>
-          <p class="help">best {Math.max(props.best, props.run.score)} · tile {maxTile(props.run.board)}</p>
-        </>
-      )}
+    <ResultsLayout
+      screen="ember-result"
+      title={AVENUE_NAME.ember}
+      headline={daily ? "Daily cleared" : "Run complete"}
+      subline={daily ? `${moves} moves · par ${props.run.par}` : `Score ${props.run.score}`}
+      keepsake={<KeepsakeArt src="/art/v1/cards/card-ember2048@2x.webp" alt="" />}
+      stats={daily ? [
+        { label: "Moves", value: String(moves), class: "ember-result-score" },
+        { label: "Par", value: String(props.run.par ?? "–") },
+        { label: "Best tile", value: String(maxTile(props.run.board)) },
+      ] : [
+        { label: "Score", value: String(props.run.score), class: "ember-result-score" },
+        { label: "Best", value: String(Math.max(props.best, props.run.score)) },
+        { label: "Best tile", value: String(maxTile(props.run.board)) },
+      ]}
+      lantern={lanternProgressLine(save, view.today)}
+      streak={streak}
+      share={share}
+      mode={props.run.mode}
+      header={<TopBar title={AVENUE_NAME.ember} onBack={() => go({ name: "home" })} />}
+    >
       {props.run.pure && props.run.won && <PureRun tile={maxTile(props.run.board)} haptics={save.settings.haptics !== false} />}
-      {!(props.run.pure && props.run.won) && <section class="best-mantel" data-best-tile={maxTile(props.run.board)}>
-        <span class="best-lantern-tile" data-rim={maxTile(props.run.board) >= 128 ? "brass" : undefined}>{maxTile(props.run.board)}</span>
-        <span>Best tile · {maxTile(props.run.board)}</span>
-      </section>}
       {graceResultLine(props.run) && <p class="help" data-grace="yes">{graceResultLine(props.run)}</p>}
       <CoinCount credited={props.run.credited} />
-      {!props.run.pure && props.run.undosUsed > 0 && <p class="help">↶ {props.run.clearUndos || props.run.undosUsed} undo</p>}
+      {!props.run.pure && props.run.undosUsed > 0 && <p class="help">{props.run.clearUndos || props.run.undosUsed} undo</p>}
       {seals > 0 && <p class="seal-row celebrate" aria-label={`${seals} seals`}><SealMarks count={seals} /></p>}
-      <Celebration />
-      <pre class="share-card">{share}</pre>
-      <div class="result-actions result-enter" data-actions>
-        <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
-        <button class="play-btn wide ghost" type="button" data-hit onClick={props.onNew}>{daily ? "Try again" : "New run"}</button>
-        <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
-      </div>
-    </main>
+      {!(props.run.pure && props.run.won) && <Celebration />}
+      <button class="play-btn wide" type="button" data-hit onClick={() => { void navigator.clipboard?.writeText(share); }}>Share</button>
+      <button class="play-btn wide ghost" type="button" data-hit onClick={props.onNew}>{daily ? "Try again" : "New run"}</button>
+      <button class="play-btn wide ghost" type="button" data-hit onClick={() => go({ name: "home" })}>Back to Hub</button>
+    </ResultsLayout>
   );
 }
 
@@ -314,9 +330,9 @@ function PureRun(props: { tile: number; haptics: boolean }): JSX.Element {
   return (
     <section class={`pure-run ${skip ? "settled" : ""}`} data-pure-run="yes" onClick={() => setSkip(true)}>
       <span class="best-lantern-tile pure-rise" data-rim={props.tile >= 128 ? "brass" : undefined}>{props.tile}</span>
-      <span class="motes" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
+      <span class="motes ember-burst" aria-hidden="true">{Array.from({ length: 14 }, (_, index) => <i key={index} style={{ ["--i" as string]: String(index) }} />)}</span>
       <span class="pure-marks" aria-hidden="true"><i /><i /><i /></span>
-      <p class="pure-badge pure-ring" data-pure="yes">✦ Pure run</p>
+      <p class="pure-badge pure-ring" data-pure="yes">Pure run</p>
       <p class="help">Cleared with no undo.</p>
     </section>
   );
@@ -330,12 +346,12 @@ function milestoneLabel(tile: number): string {
 
 function shareText(run: EmberRun, moves: number, seals = sealCount(moves, run.par, run.clearUndos ?? run.undosUsed, run.attempt)): string {
   if (run.mode === "endless") {
-    return `Ember 2048 · Endless · ${run.score.toLocaleString("en-GB")} · best tile ${maxTile(run.board)} · ${run.pure ? "✦ Pure" : `↶ ${run.undosUsed} Undo`}`;
+    return `Ember 2048 · Endless · ${run.score.toLocaleString("en-GB")} · best tile ${maxTile(run.board)} · ${run.pure ? "Pure" : `${run.undosUsed} Undo`}`;
   }
   const number = run.date ? puzzleNumber(run.date, HUB_V1_EPOCH) : 1;
-  const pure = run.pure ? "✦ Pure" : `↶ ${run.clearUndos || 1} Undo`;
+  const pure = run.pure ? "Pure" : `${run.clearUndos || 1} Undo`;
   const lines = [0, 1, 2, 3].map((row) => valuesOf(run.board).slice(row * 4, row * 4 + 4).map(glyph).join(""));
-  return [`Ember 2048 #${number} · 🔥${run.target}`, `${moves} moves (par ${run.par}) · ${pure}`, "🕯".repeat(seals), ...lines, "cinderlamp.app/e"].join("\n");
+  return [`Ember 2048 #${number} · target ${run.target}`, `${moves} moves (par ${run.par}) · ${pure}`, `${seals} seals`, ...lines, "cinderlamp.app/e"].join("\n");
 }
 
 function reducedMotion(save: { settings: { reducedMotion: "system" | "on" | "off" } }): boolean {
@@ -375,14 +391,6 @@ function Celebration(): JSX.Element {
   return <Particles />;
 }
 
-function GhostTile(props: { value: number }): JSX.Element {
-  return (
-    <span class="ember-ghost" data-value={props.value} aria-hidden="true">
-      <svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 1.2 7.2 4.6H10.8L7.9 6.7 9 10.2 6 8.1 3 10.2 4.1 6.7 1.2 4.6H4.8Z" fill="#FFF8EE" /></svg>
-    </span>
-  );
-}
-
 function TileMotif(props: { value: number }): JSX.Element {
   const ink = "currentColor";
   return (
@@ -414,13 +422,39 @@ function SealMarks(props: { count: number }): JSX.Element {
   );
 }
 
+function nearMiss(run: EmberRun): string {
+  const best = maxTile(run.board);
+  const target = run.target ?? best;
+  if (best * 2 === target) return `One merge from ${target}.`;
+  if (best >= target) return `The board filled after ${target}.`;
+  return `${target - best} short of ${target}.`;
+}
+
+function EmberChip(props: { value: number; skin: string }): JSX.Element {
+  const tier = tierFor(props.skin, props.value);
+  return (
+    <span
+      class="ember-loss-chip"
+      data-best-tile={props.value}
+      style={{ background: tier.fill, color: tier.ink, boxShadow: tier.rim ? `inset 0 0 0 1.5px ${tier.rim}` : undefined }}
+    >
+      {props.value}
+    </span>
+  );
+}
+
+function PbBar(props: { label: string; value: number; best: number }): JSX.Element {
+  const width = Math.min(100, (props.value / Math.max(1, props.best)) * 100);
+  return (
+    <div class="pb-bar" data-pb="yes" aria-label={`${props.label} ${props.value} of ${props.best}`}>
+      <span style={{ width: `${width}%` }} />
+    </div>
+  );
+}
+
 function glyph(value: number): string {
-  if (!value) return "⬛";
-  if (value <= 8) return "🟨";
-  if (value <= 32) return "🟧";
-  if (value <= 128) return "🟥";
-  if (value <= 512) return "🟪";
-  return "⭐";
+  if (!value) return ".";
+  return String(value);
 }
 
 function placeTiles(board: readonly number[], ids: { current: number }): ViewTile[] {

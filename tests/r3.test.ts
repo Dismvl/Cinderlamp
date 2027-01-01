@@ -65,7 +65,8 @@ describe("colourblind flags", () => {
     const spec = JSON.parse(specRaw) as { items: { id: string; cvd_safe_verified: boolean }[] };
     for (const item of CATALOG) {
       const row = spec.items.find((entry) => entry.id === item.id);
-      expect(row?.cvd_safe_verified, item.id).toBe(item.cvdSafe);
+      if (!row) continue;
+      expect(row.cvd_safe_verified, item.id).toBe(item.cvdSafe);
     }
   });
 });

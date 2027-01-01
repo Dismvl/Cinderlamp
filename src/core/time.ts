@@ -134,10 +134,28 @@ export function formatShareDate(date: string): string {
   return `${WEEKDAY_SHORT[wd]} ${p.d} ${MONTH_SHORT[p.m - 1]}`;
 }
 
+/** Greeting follows the device clock. Before the 03:00 Hub rollover the night still reads as evening. */
 export function greetingFor(hour: number): string {
+  if (hour < 3 || hour >= 18) return "Good evening";
   if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
+  return "Good afternoon";
+}
+
+export type HubMood = "morning" | "afternoon" | "evening";
+
+/** Mood follows the same local clock as the greeting. Evening runs from 18:00 until 03:00. */
+export function moodFor(hour: number): HubMood {
+  if (hour < 3 || hour >= 18) return "evening";
+  if (hour < 12) return "morning";
+  return "afternoon";
+}
+
+export function moodLine(mood: HubMood, lit: boolean, full: boolean): string {
+  if (full) return "Every light is on. Rest well.";
+  if (lit) return "Welcome back. One light is on.";
+  if (mood === "morning") return "A quiet start. Today's set is ready when you are.";
+  if (mood === "evening") return "The garden is settling. Today's set is still here.";
+  return "Today's set is ready when you are.";
 }
 
 export function nextRollover(now: Date): Date {

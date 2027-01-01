@@ -75,9 +75,9 @@ export const AVENUES: readonly AvenueDef[] = [
     ready: true,
     image: "/art/v1/cards/card-fyrn@1x.webp",
     art: {
-      file: "card-fyrn",
+      file: "card-fyrn-wide",
       alt: "Fyrn: a stone hearth ring holding smouldering coal blocks in the four wax colours under a night sky.",
-      focal: { x: 0.5, y: 0.68 },
+      focal: { x: 0.5, y: 1 },
     },
     glyph: "/art/v1/wordmark/wordmark-fyrn-transparent.svg",
     fallback: "fallback-fyrn",

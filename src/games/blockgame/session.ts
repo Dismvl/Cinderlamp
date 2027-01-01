@@ -200,7 +200,7 @@ export function playPlace(books: BlockBooks, mode: "daily" | "endless", slot: nu
       scoreAtTarget: next.score,
       placementsAtTarget: next.placements,
     };
-    const credit = creditFor({ date: next.date, startedAt: next.startedAt, startHubDay: next.startHubDay, startOffset: next.startOffset }, at);
+    const credit = next.practice ? null : creditFor({ date: next.date, startedAt: next.startedAt, startHubDay: next.startHubDay, startOffset: next.startOffset }, at);
     if (credit && !next.credited) {
       const cleared = applyDailyClear({ hub, account }, credit, "blockgame", at, covered);
       account = cleared.account;
@@ -229,7 +229,7 @@ function noteBestTier(hub: HubState, day: string, tier: number): HubState {
 
 function settleDaily(books: BlockBooks, run: BlockRun, at: string): BlockBooks & { run: BlockRun } {
   const tier = dailyTier(run.score);
-  const credit = creditFor({ date: run.date, startedAt: run.startedAt, startHubDay: run.startHubDay, startOffset: run.startOffset }, at);
+  const credit = run.practice ? null : creditFor({ date: run.date, startedAt: run.startedAt, startHubDay: run.startHubDay, startOffset: run.startOffset }, at);
   if (!credit || tier < 1) return { ...books, run: { ...run, practice: run.credited ? run.practice : true } };
   const slot = slotOf(books.hub);
   const prev = slot.dailyTierDay === credit ? slot.dailyBestTier : 0;

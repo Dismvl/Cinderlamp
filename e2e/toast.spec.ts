@@ -16,17 +16,17 @@ async function toastClearsButtons(page: Page): Promise<void> {
     await page.waitForTimeout(220);
     const toastBox = await toast.boundingBox();
     expect(toastBox).toBeTruthy();
-    const buttons = page.locator("button:visible");
-    const count = await buttons.count();
-    for (let index = 0; index < count; index++) {
-      const box = await buttons.nth(index).boundingBox();
-      if (!box || box.width < 2 || box.height < 2) continue;
+    const buttons = await page.locator("button:visible").evaluateAll((nodes) => nodes.map((node) => {
+      const box = node.getBoundingClientRect();
+      return { label: (node.textContent ?? "").replace(/\s+/g, " "), x: box.x, y: box.y, width: box.width, height: box.height };
+    }));
+    for (const box of buttons) {
+      if (box.width < 2 || box.height < 2) continue;
       const overlaps = toastBox!.x < box.x + box.width
         && toastBox!.x + toastBox!.width > box.x
         && toastBox!.y < box.y + box.height
         && toastBox!.y + toastBox!.height > box.y;
-      const label = (await buttons.nth(index).innerText()).replace(/\s+/g, " ");
-      expect(overlaps, `${label} toast=${JSON.stringify(toastBox)} button=${JSON.stringify(box)}`).toBe(false);
+      expect(overlaps, `${box.label} toast=${JSON.stringify(toastBox)} button=${JSON.stringify(box)}`).toBe(false);
     }
     const headlines = page.locator("[data-headline]:visible");
     const heads = await headlines.count();
@@ -180,6 +180,7 @@ test("mirrorwick results toast clears the buttons", async ({ page }) => {
   await page.getByRole("button", { name: "The room vial 1" }).click();
   await page.getByRole("button", { name: "The room vial 2" }).click();
   await expect(page.getByText("Both sides are sorted.")).toBeVisible();
+  await expect(page.locator("[data-results='yes']")).toBeVisible();
   await toastClearsButtons(page);
 });
 

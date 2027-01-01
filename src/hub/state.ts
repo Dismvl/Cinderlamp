@@ -37,6 +37,8 @@ export interface EmberSlot {
 export interface MirrorwickSlot {
   solved: number;
   run: unknown | null;
+  /** Highest Story level cleared. Level 1 is open at the start. */
+  storyCleared: number;
 }
 
 export interface StarpeaksSlot {
@@ -50,6 +52,9 @@ export interface StarpeaksSlot {
 export interface AlmanacSlot {
   taught: boolean;
   daily: unknown | null;
+  sprint: unknown | null;
+  sprintDay: string | null;
+  sprintsToday: number;
 }
 
 export interface HubState {
@@ -65,6 +70,12 @@ export interface HubState {
   blockgame: BlockSlot;
   /** Closed daily boards kept after the Hub day rolls. They leave Home and stay in history. */
   history: { date: string; avenue: string; board: unknown }[];
+  /** ISO weeks that earned the five-day keepsake stamp. No Coins. */
+  weeklyStamps: string[];
+  /** Today's daily, parked while an All-Access archive replay uses the daily slot. */
+  archiveHold: { avenue: AvenueId; daily: unknown } | null;
+  /** Active archive replay, if any. */
+  archivePlay: { avenue: AvenueId; date: string } | null;
 }
 
 export function emptyHub(): HubState {
@@ -74,11 +85,14 @@ export function emptyHub(): HubState {
     handoffDismissedOn: null,
     coinDay: null,
     ember: { best: 0, pureClears: 0, daily: null, endless: null },
-    mirrorwick: { solved: 0, run: null },
+    mirrorwick: { solved: 0, run: null, storyCleared: 0 },
     starpeaks: { best: 0, journeyLevel: 1, daily: null, journey: null, endless: null },
-    almanac: { taught: false, daily: null },
+    almanac: { taught: false, daily: null, sprint: null, sprintDay: null, sprintsToday: 0 },
     blockgame: emptyBlockSlot(),
     history: [],
+    weeklyStamps: [],
+    archiveHold: null,
+    archivePlay: null,
   };
 }
 
@@ -115,6 +129,7 @@ export function mergeHub(raw: unknown): HubState {
     mirrorwick: {
       solved: numberOr(mirrorwick?.solved, 0),
       run: mirrorwick?.run ?? null,
+      storyCleared: Math.max(0, numberOr(mirrorwick?.storyCleared, 0)),
     },
     starpeaks: {
       best: numberOr(starpeaks?.best, 0),
@@ -126,6 +141,9 @@ export function mergeHub(raw: unknown): HubState {
     almanac: {
       taught: almanac?.taught === true,
       daily: almanac?.daily ?? null,
+      sprint: almanac?.sprint ?? null,
+      sprintDay: typeof almanac?.sprintDay === "string" ? almanac.sprintDay : null,
+      sprintsToday: Math.max(0, numberOr(almanac?.sprintsToday, 0)),
     },
     blockgame: {
       ...emptyBlockSlot(),
@@ -134,7 +152,25 @@ export function mergeHub(raw: unknown): HubState {
       endless: blockgame?.endless ?? null,
     },
     history: Array.isArray(row.history) ? row.history.filter((item) => item && typeof item === "object") as HubState["history"] : [],
+    weeklyStamps: Array.isArray(row.weeklyStamps) ? row.weeklyStamps.filter((id) => typeof id === "string") : [],
+    archiveHold: holdOf(row.archiveHold),
+    archivePlay: playOf(row.archivePlay),
   };
+}
+
+function holdOf(value: unknown): HubState["archiveHold"] {
+  if (!value || typeof value !== "object") return null;
+  const row = value as { avenue?: string; daily?: unknown };
+  if (row.avenue !== "mirrorwick" && row.avenue !== "starpeaks" && row.avenue !== "ember" && row.avenue !== "almanac" && row.avenue !== "blockgame") return null;
+  return { avenue: row.avenue, daily: row.daily ?? null };
+}
+
+function playOf(value: unknown): HubState["archivePlay"] {
+  if (!value || typeof value !== "object") return null;
+  const row = value as { avenue?: string; date?: string };
+  if (row.avenue !== "mirrorwick" && row.avenue !== "starpeaks" && row.avenue !== "ember" && row.avenue !== "almanac" && row.avenue !== "blockgame") return null;
+  if (typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) return null;
+  return { avenue: row.avenue, date: row.date };
 }
 
 function coinDayOf(value: unknown): HubState["coinDay"] {

@@ -3,6 +3,7 @@ import type { AvenueId } from "./avenues";
 import { BLOCKGAME_ENABLED } from "../games/blockgame/flag";
 import { clearDaily } from "./light";
 import type { HubState } from "./state";
+import { awardWeeklyStamp } from "./weekly";
 
 export interface DailyBooks {
   hub: HubState;
@@ -39,10 +40,10 @@ export function applyDailyClear(books: DailyBooks, date: string, avenue: AvenueI
   if (result.count === 1) events.push({ metric: "hub.hub_light_days_total", amount: 1 });
   if (result.count === 2) events.push({ metric: "hub.full_lantern_days_total", amount: 1 });
   account = applyEvents(account, events, at);
-  const hub: HubState = {
+  const hub: HubState = awardWeeklyStamp({
     ...books.hub,
     cleared: result.cleared,
     coinDay: { date, earned: already + pay },
-  };
+  }, date);
   return { hub, account };
 }

@@ -31,11 +31,13 @@ export type RouteName =
   | { name: "ember"; mode: "daily" | "endless" }
   | { name: "ember-result"; mode: "daily" | "endless" }
   | { name: "starpeaks"; mode: "daily" | "journey" | "endless" }
-  | { name: "almanac" }
+  | { name: "almanac"; sprint?: boolean }
+  | { name: "sprint" }
   | { name: "mirrorwick"; mode: "daily" | "practice" | "story"; level?: number }
   | { name: "blockgame"; mode: "daily" | "endless" }
   | { name: "coins" }
-  | { name: "story" };
+  | { name: "story" }
+  | { name: "archive" };
 
 export type SheetKind = null | "hint" | "confirm-live" | "more";
 

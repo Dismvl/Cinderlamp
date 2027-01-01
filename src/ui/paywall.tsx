@@ -36,6 +36,10 @@ export function Paywall(props: { reason: PaywallReason }): JSX.Element {
           <img src="/art/v1/glyphs/glyph-wardrobe.svg" alt="" width="20" height="20" />
           Every Wardrobe theme, including Cathedral Glass
         </li>
+        <li>
+          <img src="/art/v1/glyphs/glyph-stonebook.svg" alt="" width="20" height="20" />
+          Past dailies for every game
+        </li>
       </ul>
       <section class="plan-cards" aria-label="All-Access plan">
         <button type="button" class={`plan-card ${plan === "year" ? "on" : ""}`} aria-pressed={plan === "year"} onClick={() => setPlan("year")}>

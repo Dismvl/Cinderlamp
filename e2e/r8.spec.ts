@@ -45,8 +45,7 @@ test("round 8 stills", async ({ page }) => {
   }, today);
   await page.goto("/");
   await expect(page.locator("[data-screen='home']")).toBeVisible();
-  await expect(page.locator(".hub-pills")).toContainText("Hub Light");
-  await expect(page.locator("[data-moment='light']")).toBeVisible();
+  await expect(page.locator("[data-lantern='today']")).toContainText("Hub Light");
   await page.waitForTimeout(280);
   await shot(page, "hub-flame-light-390");
 
@@ -71,31 +70,14 @@ test("round 8 stills", async ({ page }) => {
   }, today);
   await page.goto("/");
   await expect(page.locator("[data-screen='home']")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Share Full Lantern" })).toBeVisible();
-  await expect(page.locator(".hub-pills")).toContainText("Full Lantern");
-  await page.waitForTimeout(280);
-  const overlap = await page.locator(".hub-moment").evaluate((card) => {
-    const motes = [...card.querySelectorAll(".motes i")].filter((node) => {
-      const style = getComputedStyle(node);
-      return style.visibility !== "hidden" && style.opacity !== "0" && style.display !== "none";
-    });
-    const texts = [...card.querySelectorAll("p, button")];
-    return motes.some((mote) => {
-      const a = mote.getBoundingClientRect();
-      return texts.some((text) => {
-        const b = text.getBoundingClientRect();
-        return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-      });
-    });
-  });
-  expect(overlap).toBe(false);
-  await shot(page, "hub-full-lantern-share-390");
-  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page.locator("[data-lantern='today']")).toContainText("Full Lantern");
+  await expect(page.locator(".week-letter").first()).toHaveText("M");
   await expect(page.locator("[data-moment='full']")).toHaveCount(0);
+  await page.locator("[data-lantern='today']").screenshot({ path: "/opt/cursor/artifacts/hub-previews/hub-full-lantern-share-390.png" });
   await page.locator(".week-row").scrollIntoViewIfNeeded();
   await expect(page.locator("[data-day='covered']")).toBeVisible();
   await expect(page.locator("[data-day='missed']")).toBeVisible();
-  await shot(page, "hub-week-row-390");
+  await page.locator(".week-row").screenshot({ path: "/opt/cursor/artifacts/hub-previews/hub-week-row-390.png" });
   await page.addInitScript((day) => {
     const shift = (date: string, days: number) => {
       const [y, m, d] = date.split("-").map(Number);
@@ -163,7 +145,7 @@ test("round 8 stills", async ({ page }) => {
   await shot(page, "ember-brass-rim-390");
 
   await page.addInitScript(() => {
-    localStorage.setItem("cinderlamp.v1", JSON.stringify({ version: 3, howToSeen: true, settings: { theme: "mistlit-garden" }, account: { coins: 80 } }));
+    localStorage.setItem("cinderlamp.v1", JSON.stringify({ version: 3, howToSeen: true, settings: { theme: "mistlit-garden" }, account: { coins: 120 } }));
   });
   await page.goto("/");
   await page.locator("[data-avenue='almanac']").click();
@@ -171,8 +153,7 @@ test("round 8 stills", async ({ page }) => {
   await page.getByRole("button", { name: "Hint · first letter" }).click();
   await shot(page, "almanac-hint-1-390");
   await page.getByRole("button", { name: "Hint · light the stones" }).click();
-  const ad = page.getByRole("button", { name: "Watch an ad" });
-  if (await ad.isVisible()) await ad.click();
+  await expect(page.getByRole("button", { name: "Watch an ad" })).toHaveCount(0);
   await expect(page.locator(".stone.lit").first()).toBeVisible();
   await expect(page.locator(".stone.lit").first()).toBeVisible();
   await expect(page.locator(".stone-bank")).toHaveAttribute("data-lit", "yes");
@@ -190,7 +171,7 @@ test("round 8 stills", async ({ page }) => {
 
   await page.goto("/");
   await page.getByRole("button", { name: "Mirrorwick Story" }).click();
-  await page.getByRole("button", { name: "Open level 7" }).click();
+  await page.locator("[data-level='1']").click();
   await expect(page.locator("[data-screen='mirrorwick']")).toBeVisible();
   await expect(page.locator("[data-mode='story']")).toBeVisible();
   await shot(page, "mirrorwick-early-390");
