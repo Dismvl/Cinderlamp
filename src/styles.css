@@ -353,6 +353,10 @@ h1, h2, .greeting, .streak-num, .top-title {
 .results-shared .stat-k { color: #C5D4D4; }
 .results-shared .stat-v { color: #EEF4EF; }
 .results-shared .keepsake-art { opacity: 1; filter: none; }
+.archive-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.archive-date { font-family: var(--font-display); margin: 0 0 8px; }
+.archive-games { display: flex; flex-wrap: wrap; gap: 8px; }
+.archive-games button { min-height: 44px; border-radius: 12px; border: 1px solid #34525F; background: #1B2F3B; color: #EEF4EF; padding: 0 12px; }
 .results-subline { margin-top: 0; }
 .lantern-progress { text-align: center; }
 .level-map { display: flex; flex-direction: column; gap: 0; list-style: none; padding: 8px 0 88px; position: relative; }

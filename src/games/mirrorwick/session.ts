@@ -137,7 +137,7 @@ function finish(books: MwBooks, run: MwRun, at: string, covered: ReadonlySet<str
     account = applyEvents(account, [{ metric: "mirrorwick.levelSolved", amount: 1 }]);
     const storyCleared = run.mode === "story" ? Math.max(hub.mirrorwick.storyCleared, run.tutorial) : hub.mirrorwick.storyCleared;
     hub = { ...hub, mirrorwick: { ...hub.mirrorwick, solved: hub.mirrorwick.solved + 1, storyCleared } };
-    if (run.mode === "daily" && run.date) {
+    if (run.mode === "daily" && run.date && !run.practice) {
       const credit = creditFor(run, at);
       if (credit) {
         const cleared = applyDailyClear({ hub, account }, credit, "mirrorwick", at, covered);

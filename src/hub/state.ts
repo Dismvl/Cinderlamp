@@ -72,6 +72,10 @@ export interface HubState {
   history: { date: string; avenue: string; board: unknown }[];
   /** ISO weeks that earned the five-day keepsake stamp. No Coins. */
   weeklyStamps: string[];
+  /** Today's daily, parked while an All-Access archive replay uses the daily slot. */
+  archiveHold: { avenue: AvenueId; daily: unknown } | null;
+  /** Active archive replay, if any. */
+  archivePlay: { avenue: AvenueId; date: string } | null;
 }
 
 export function emptyHub(): HubState {
@@ -87,6 +91,8 @@ export function emptyHub(): HubState {
     blockgame: emptyBlockSlot(),
     history: [],
     weeklyStamps: [],
+    archiveHold: null,
+    archivePlay: null,
   };
 }
 
@@ -147,7 +153,24 @@ export function mergeHub(raw: unknown): HubState {
     },
     history: Array.isArray(row.history) ? row.history.filter((item) => item && typeof item === "object") as HubState["history"] : [],
     weeklyStamps: Array.isArray(row.weeklyStamps) ? row.weeklyStamps.filter((id) => typeof id === "string") : [],
+    archiveHold: holdOf(row.archiveHold),
+    archivePlay: playOf(row.archivePlay),
   };
+}
+
+function holdOf(value: unknown): HubState["archiveHold"] {
+  if (!value || typeof value !== "object") return null;
+  const row = value as { avenue?: string; daily?: unknown };
+  if (row.avenue !== "mirrorwick" && row.avenue !== "starpeaks" && row.avenue !== "ember" && row.avenue !== "almanac" && row.avenue !== "blockgame") return null;
+  return { avenue: row.avenue, daily: row.daily ?? null };
+}
+
+function playOf(value: unknown): HubState["archivePlay"] {
+  if (!value || typeof value !== "object") return null;
+  const row = value as { avenue?: string; date?: string };
+  if (row.avenue !== "mirrorwick" && row.avenue !== "starpeaks" && row.avenue !== "ember" && row.avenue !== "almanac" && row.avenue !== "blockgame") return null;
+  if (typeof row.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.date)) return null;
+  return { avenue: row.avenue, date: row.date };
 }
 
 function coinDayOf(value: unknown): HubState["coinDay"] {

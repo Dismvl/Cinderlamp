@@ -11,6 +11,7 @@ import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
+import { playDay } from "../hub/archive";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
@@ -32,7 +33,7 @@ interface ViewTile {
 
 export function EmberScreen(props: { mode: "daily" | "endless"; result?: boolean }): JSX.Element {
   const { save, view } = useSnap();
-  const today = view.today;
+  const today = playDay(save, view.today, "ember");
   const run = currentRun(save.hub, props.mode);
   const skin = activeEntry(save.account, "ember", "tile-skin")?.id ?? "ember2048_tile_skin.ember_default";
   const covered = cover(save, today);

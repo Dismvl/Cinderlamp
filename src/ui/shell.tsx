@@ -6,7 +6,7 @@ import { accessLabel, themeIdOf, visibleItems } from "../hub/catalog";
 import { heldDayFor } from "../hub/hold";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { usd } from "../hub/pricing";
-import { chooseCustomization, closeHelp, dismissToast, go, markHowToSeen, openPaywall, patchSettings, useSnap } from "../game/store";
+import { chooseCustomization, closeHelp, dismissToast, go, markHowToSeen, openPaywall, patchSettings, updateSave, useSnap } from "../game/store";
 import { AVENUE_NAME, PRODUCT, PUZZLE_NAME } from "./names";
 
 function Lockup(): JSX.Element {
@@ -85,6 +85,14 @@ export function Settings(): JSX.Element {
         body="Soft ticks. Off until the lamps have a voice."
         on={s.sound}
         onToggle={() => patchSettings({ sound: !s.sound })}
+      />
+      <Toggle
+        title="Preview All-Access"
+        body="Private-beta stub. Turns the archive on without a payment."
+        on={save.account.isAllAccessMember}
+        onToggle={() => updateSave((draft) => {
+          draft.account.isAllAccessMember = !draft.account.isAllAccessMember;
+        })}
       />
       <Toggle
         title="Haptics"
@@ -195,6 +203,7 @@ export function Stats(): JSX.Element {
           </div>
         ))}
       </section>
+      <button class="play-btn wide" type="button" data-hit onClick={() => go({ name: "archive" })}>Past dailies</button>
       <p class="help">Streaks on the hub are counted from each game's own dailies. Endless scores stay on that game.</p>
     </main>
   );

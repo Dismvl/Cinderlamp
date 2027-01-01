@@ -4,6 +4,7 @@ import { HUB_V1_EPOCH, puzzleNumber } from "../core/time";
 import { go, showToast, updateSave, useSnap } from "../game/store";
 import { motionReduced } from "../feel/flight";
 import { activeEntry } from "../hub/account";
+import { playDay } from "../hub/archive";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import {
@@ -46,7 +47,7 @@ export function BlockgameScreen(props: { mode: "daily" | "endless" }): JSX.Eleme
   const [hover, setHover] = useState<{ row: number; col: number } | null>(null);
   const [banner, setBanner] = useState(false);
   const [clearing, setClearing] = useState<{ cells: Set<string>; lines: number; bloom: number; paint: number[] } | null>(null);
-  const today = view.today;
+  const today = playDay(save, view.today, "blockgame");
   const reduced = motionReduced(save.settings.reducedMotion);
   const pieceStyle = activeEntry(save.account, "blockgame", "piece-style")?.id ?? "";
 

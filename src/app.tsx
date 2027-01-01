@@ -6,6 +6,7 @@ import { Achievements } from "./ui/achievements";
 import { Customize } from "./ui/customize";
 import { EmberScreen } from "./ui/ember";
 import { AlmanacScreen, SprintLobby } from "./ui/almanac";
+import { ArchiveScreen } from "./ui/archive";
 import { CoinsScreen, Home, StoryScreen } from "./ui/hub";
 import { StarpeaksScreen } from "./ui/starpeaks";
 import { MirrorwickScreen } from "./ui/mirrorwick";
@@ -39,6 +40,7 @@ export function App(): JSX.Element {
       {route.name === "home" && <Home />}
       {route.name === "coins" && <CoinsScreen />}
       {route.name === "story" && <StoryScreen />}
+      {route.name === "archive" && <ArchiveScreen />}
       {route.name === "settings" && <Settings />}
       {route.name === "howto" && <HowTo />}
       {route.name === "stats" && <Stats />}

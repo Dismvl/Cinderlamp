@@ -23,6 +23,7 @@ import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { getSave, go, showToast, updateSave, useSnap } from "../game/store";
 import { activeEntry, isAdFree } from "../hub/account";
+import { playDay } from "../hub/archive";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
@@ -42,7 +43,7 @@ const BACK: Record<string, string> = {
 
 export function StarpeaksScreen(props: { mode: "daily" | "journey" | "endless" }): JSX.Element {
   const { save, view } = useSnap();
-  const today = view.today;
+  const today = playDay(save, view.today, "starpeaks");
   const run = currentRun(save.hub, props.mode);
   const [classic, setClassic] = useState(false);
   const [shake, setShake] = useState<number | null>(null);

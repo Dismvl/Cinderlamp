@@ -6,6 +6,8 @@ import { beginSprint, sprintAllowance } from "../src/games/almanac/sprint";
 import { beginRun, playDir, practiceDaily, currentRun } from "../src/games/ember/session";
 import { dailyTier, TIER_SCORES } from "../src/games/blockgame/engine";
 import { beginMw, currentMw } from "../src/games/mirrorwick/session";
+import { restoreArchiveHold, startArchiveReplay } from "../src/hub/archive";
+import { emptySave } from "../src/core/persist";
 import { greetingFor, moodFor } from "../src/core/time";
 
 describe("R10 replay and local time", () => {
@@ -46,6 +48,26 @@ describe("R10 replay and local time", () => {
     const stamped = awardWeeklyStamp(hub, "2026-12-25");
     expect(stamped.weeklyStamps).toContain("2026-W52");
     expect(awardWeeklyStamp(stamped, "2026-12-25").weeklyStamps).toHaveLength(1);
+  });
+
+  it("lets All-Access replay a past daily without changing streaks or Coins", () => {
+    const save = emptySave();
+    save.account.isAllAccessMember = true;
+    save.account.coins = 12;
+    save.hub.cleared = { "2026-12-24": ["ember"] };
+    const todayBoard = beginRun({ account: save.account, hub: save.hub }, "daily", "2026-12-25");
+    save.account = todayBoard.account;
+    save.hub = todayBoard.hub;
+    const todayRun = currentRun(save.hub, "daily");
+    expect(startArchiveReplay(save, "ember", "2026-12-24", "2026-12-25")).toBe(true);
+    const replay = currentRun(save.hub, "daily");
+    expect(replay?.date).toBe("2026-12-24");
+    expect(replay?.practice).toBe(true);
+    expect(save.account.coins).toBe(12);
+    expect(save.hub.cleared["2026-12-24"]).toEqual(["ember"]);
+    restoreArchiveHold(save);
+    expect(currentRun(save.hub, "daily")?.date).toBe(todayRun?.date);
+    expect(save.hub.archivePlay).toBeNull();
   });
 
   it("replays an Ember loss on the same seed without credit, streak, or Coins", () => {

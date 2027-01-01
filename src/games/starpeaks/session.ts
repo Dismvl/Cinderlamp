@@ -328,7 +328,7 @@ function settle(books: SpBooks, run: SpRun, at: string, covered: ReadonlySet<str
     const streakOk = run.streakPar == null || run.maxStreak >= run.streakPar;
     const clean = within && run.undosUsed === 0 && run.hintsUsed === 0 && run.attempt === 1 && (run.mode !== "daily" || streakOk);
     next = { ...run, won: true, starsLeft: stars, seals: clean ? 3 : within ? 2 : 1, score: run.score + 100 };
-    if (run.mode === "daily" && !run.credited && run.date) {
+    if (run.mode === "daily" && !run.credited && run.date && !run.practice) {
       const credit = creditFor(run, at);
       if (!credit) {
         next = { ...next, practice: true };

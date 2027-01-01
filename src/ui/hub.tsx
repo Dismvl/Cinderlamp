@@ -2,6 +2,7 @@ import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SaveV2 } from "../core/persist";
 import { addDays, formatLongDate, greetingFor, isoWeek, isoWeekDates, moodFor, moodLine } from "../core/time";
+import { restoreArchiveHold } from "../hub/archive";
 import { litDaysThisWeek } from "../hub/weekly";
 import { currentRun as currentFyrn } from "../games/blockgame/session";
 import { currentRun as currentEmber } from "../games/ember/session";
@@ -97,6 +98,7 @@ function cardStatus(save: SaveV2, today: string, id: AvenueId, cleared: boolean)
 }
 
 function openAvenue(id: AvenueId): void {
+  updateSave((draft) => restoreArchiveHold(draft));
   if (id === "blockgame") {
     go({ name: "blockgame", mode: "daily" });
     return;
@@ -118,6 +120,10 @@ function openAvenue(id: AvenueId): void {
 
 export function Home(): JSX.Element {
   const { save, view } = useSnap();
+  useEffect(() => {
+    if (!save.hub.archiveHold && !save.hub.archivePlay) return;
+    updateSave((draft) => restoreArchiveHold(draft));
+  }, [save.hub.archiveHold, save.hub.archivePlay]);
   const model = homeModel(save, view.today);
   const hour = now().getHours();
   const done = new Set(save.hub.cleared[view.today] ?? []);

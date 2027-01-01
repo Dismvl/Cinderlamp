@@ -22,6 +22,7 @@ import { fly, motionReduced } from "../feel/flight";
 import { graceResultLine } from "../feel/grace";
 import { buzz } from "../feel/haptics";
 import { activeEntry } from "../hub/account";
+import { playDay } from "../hub/archive";
 import { coverageDates, earliestCleared, hubSnapshot } from "../hub/light";
 import { KeepsakeArt, lanternProgressLine, ResultsLayout } from "./keepsake";
 import { AVENUE_NAME } from "./names";
@@ -93,7 +94,7 @@ export function SprintLobby(): JSX.Element {
 export function AlmanacScreen(props: { sprint?: boolean } = {}): JSX.Element {
   const sprint = props.sprint === true;
   const { save, view } = useSnap();
-  const today = view.today;
+  const today = sprint ? view.today : playDay(save, view.today, "almanac");
   const run = currentAlmanac(save.hub, sprint);
   const [flash, setFlash] = useState(false);
   const [revealOffer, setRevealOffer] = useState(false);

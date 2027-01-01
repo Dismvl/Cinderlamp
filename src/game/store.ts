@@ -36,7 +36,8 @@ export type RouteName =
   | { name: "mirrorwick"; mode: "daily" | "practice" | "story"; level?: number }
   | { name: "blockgame"; mode: "daily" | "endless" }
   | { name: "coins" }
-  | { name: "story" };
+  | { name: "story" }
+  | { name: "archive" };
 
 export type SheetKind = null | "hint" | "confirm-live" | "more";
 
